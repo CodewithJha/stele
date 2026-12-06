@@ -118,7 +118,7 @@ Each requirement has an ID, a statement, a verification method and a status. "Te
 | FR-09 | A blocking read with nothing new is held without a reply and completes when the object changes, is truncated or is deleted. | `T-WAIT-004` to `T-WAIT-006` | Designed |
 | FR-10 | `?delta` gives the descriptor a change queue. The first read returns all attributes; later reads return only changes, one block per write, in write order, with deletions as `-<name>`. | `T-DELTA-001` to `T-DELTA-008` | Designed |
 | FR-11 | Changes made through a descriptor are not queued back to that same descriptor unless it was opened with `?reflect`. | `T-DELTA-006`, `T-OPT-004` | Designed |
-| FR-12 | A delta queue larger than its backlog (default 256 KiB, `?backlog=<KiB>`) is discarded and replaced by a single `|@<name>` purge notification followed by the full object. | `T-DELTA-007`, `T-LIM-004` | Designed |
+| FR-12 | A delta queue larger than its backlog (default 256 KiB, `?backlog=<KiB>`) is discarded and replaced by a single `\|@<name>` purge notification followed by the full object. | `T-DELTA-007`, `T-LIM-004` | Designed |
 | FR-13 | Creation, deletion and truncation of objects produce `+@`, `-@` and `#@` notifications to descriptors on the object and on the directory's `.all`. | `T-OBJ-005`, `T-ALL-003` | Designed |
 | FR-14 | Each directory has a virtual `.all` object. Full mode returns one changed object per read; delta mode returns queued changes across objects; `?deltadir` returns object names with `+`/`-` prefixes. | `T-ALL-001` to `T-ALL-006` | Designed |
 | FR-15 | The mount root has a `.notify` object. Its first read returns a group ID. Objects opened with `?notify=<id>:<value>` cause `<id>:<value>` to be readable on the group descriptor when they have data, and `-<id>:<value>` when they close. | `T-NTF-001` to `T-NTF-005` | Designed |
@@ -177,7 +177,7 @@ All numbers are targets for Stele's own behaviour, measured by Stele's own tests
 | NFR-05 | Parser robustness | 4 fuzz targets, 1 hour each under AddressSanitizer and UndefinedBehaviorSanitizer, 0 crashes, 0 leaks | `T-FZ-001` to `T-FZ-004` |
 | NFR-06 | Priority behaviour | during a 60 s flood at priority 8, a priority-21 subscriber receives every update of a 100 Hz priority-20 publisher with 0 updates later than 20 ms, as counted by the demo's own subscriber | `T-PRIO-001` |
 | NFR-07 | Bounded memory | `steled` resident object data never exceeds the `mem` limit (default 64 MiB) plus fixed overhead; checked by the limits suite | `T-LIM-008` |
-| NFR-08 | Soak | 8 hours of mixed load with 0 errors and stable memory reported by `steled`'s own counters | `T-SOAK-001` |
+| NFR-08 | Soak | 8 hours of mixed load with no `steled` exit, 0 unexpected errors, and `steled` resident memory flat (within 5 %) after the first hour | `T-SOAK-001` |
 | NFR-09 | Least privilege | `steled` runs with a non-zero uid and gid, and with no abilities beyond the list in ARCHITECTURE §8 | `T-SEC-001`, `T-SEC-002` |
 | NFR-10 | Portability of the core | the portable core compiles with no QNX headers and no warnings under `-std=c11 -Wall -Wextra -Werror` on gcc and clang | host CI script |
 | NFR-11 | Free tools only | building and testing need only the free QNX Everywhere SDP, QEMU and open-source tools | clean-clone dry run |
@@ -230,7 +230,7 @@ The descope order, if the schedule slips, is in [ROADMAP.md](ROADMAP.md) §6.
 
 ## 11. Assumptions
 
-- A free QNX Everywhere licence and SDP 8.0 install are obtained on Day 1. If the SDP cannot be installed and a QNX 8.0 QEMU image cannot be booted by Dec 8 noon IST, the project stops and the plan in [ROADMAP.md](ROADMAP.md) §6 applies.
+- A free QNX Everywhere licence and SDP 8.0 install are obtained on Day 1. If the SDP cannot be installed and a QNX 8.0 QEMU image cannot be booted by Dec 8 noon IST, the project stops and the go/no-go gate G1 in [ROADMAP.md](ROADMAP.md) §4 applies.
 - The QNX 8.0 resource-manager APIs used here (`resmgr_attach`, `iofunc_*`, `MsgReply`, `iofunc_notify*`, `procmgr_ability`) behave as in their public documentation. Anything not confirmed is to be verified against SDP 8.0.
 - The guest filesystem in QEMU honours `fsync()`. Stele's tests check only that Stele's own journal never yields a corrupt object; they make no claim about the filesystem.
 

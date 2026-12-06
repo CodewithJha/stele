@@ -30,17 +30,17 @@ This document covers `steled` in depth and the tools (`stele-bridge`, `stele-rep
 ```mermaid
 flowchart LR
   subgraph Clients["Unmodified 7.1-style clients (QNX 8.0)"]
-    PUB["Publisher\nopen + write /pps/demo/hvac/status"]
-    SUB["Subscriber\nopen /pps/demo/hvac/status?wait,delta"]
-    SH["Shell\necho and cat"]
+    PUB["Publisher<br/>open + write /pps/demo/hvac/status"]
+    SUB["Subscriber<br/>open /pps/demo/hvac/status?wait,delta"]
+    SH["Shell<br/>echo and cat"]
   end
 
   subgraph Steled["steled (one process)"]
     direction TB
-    RM["QNX layer\nresmgr.c, notify.c, main.c\ndispatch + iofunc + thread pool"]
-    CORE["Portable core\nattr.c, tree.c, delta.c, opts.c"]
-    JR["Portable core\njournal.c\nWAL + snapshot"]
-    EV["Event emitter\nUDP or serial, best effort"]
+    RM["QNX layer<br/>resmgr.c, notify.c, main.c<br/>dispatch + iofunc + thread pool"]
+    CORE["Portable core<br/>attr.c, tree.c, delta.c, opts.c"]
+    JR["Portable core<br/>journal.c<br/>WAL + snapshot"]
+    EV["Event emitter<br/>UDP or serial, best effort"]
   end
 
   subgraph Tools["Stele tools on the target"]
@@ -49,12 +49,12 @@ flowchart LR
   end
 
   subgraph Host["Developer host"]
-    INS["stele-inspect\nPython server + browser UI"]
-    MQ["MQTT broker\nMosquitto"]
+    INS["stele-inspect<br/>Python server + browser UI"]
+    MQ["MQTT broker<br/>Mosquitto"]
   end
 
-  DISK[("/var/stele\nsnapshot + journal")]
-  QPP["QPP resource manager\n/dev/qpp/stele (stretch)"]
+  DISK[("/var/stele<br/>snapshot + journal")]
+  QPP["QPP resource manager<br/>/dev/qpp/stele (stretch)"]
 
   PUB -- "write() as QNX message" --> RM
   SUB -- "read() as QNX message" --> RM
@@ -416,7 +416,7 @@ All limits are set with `-L key=value[,key=value...]`. Hitting a limit returns a
 | `write` | 64 KiB per `write()` | `EFBIG` | bounds the time a write holds `tree_lock` and the size of one journal record |
 | `object` | 64 KiB serialised | `EFBIG` on write | guarantees that a full read of any object fits a 64 KiB buffer |
 | `mem` | 64 MiB of object data | `ENOSPC` on write or create | bounds total memory and snapshot size; start-up work is bounded by it |
-| `backlog` | 256 KiB per OCB (open option `?backlog=` up to 4096 KiB) | purge (`|@name`), not an error | the 7.1 default for `backlog`; protects `steled` from a subscriber that never reads |
+| `backlog` | 256 KiB per OCB (open option `?backlog=` up to 4096 KiB) | purge (`\|@name`), not an error | the 7.1 default for `backlog`; protects `steled` from a subscriber that never reads |
 | `backlog_total` | 64 MiB across all OCBs | the largest queue is purged | stops many slow subscribers from exhausting memory together |
 | `opens` | 200 per object | `ENFILE` on open | the documented 7.1 limit of 200 open descriptors per object |
 | `ocbs` | 2048 in total | `ENFILE` on open | bounds OCB memory |
@@ -479,7 +479,7 @@ Lifecycle:
 | Documented option that Stele does not implement (`crypt`, `server`, `flow`, `cred`, `hiwater`, `critical`) | `ENOTSUP` | Stele choice, so callers can tell "unsupported" from "wrong" |
 | Read buffer smaller than the next complete unit | `EMSGSIZE` | 7.1 says the read fails; errno is a Stele choice |
 | Open of a missing object without `O_CREAT` | `ENOENT` | POSIX |
-| `O_CREAT | O_EXCL` on an existing object | `EEXIST` | POSIX |
+| `O_CREAT \| O_EXCL` on an existing object | `EEXIST` | POSIX |
 | `rmdir` of a non-empty directory | `ENOTEMPTY` | POSIX |
 | Permission denied by mode bits | `EACCES` | POSIX |
 | Name too long or path too deep | `ENAMETOOLONG` | POSIX |

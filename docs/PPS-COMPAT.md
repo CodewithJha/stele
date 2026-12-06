@@ -105,7 +105,7 @@ Test IDs refer to [TESTING.md](TESTING.md). "Public-doc behaviour" paraphrases t
 | C-58 | Other size limits | Not described | Partial | Stele adds limits on values, objects, writes, depth and memory (D-08, ARCHITECTURE §10) | T-LIM-001 to T-LIM-010 | no |
 | C-59 | `pps` command-line options | `-A`, `-a`, `-b`, `-C`, `-D`, `-d`, `-g`, `-l`, `-m`, `-P`, `-p`, `-T`, `-t`, `-U`, `-v` | Partial | `steled` keeps `-m`, `-p`, `-P`, `-U` and `-v` with similar meanings; other behaviours have different options or are not provided (D-13) | - | no |
 | C-60 | Encoding and decoding API (`pps_encoder_*`, `pps_decoder_*`) | C library for building and parsing PPS text | Not planned | Stele provides no `libpps` and no ABI compatibility; programs that link the QNX library need it from the vendor or a rewrite | - | no |
-| C-61 | Access control list file (`-A`) | Restricts access by path | Not planned | Stele uses POSIX mode bits and a security policy ([SECURITY.md](../SECURITY.md)) | T-SEC-004 | no |
+| C-61 | Access control list configuration (`pps -A`) | An access control list file given at start-up | Not planned | Stele uses POSIX mode bits and a security policy ([SECURITY.md](../SECURITY.md)) | T-SEC-004 | no |
 | C-62 | Writes to `.all` and `@` lines in writes | Not described | Unverified | writes to `.all` and `.notify` are rejected with `EINVAL`; an `@name` line in an object write is ignored if it names that object, otherwise the write fails with `EINVAL` (Q-10) | T-WR-010 | no |
 
 ## Known deviations and open questions

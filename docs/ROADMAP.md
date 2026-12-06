@@ -50,7 +50,7 @@ gantt
   Spare                                  :sp, 2026-12-15, 1d
   section Gates
   Go or no-go at noon                    :milestone, g1, 2026-12-08, 0d
-  Deadline 00:30 IST                     :milestone, g2, 2026-12-16, 0d
+  Deadline at 0030 IST                   :milestone, g2, 2026-12-16, 0d
 ```
 
 The order is deliberate. Day 1 needs no QNX at all, so it is productive even while the SDP licence and installation are still in progress. Day 2 is the first day that depends on QNX. Days 3 and 4 add the product around the core and the evidence that it is robust. Dec 11 to 13 are buffer, because QNX setup is the most likely thing to slip.

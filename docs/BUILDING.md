@@ -37,7 +37,7 @@ No paid service, API key or proprietary tool is needed beyond the free SDP licen
 
 This repository does not contain, and will never redistribute, any part of the QNX SDP: no headers, libraries, tools, binaries or generated system images. Each user obtains the SDP from QNX under their own licence.
 
-1. Create a myQNX account at <https://www.qnx.com/account/>.
+1. Create a myQNX account (sign-up is linked from the QNX Everywhere page in step 2).
 2. Request a free non-commercial QNX Everywhere licence: <https://qnx.software/en/developers/get-started/qnx-everywhere>. The licence can take up to about an hour to appear in the account.
 3. Download QNX Software Center (QSC) for Linux from the myQNX downloads area and install it.
 4. Start QSC, sign in with your myQNX credentials, and install **QNX Software Development Platform 8.0** with the licence from step 2. The default install directory used in this guide is `~/qnx800`; adjust paths if yours differs.
@@ -96,7 +96,7 @@ git clone https://github.com/CodewithJha/stele.git
 cd stele
 
 make host            # builds build/host/libstelecore.a and the host test binaries
-make test            # unit tests and host-side persistence tests (T-*-host)
+make test            # unit tests and host-side persistence tests (see docs/TESTING.md)
 make asan            # same tests with AddressSanitizer and UndefinedBehaviorSanitizer
 make fuzz            # builds the libFuzzer targets in build/fuzz/ (needs clang)
 make fuzz-run T=attr SECONDS=600    # runs one fuzz target for 10 minutes
@@ -174,7 +174,8 @@ chmod 700 /var/stele
 /tmp/steled -m /pps -p /var/stele -S group:50 -U 450:450 -n qemu1 -e udp:10.0.2.2:5599 -D -v &
 
 ls /pps
-echo "temp_c:n:21.5" >> /pps/demo/hello 2>/dev/null || { mkdir -p /pps/demo && echo "temp_c:n:21.5" >> /pps/demo/hello; }
+mkdir -p /pps/demo
+echo "temp_c:n:21.5" >> /pps/demo/hello
 cat /pps/demo/hello
 pidin -p steled        # the user column should show 450, not 0 (exact pidin options to be verified)
 ```

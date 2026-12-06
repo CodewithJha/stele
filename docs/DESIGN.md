@@ -397,7 +397,7 @@ The label always carries the meaning; the dot only reinforces it.
 | Delta bar | attribute changed | 2 px left bar in `--change`, held 1.5 s, then opacity → 0 over `--dur-over-long` | bar held 1.5 s, no fade (hard off) |
 | Attribute added | new attribute in a delta | row height 0 → 22 px plus `title-in` (from `translateY(4px)`, opacity 0) over `--dur-enter` `--ease-out-expo` (Savee `@keyframes title-in`) | appears instantly |
 | Attribute deleted | `-name` delta | text strike-through for 600 ms, then the row collapses over `--dur-enter` | strike-through 600 ms, then removed |
-| Subscriber wake pulse | `wake` event for a waiting OCB on this object | a ring around the 6 px dot: `scale 1 → 2`, opacity 1 → 0, once, 1 s `cubic-bezier(0,0,.2,1)` (the `ping` keyframe in both references, run once) | the dot fills solid for 300 ms |
+| Subscriber wake pulse | `wk` (wake) event for a waiting OCB on this object | a ring around the 6 px dot: `scale 1 → 2`, opacity 1 → 0, once, 1 s `cubic-bezier(0,0,.2,1)` (the `ping` keyframe in both references, run once) | the dot fills solid for 300 ms |
 | Tile enter | object first seen | `enter` keyframe: opacity 0 + `blur(2px)` → opacity 1, `--dur-enter` (Cosmos `@keyframes enter`) | opacity only, 0 ms |
 | Initial cascade | first paint of the board | translate from `0 40px`, opacity 0 → 1, `--dur-reveal` `--ease-out-expo`, `--stagger` 60 ms, cap 300 ms (Savee reveal pattern) | none |
 | Burst limiter | more than 20 changes per second on one tile | flashes coalesce: at most one flash per attribute per 250 ms; the tile footer shows "high rate" | same |

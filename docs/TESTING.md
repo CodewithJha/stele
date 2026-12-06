@@ -310,7 +310,7 @@ This test measures how Stele's own programs behave. It is not a benchmark of QNX
 
 These rules follow the QNX licence restriction on publishing evaluations or comparisons of QNX-provided software, as clarified by the hackathon organisers: entrants may publish results about their own software, including counts from their own test suites and fault-injection runs.
 
-| Allowed | Not allowed |
+| Allowed (example wording, not results) | Not allowed |
 |---|---|
 | "500 `kill -9` cycles, 0 corrupt objects, 0 lost acknowledged writes" | timing tables of QNX services or the QNX kernel |
 | "200 power-cut cycles in `always` mode, 0 corrupt objects" | "Stele versus PPS" or "QNX versus Linux" comparisons of any kind |

@@ -76,10 +76,10 @@ Status words: **Designed** means a written design exists in `docs/` and nothing 
 | Feature | Status | Where it is specified |
 |---|---|---|
 | Objects as files and directories under `/pps`, `@name` header, `attr:encoding:value` lines, encodings passed through uninterpreted | Designed | [PPS-COMPAT](docs/PPS-COMPAT.md) C-01 to C-06 |
-| Write merges attributes, `-attr` deletes, `O_TRUNC`/`ftruncate` clears, a single `write()` is atomic | Designed | PPS-COMPAT C-07 to C-11 |
+| Write merges attributes, `-attr` deletes, `O_TRUNC`/`ftruncate` clears, a single `write()` is atomic | Designed | PPS-COMPAT C-07 to C-10 |
 | `read()` fails instead of returning a partial object when the buffer is too small | Designed | PPS-COMPAT C-13 |
-| Non-blocking reads by default, `?wait` blocking reads through deferred `MsgReply` | Designed | [ARCHITECTURE](docs/ARCHITECTURE.md) §6 |
-| `?delta` per-subscriber change queues, backlog limit and purge notification | Designed | ARCHITECTURE §5, PPS-COMPAT C-17 to C-20 |
+| Non-blocking reads by default, `?wait` blocking reads through deferred `MsgReply` | Designed | [ARCHITECTURE](docs/ARCHITECTURE.md) §6, PPS-COMPAT C-17 to C-20 |
+| `?delta` per-subscriber change queues, backlog limit and purge notification | Designed | ARCHITECTURE §5, PPS-COMPAT C-22 to C-26 |
 | `ionotify()`, `poll()` and `select()` readiness | Designed | ARCHITECTURE §6.4 |
 | `.all`, `?deltadir`, `.notify` groups, `?opens`, `?reflect`, `?f=` filters, `[n]` and `[i]` qualifiers | Designed | PPS-COMPAT |
 | Persistence by default: write-ahead journal with CRC32 per record, snapshot with atomic replace, torn-write recovery, compaction | Designed | [PERSISTENCE](docs/PERSISTENCE.md) |
