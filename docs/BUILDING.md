@@ -104,7 +104,7 @@ make fuzz-run T=attr SECONDS=600    # runs one fuzz target for 10 minutes
 
 Compiler flags for every C file: `-std=c11 -Wall -Wextra -Werror -O2`, plus `-g` for test builds. The core must also compile without warnings with both gcc and clang (NFR-10 in [PRD.md](PRD.md)).
 
-Build outputs go to `build/`, which is ignored by git.
+Build outputs go to `build/`, which will be listed in a `.gitignore` when the build files are added.
 
 ## 5. Cross-building for QNX 8.0
 
