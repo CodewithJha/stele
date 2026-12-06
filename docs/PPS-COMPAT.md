@@ -1,0 +1,154 @@
+# PPS compatibility matrix
+
+Status: **Designed**. No row in this document has been verified on QNX 8.0 yet, because nothing has been built. The "Stele status" column states the intended behaviour. The "Verified" column will change from `no` to a link to a log in [evidence/](evidence/README.md) as tests pass.
+
+Stele is not byte-for-byte compatible with the QNX PPS service and does not claim to be. It implements a documented subset of the behaviour described in the public QNX SDP 7.1 PPS Developer's Guide (<https://www.qnx.com/developers/docs/7.1/com.qnx.doc.pps.developer/>). Stele was written from that documentation only. Where the documentation does not pin a behaviour down, Stele makes a choice, and the choice is listed under [Known deviations and open questions](#known-deviations-and-open-questions).
+
+## How to read this matrix
+
+| Stele status | Meaning |
+|---|---|
+| Supported | Designed to behave as the 7.1 documentation describes |
+| Partial | Designed, with a documented difference (see the deviation column) |
+| Stretch | Only if the schedule has slack; otherwise Not planned |
+| Not planned | Rejected with `ENOTSUP` (options) or simply absent; out of scope for the hackathon |
+| Unverified | The 7.1 documentation is unclear; Stele's choice is listed, and the row stays Unverified until someone with 7.1 experience confirms or corrects it |
+
+Test IDs refer to [TESTING.md](TESTING.md). "Public-doc behaviour" paraphrases the 7.1 guide; it is not a quotation of QNX source or binaries.
+
+## 1. Objects, directories and syntax
+
+| ID | Feature | Public-doc behaviour (7.1) | Stele status | Deviation / notes | Test IDs | Verified |
+|---|---|---|---|---|---|---|
+| C-01 | Objects as files under a mount point | Objects are files in a directory tree, normally under `/pps`; the mount point can be changed | Supported | `-m` sets the mount point | T-OBJ-001 | no |
+| C-02 | Directories | Directories group objects; created and removed with normal file calls | Supported | `rmdir` only on empty directories (`ENOTEMPTY`) | T-OBJ-006, T-OBJ-007, T-OBJ-009 | no |
+| C-03 | Object names | Names exclude `@`, `?`, `/`, newline and NUL | Partial | Stele also rejects names that start with `.` (reserved for `.all`, `.notify`), see D-06 | T-OBJ-004, T-OBJ-012 | no |
+| C-04 | Attribute names | Letters, digits, `_` and `.`; must start with a letter or `_` | Supported | 255-byte limit (D-08) | T-OBJ-004 | no |
+| C-05 | Read format | `@name` line, then `name:encoding:value` lines, each ending in a newline | Supported | | T-OBJ-002 | no |
+| C-06 | Encodings | `::` (string), `:c:`, `:b:`, `:n:`, `:b64:`, `:json:`; values are not interpreted by the service | Partial | passed through unchanged; Stele limits the encoding token to 16 lowercase letters or digits (D-07); `:json:` values must be single-line because values cannot contain newlines | T-OBJ-003 | no |
+| C-07 | Write merges attributes | Writing attribute lines adds or replaces those attributes; others are kept | Supported | | T-WR-001, T-WR-009 | no |
+| C-08 | Delete an attribute | A line `-name` removes the attribute | Supported | | T-WR-005 | no |
+| C-09 | Truncate | Opening with `O_TRUNC` or calling `ftruncate()` deletes all attributes; subscribers get `#@name` | Supported | shell `>` truncates and then writes, as on 7.1 | T-WR-006, T-WR-007 | no |
+| C-10 | Atomic writes | A single `write()` is applied atomically | Supported | a write with any invalid line is rejected as a whole with `EINVAL` (D-04) | T-WR-002, T-WR-003, T-WR-004 | no |
+| C-11 | Create and delete objects | `open(..., O_CREAT)` creates; `unlink()` deletes; openers get `-@name` | Supported | after `-@name`, reads on the old descriptor return 0 and writes fail with `ENOENT` (Q-09) | T-OBJ-005, T-OBJ-008, T-RD-005 | no |
+| C-12 | Attribute order | Not guaranteed to match write order | Supported | Stele returns insertion order, which is allowed but must not be relied on (D-15) | T-OBJ-011 | no |
+| C-13 | Buffer too small | A read whose buffer is too small fails rather than returning a partial result | Supported | errno is `EMSGSIZE` (D-04, Q-03); the unit stays queued | T-RD-001 | no |
+| C-14 | Atomic reads | Each read is atomic with respect to writers | Supported | reads render under the tree lock | T-RD-003 | no |
+| C-15 | File position | Offsets have no meaning | Supported | `lseek()` is accepted and ignored (D-17) | T-RD-004 | no |
+| C-16 | `stat()` | Not described in detail | Unverified | `st_size` is the current serialised size; times follow the last change (D-16) | T-OBJ-010 | no |
+
+## 2. Reading, blocking and subscription modes
+
+| ID | Feature | Public-doc behaviour (7.1) | Stele status | Deviation / notes | Test IDs | Verified |
+|---|---|---|---|---|---|---|
+| C-17 | Non-blocking by default | A plain `open()` is non-blocking so tools like `cat` and `tar` do not hang | Partial | a non-blocking read with nothing new returns 0 bytes; inferred from the documented `tar` behaviour (D-09, Q-04) | T-RD-002 | no |
+| C-18 | `?wait` | Clears `O_NONBLOCK`; reads wait until the object changes or a delta appears | Supported | implemented with deferred `MsgReply()` (ARCHITECTURE §6.3) | T-WAIT-001, T-WAIT-004, T-WAIT-005 | no |
+| C-19 | Switch blocking mode later | `fcntl()` clearing `O_NONBLOCK`, or `ioctl(FIONBIO)` | Supported | | T-WAIT-002, T-WAIT-003 | no |
+| C-20 | Interrupted wait | Not described | Unverified | a signal or timeout unblocks with `EINTR` (standard resource-manager behaviour) | T-WAIT-006 | no |
+| C-21 | Full mode | Default; every read returns the whole object | Supported | | T-OBJ-002 | no |
+| C-22 | `?delta` | Reads return only changes; the first read returns all attributes | Supported | one block per write, never coalesced (D-03, Q-02) | T-DELTA-001 to T-DELTA-005 | no |
+| C-23 | Full and delta together | An object can be open in both modes at once | Partial | ordering of blocks and full object in one read is a Stele choice (ARCHITECTURE §6.1) | T-DELTA-008 | no |
+| C-24 | Deleted attributes in delta | Shown as `-name` | Supported | | T-DELTA-003 | no |
+| C-25 | `?reflect` | Changes made on this descriptor are reflected back to it | Supported | without `?reflect`, a descriptor does not receive its own changes (Q-05) | T-DELTA-006, T-OPT-004 | no |
+| C-26 | `?backlog=num_kb` and purge | Delta beyond `num_kb` (default 256 KB) is flushed and `\|@name` is delivered | Partial | after `\|@name`, Stele delivers the full object so the subscriber can resync (D-11); unit is KiB (Q-01) | T-DELTA-007, T-LIM-004, T-OPT-006 | no |
+| C-27 | Change notifications | `+@name` created, `-@name` deleted, `#@name` truncated, to openers of the object and of `.all` | Supported | | T-OBJ-005, T-ALL-003 | no |
+| C-28 | `ionotify()` | `_NOTIFY_COND_INPUT` with pulses, signals or other events; re-arm after each | Supported | readiness is per descriptor | T-ION-001, T-ION-002, T-ION-005 | no |
+| C-29 | `poll()` and `select()` | `POLLIN`/`POLLRDNORM` when data is available | Supported | depends on 8.0's libc mapping to `ionotify()` (to be verified against SDP 8.0) | T-ION-003, T-ION-004 | no |
+
+## 3. Special objects and options
+
+| ID | Feature | Public-doc behaviour (7.1) | Stele status | Deviation / notes | Test IDs | Verified |
+|---|---|---|---|---|---|---|
+| C-30 | `.all` in full mode | One object per read | Supported | changed objects are returned in change order (D-14) | T-ALL-001 | no |
+| C-31 | `critical` and `*@name` | When a critical publisher closes, non-persistent attributes are deleted and `*@name` is sent | Stretch | rejected with `ENOTSUP` unless the stretch lands | T-OPT-010 | no |
+| C-32 | `.all` in delta mode | A queue of every change in the directory; one read may cover several objects | Supported | only direct children of the directory | T-ALL-002, T-ALL-005 | no |
+| C-33 | `?deltadir` on `.all` | Object names with `+` (created) or `-` (deleted) prefixes | Supported | | T-ALL-004 | no |
+| C-34 | `.notify` and `?notify=id:value` | First read of `.notify` returns a group ID (under 16 characters, newline-terminated); reads then return `id:value` when a member has data; `-id:value` when a member closes; not every change is guaranteed to be indicated | Supported | one indication per readable transition | T-NTF-001 to T-NTF-005 | no |
+| C-35 | `?opens` | Maintains `_opens::readers,writers`; sends `%@name.r,w` on changes | Partial | `_opens` is non-persistent and writes to it are rejected (D-19) | T-OPT-001, T-OPT-002 | no |
+| C-36 | `?f=` filters | `f=attrspec{+attrspec}`; `-attr` for deletions; `<`, `<=`, `>`, `>=`, `=`, `==`, `!=` on integers, `=`, `==`, `!=` on strings; `\+` escapes a plus; full mode returns the whole object, delta mode only the listed attributes | Supported | a value that does not parse as `long long` never matches an integer comparison | T-FLT-001 to T-FLT-008 | no |
+| C-37 | `?nopersist` | Makes the object non-persistent; it does not exist after restart | Supported | | T-OPT-005, T-QUAL-002 | no |
+| C-38 | `?verbose[=level]` | Sets the service's verbosity for the object | Partial | accepted and recorded in the `open` event; has no other effect (D-12) | T-OPT-007 | no |
+| C-39 | Multiple options | Comma-separated, `getsubopt()` style | Supported | | T-OPT-003 | no |
+| C-40 | Unknown options | Not described | Unverified | rejected with `EINVAL` (D-05) | T-OPT-010 | no |
+| C-41 | `?server` objects (`@name.id`, `+@`/`-@` connects) | Point-to-point server objects | Not planned | `ENOTSUP` | T-OPT-010 | no |
+| C-42 | `?flow[=num_kb]` and `^@name` overflow | Flow-controlled server objects | Not planned | `ENOTSUP` | T-OPT-010 | no |
+| C-43 | `?hiwater=percent` | High-water mark for flow objects | Not planned | `ENOTSUP` | T-OPT-010 | no |
+| C-44 | `?cred` | Client credentials in connect notifications | Not planned | `ENOTSUP` | T-OPT-010 | no |
+| C-45 | `?crypt=domain` | Encryption domains for persistent storage on Power-Safe filesystems | Not planned | `ENOTSUP` | T-OPT-010 | no |
+
+## 4. Qualifiers
+
+| ID | Feature | Public-doc behaviour (7.1) | Stele status | Deviation / notes | Test IDs | Verified |
+|---|---|---|---|---|---|---|
+| C-46 | `[n]` on an attribute | The attribute is non-persistent if its object is persistent; otherwise ignored | Supported | | T-QUAL-001 | no |
+| C-47 | `[n]` on an object | The object becomes non-persistent | Supported | | T-QUAL-002 | no |
+| C-48 | `[-n]` | Clears the qualifier; no prefix leaves it unchanged | Supported | clearing on an object writes its full current state to the journal | T-QUAL-003 | no |
+| C-49 | Qualifiers on read | A qualifier list is shown only for qualifiers that are set, before the special character and the name | Supported | | T-QUAL-004 | no |
+| C-50 | `[i]` item sets | `[i]name::item,` adds an item to a set, `[-i]name::item,` removes it; duplicates ignored; one item per write | Partial | the separator is the last character of the written value (Q-08); null items allowed | T-QUAL-005 to T-QUAL-008 | no |
+
+## 5. Persistence
+
+| ID | Feature | Public-doc behaviour (7.1) | Stele status | Deviation / notes | Test IDs | Verified |
+|---|---|---|---|---|---|---|
+| C-51 | Persistent by default | Objects and attributes persist across restarts unless marked non-persistent | Supported | | T-PER-001 | no |
+| C-52 | When state is saved | On orderly shutdown (`SIGTERM`, `SIGINT`, `SIGQUIT`), on `fsync()`, or periodically with `-t`; not on `SIGKILL` or crashes | Partial | Stele journals every persistent write before replying, so state also survives `kill -9` and power loss within the fsync policy (D-02) | T-PER-002 to T-PER-005, T-PC-010 | no |
+| C-53 | `fsync()` on a descriptor | Triggers a save | Supported | forces the journal to stable storage before `fsync()` returns | T-PER-005 | no |
+| C-54 | Storage layout | `/var/pps` by default, mirroring the tree with one file per object | Not planned | Stele uses `/var/stele` with a journal and snapshot (D-01); 7.1 directories cannot be imported | T-PER-001 | no |
+| C-55 | Loading at start-up | `-l` selects deferred (default) or immediate loading | Partial | Stele always loads everything before attaching `/pps` (D-02) | T-PER-016 | no |
+| C-56 | Reliable filesystem required | The guide asks for a reliable filesystem for persistence | Supported | Stele relies on `fsync()` and `rename()`; tests check only Stele's own invariants | T-PC-020, T-PC-021 | no |
+
+## 6. Limits, service options and APIs
+
+| ID | Feature | Public-doc behaviour (7.1) | Stele status | Deviation / notes | Test IDs | Verified |
+|---|---|---|---|---|---|---|
+| C-57 | Open limit | 200 open descriptors per object | Supported | the 201st open fails with `ENFILE` (D-04) | T-LIM-009 | no |
+| C-58 | Other size limits | Not described | Partial | Stele adds limits on values, objects, writes, depth and memory (D-08, ARCHITECTURE §10) | T-LIM-001 to T-LIM-010 | no |
+| C-59 | `pps` command-line options | `-A`, `-a`, `-b`, `-C`, `-D`, `-d`, `-g`, `-l`, `-m`, `-P`, `-p`, `-T`, `-t`, `-U`, `-v` | Partial | `steled` keeps `-m`, `-p`, `-P`, `-U` and `-v` with similar meanings; other behaviours have different options or are not provided (D-13) | - | no |
+| C-60 | Encoding and decoding API (`pps_encoder_*`, `pps_decoder_*`) | C library for building and parsing PPS text | Not planned | Stele provides no `libpps` and no ABI compatibility; programs that link the QNX library need it from the vendor or a rewrite | - | no |
+| C-61 | Access control list file (`-A`) | Restricts access by path | Not planned | Stele uses POSIX mode bits and a security policy ([SECURITY.md](../SECURITY.md)) | T-SEC-004 | no |
+| C-62 | Writes to `.all` and `@` lines in writes | Not described | Unverified | writes to `.all` and `.notify` are rejected with `EINVAL`; an `@name` line in an object write is ignored if it names that object, otherwise the write fails with `EINVAL` (Q-10) | T-WR-010 | no |
+
+## Known deviations and open questions
+
+### Deviations (deliberate Stele choices)
+
+| ID | Deviation | Why | Rows |
+|---|---|---|---|
+| D-01 | Persistence is a journal plus snapshot in `/var/stele`, not per-object files in `/var/pps`; 7.1 persistence directories cannot be read | Crash safety needs a write-ahead log with checksums; see [PERSISTENCE.md](PERSISTENCE.md) | C-54 |
+| D-02 | Every persistent write is journaled before the reply; there is no periodic save (`-t`) and no deferred load (`-l`); recovery always completes before `/pps` appears | Stronger durability; clients never see a half-loaded tree | C-52, C-55 |
+| D-03 | Delta blocks are never merged: each `write()` produces one block | Simplest correct rule; the 7.1 rule is not documented | C-22 |
+| D-04 | Error numbers: `EINVAL` (malformed write, unknown option), `ENOTSUP` (documented but unsupported option), `EMSGSIZE` (buffer too small), `ENFILE` (open limit), `EFBIG` and `ENOSPC` (size limits) | The 7.1 guide documents failures but not errno values | C-10, C-13, C-57 |
+| D-05 | Unknown open options fail with `EINVAL` | Catches typos such as `?wiat` instead of silently blocking or not | C-40 |
+| D-06 | Object and directory names may not start with `.` | Avoids collisions with `.all` and `.notify` | C-03 |
+| D-07 | Encoding tokens are limited to 16 lowercase letters or digits | Keeps the parser strict and fuzzable; all documented encodings fit | C-06 |
+| D-08 | Size limits: names 255 bytes, values 32 KiB, objects 64 KiB serialised, writes 64 KiB, 256 attributes per object, 4096 objects, 64 MiB data | Bounded memory, bounded lock hold times, bounded recovery | C-58 |
+| D-09 | A non-blocking read with nothing new for that descriptor returns 0 | Inferred from the documented `cat` and `tar` behaviour | C-17 |
+| D-10 | If `steled` restarts, existing descriptors are invalid and clients must reopen | True of any resource manager restart; state is kept, connections are not | ARCHITECTURE §9.3 |
+| D-11 | After a purge notification `\|@name`, the full object follows | Lets a delta subscriber resynchronise without a second open | C-26 |
+| D-12 | `?verbose` has no effect apart from appearing in the event stream | Stele's logging is global (`-v`) | C-38 |
+| D-13 | `steled` options differ from `pps` options except `-m`, `-p`, `-P`, `-U`, `-v` | Different persistence model and limits | C-59 |
+| D-14 | `.all` in full mode returns changed objects in change order | Deterministic and testable | C-30 |
+| D-15 | Attributes are returned in insertion order | Allowed by the documentation, which guarantees no order | C-12 |
+| D-16 | `stat()` reports the serialised size and last change time | Useful for `ls -l`; not documented for 7.1 | C-16 |
+| D-17 | `lseek()` is accepted and ignored | Offsets have no meaning in PPS | C-15 |
+| D-18 | `critical` and `*@name` are not supported unless the stretch lands | Scope | C-31 |
+| D-19 | `_opens` is non-persistent and read-only | It describes live descriptors, which do not survive a restart | C-35 |
+
+### Open questions (behaviour the public documentation does not settle)
+
+Anyone with QNX 7.1 PPS experience is welcome to answer these in an issue. Answers will be turned into tests.
+
+| ID | Question | Stele's current choice |
+|---|---|---|
+| Q-01 | The 7.1 guide gives the `backlog` default as 256 KB in the open-options page, while the `pps` utility's `-d` description reads as 256 bytes. Which is right? | 256 KiB |
+| Q-02 | Does PPS merge several queued changes to the same object into one delta block? | No merging |
+| Q-03 | Which errno does a too-small read return? | `EMSGSIZE` |
+| Q-04 | What does a second non-blocking read return when nothing changed: 0, `EAGAIN`, or the object again? | 0 |
+| Q-05 | Without `?reflect`, does a descriptor that opened in full mode see its own changes as "changed" on the next read? | No: its `seen_version` is advanced by its own writes |
+| Q-06 | Are `.notify` group IDs always decimal numbers? | Decimal, starting at 1 |
+| Q-07 | When a filtered delta subscriber's attribute is deleted and the filter lists that attribute without `-`, is the deletion delivered? | Only with `-attr` in the filter |
+| Q-08 | Which separators are valid for `[i]` items? | The last character of the written value |
+| Q-09 | What do reads and writes on a descriptor return after its object is deleted? | Reads return 0 after `-@name`; writes fail with `ENOENT` |
+| Q-10 | May a write contain an `@name` line, and what does it do? | Ignored if it names the object, otherwise `EINVAL` |
+| Q-11 | Does `.all` in full mode include objects in subdirectories? | No, direct children only |
+| Q-12 | Are filters allowed on `.all` and on `.notify` members? | Allowed on `.all`; members use their own filters |
