@@ -1,0 +1,18 @@
+Stele
+Copyright 2026 Priyanshu Jha
+
+This product is licensed under the Apache License, Version 2.0.
+See the LICENSE file for the full text.
+
+Stele is an independent open-source project. It is not affiliated with,
+sponsored by, or endorsed by BlackBerry Limited or QNX Software Systems.
+"QNX" is a trademark of BlackBerry Limited. "QNX" and "PPS" (Persistent
+Publish/Subscribe) are used only to describe what Stele is compatible with.
+
+Stele is a clean-room implementation written only from the public QNX
+SDP 7.1 PPS developer documentation. This repository contains no QNX
+source code, binaries, headers, libraries, SDP files or generated system
+images. Users obtain the QNX SDP themselves under their own licence.
+
+Third-party font files, if added to the inspector later, keep their own
+SIL Open Font License 1.1 notices next to the font files.
