@@ -1,0 +1,121 @@
+# Clean-clone dry run, host part of docs/BUILDING.md section 4
+# date:    2026-12-07 15:44:15 +0000 (IST is UTC+5:30)
+# host:    Linux 6.12.113+ x86_64, Debian GNU/Linux 13 (trixie)
+# tools:   gcc 14, clang 19.1.7, Python 3.13.5, GNU Make 4.4.1
+# not installed on this host: mosquitto, qcc and the QNX SDP, playwright
+# target:  Linux host only; nothing here ran on QNX
+# note:    the clone is from the local repository path, not the https URL of BUILDING section 4 (not tried; the clone is of the committed HEAD, so uncommitted files are not included)
+
+$ git clone /workspace/qnx-hack/stele /tmp/stele-clean-clone
+Cloning into '/tmp/stele-clean-clone'...
+done.
+[exit 0, 1 s]
+
+$ git log --oneline -1
+18ebe7f Update README status, evidence map and repository map to match the host work
+[exit 0, 0 s]
+
+$ make host
+[... 50 lines of compiler and archiver command echo trimmed ...]
+[exit 0, 12 s]
+
+$ make sim
+[... 2 lines of compiler and archiver command echo trimmed ...]
+[exit 0, 1 s]
+
+$ make test
+test_attr                run    3  pass    3  fail   0  skip   0  exit 0
+test_delta               run    4  pass    4  fail   0  skip   0  exit 0
+test_journal             run    1  pass    1  fail   0  skip   0  exit 0
+test_opts                run    2  pass    2  fail   0  skip   0  exit 0
+test_tree                run    3  pass    3  fail   0  skip   0  exit 0
+test_persist             run   20  pass   18  fail   0  skip   2  exit 0
+test_powercut            run    7  pass    7  fail   0  skip   0  exit 0
+test_brg_cli             run    4  pass    3  fail   0  skip   1  exit 0
+test_brg_codec           run    9  pass    9  fail   0  skip   0  exit 0
+test_brg_config          run    8  pass    8  fail   0  skip   0  exit 0
+test_brg_json            run    3  pass    3  fail   0  skip   0  exit 0
+test_brg_outbound        run    7  pass    7  fail   0  skip   0  exit 0
+test_brg_pps             run    5  pass    5  fail   0  skip   0  exit 0
+test_brg_session         run   16  pass   16  fail   0  skip   0  exit 0
+test_events              run    6  pass    6  fail   0  skip   0  exit 0
+test_replay              run    8  pass    8  fail   0  skip   0  exit 0
+test_sim                 run    5  pass    5  fail   0  skip   0  exit 0
+test_events_schema       run   10  pass   10  fail   0  skip   0  exit 0
+test_inspect_server      run   54  pass   54  fail   0  skip   0  exit 0
+test_sample_data         run    7  pass    7  fail   0  skip   0  exit 0
+TOTAL tests run 182  passed 179  failed 0  skipped 3
+[exit 0, 62 s]
+
+$ make asan
+test_attr                run    3  pass    3  fail   0  skip   0  exit 0
+test_delta               run    4  pass    4  fail   0  skip   0  exit 0
+test_journal             run    1  pass    1  fail   0  skip   0  exit 0
+test_opts                run    2  pass    2  fail   0  skip   0  exit 0
+test_tree                run    3  pass    3  fail   0  skip   0  exit 0
+test_persist             run   20  pass   18  fail   0  skip   2  exit 0
+test_powercut            run    7  pass    7  fail   0  skip   0  exit 0
+test_brg_cli             run    4  pass    3  fail   0  skip   1  exit 0
+test_brg_codec           run    9  pass    9  fail   0  skip   0  exit 0
+test_brg_config          run    8  pass    8  fail   0  skip   0  exit 0
+test_brg_json            run    3  pass    3  fail   0  skip   0  exit 0
+test_brg_outbound        run    7  pass    7  fail   0  skip   0  exit 0
+test_brg_pps             run    5  pass    5  fail   0  skip   0  exit 0
+test_brg_session         run   16  pass   16  fail   0  skip   0  exit 0
+test_events              run    6  pass    6  fail   0  skip   0  exit 0
+test_replay              run    8  pass    8  fail   0  skip   0  exit 0
+test_sim                 run    5  pass    5  fail   0  skip   0  exit 0
+test_events_schema       run   10  pass   10  fail   0  skip   0  exit 0
+test_inspect_server      run   54  pass   54  fail   0  skip   0  exit 0
+test_sample_data         run    7  pass    7  fail   0  skip   0  exit 0
+TOTAL tests run 182  passed 179  failed 0  skipped 3
+[... 52 lines of compiler and archiver command echo trimmed ...]
+[exit 0, 535 s]
+
+$ make CC=clang host test
+test_attr                run    3  pass    3  fail   0  skip   0  exit 0
+test_delta               run    4  pass    4  fail   0  skip   0  exit 0
+test_journal             run    1  pass    1  fail   0  skip   0  exit 0
+test_opts                run    2  pass    2  fail   0  skip   0  exit 0
+test_tree                run    3  pass    3  fail   0  skip   0  exit 0
+test_persist             run   20  pass   18  fail   0  skip   2  exit 0
+test_powercut            run    7  pass    7  fail   0  skip   0  exit 0
+test_brg_cli             run    4  pass    3  fail   0  skip   1  exit 0
+test_brg_codec           run    9  pass    9  fail   0  skip   0  exit 0
+test_brg_config          run    8  pass    8  fail   0  skip   0  exit 0
+test_brg_json            run    3  pass    3  fail   0  skip   0  exit 0
+test_brg_outbound        run    7  pass    7  fail   0  skip   0  exit 0
+test_brg_pps             run    5  pass    5  fail   0  skip   0  exit 0
+test_brg_session         run   16  pass   16  fail   0  skip   0  exit 0
+test_events              run    6  pass    6  fail   0  skip   0  exit 0
+test_replay              run    8  pass    8  fail   0  skip   0  exit 0
+test_sim                 run    5  pass    5  fail   0  skip   0  exit 0
+test_events_schema       run   10  pass   10  fail   0  skip   0  exit 0
+test_inspect_server      run   54  pass   54  fail   0  skip   0  exit 0
+test_sample_data         run    7  pass    7  fail   0  skip   0  exit 0
+TOTAL tests run 182  passed 179  failed 0  skipped 3
+[... 52 lines of compiler and archiver command echo trimmed ...]
+[exit 0, 76 s]
+
+$ make ui-test
+TAP version 13
+# suite: inspector-ui
+ok 1 - T-INS-006 (Board) headless browser test # SKIP python package playwright is not installed
+ok 2 - T-INS-007 (Stream) headless browser test # SKIP python package playwright is not installed
+ok 3 - T-INS-008 (Subscribers) headless browser test # SKIP python package playwright is not installed
+ok 4 - T-INS-009 (Persistence) headless browser test # SKIP python package playwright is not installed
+1..4
+# tests 4 pass 0 fail 0 skip 4
+[exit 0, 0 s]
+
+$ make fuzz
+[... 7 lines of compiler and archiver command echo trimmed ...]
+[exit 0, 75 s]
+
+$ make fuzz-run T=attr SECONDS=5 2>&1 | tail -2
+###### End of recommended dictionary. ######
+Done 758921 runs in 6 second(s)
+[exit 0, 14 s]
+
+$ git status --short
+[exit 0, 0 s]
