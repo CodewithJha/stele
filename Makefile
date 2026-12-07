@@ -15,13 +15,16 @@ endif
 
 COMMA     := ,
 WARN      := -std=c11 -Wall -Wextra -Werror -O2
-INC       := -Iinclude
+INC       := -Iinclude -Itools/stele-bridge
 BUILD     := build
 CORE_SRC  := $(wildcard src/*.c)
 SUPPORT   := $(wildcard tests/support/*.c)
+BRG_ALL   := $(wildcard tools/stele-bridge/*.c)
+BRG_LIB   := $(filter-out tools/stele-bridge/main.c,$(BRG_ALL))
 UNIT_SRC  := $(wildcard tests/unit/test_*.c)
+BRG_TEST  := $(wildcard tests/bridge/test_*.c)
 HOST_SRC  := $(wildcard tests/host/test_*.c)
-TEST_SRC  := $(UNIT_SRC) $(HOST_SRC)
+TEST_SRC  := $(UNIT_SRC) $(HOST_SRC) $(BRG_TEST)
 FUZZ_SRC  := $(wildcard tests/fuzz/fuzz_*.c)
 FUZZ_CC   ?= clang
 SECONDS   ?= 60
@@ -34,7 +37,9 @@ $(1)_CFLAGS  := $(WARN) $(2) $(INC) -MMD -MP
 $(1)_LDFLAGS := $(3)
 $(1)_CORE    := $$(patsubst src/%.c,$$($(1)_DIR)/obj/%.o,$(CORE_SRC))
 $(1)_SUP     := $$(patsubst tests/support/%.c,$$($(1)_DIR)/obj/support_%.o,$(SUPPORT))
+$(1)_BRG     := $$(patsubst tools/stele-bridge/%.c,$$($(1)_DIR)/obj/brg_%.o,$(BRG_LIB))
 $(1)_TESTS   := $$(patsubst tests/%.c,$$($(1)_DIR)/bin/%,$(TEST_SRC))
+$(1)_LIBS    := $$($(1)_DIR)/libstelebridge.a $$($(1)_DIR)/libstelecore.a
 
 $$($(1)_DIR)/.cc: FORCE
 	@mkdir -p $$(dir $$@)
@@ -49,15 +54,27 @@ $$($(1)_DIR)/obj/support_%.o: tests/support/%.c $$($(1)_DIR)/.cc
 	@mkdir -p $$(dir $$@)
 	$(CC) $$($(1)_CFLAGS) -c $$< -o $$@
 
+$$($(1)_DIR)/obj/brg_%.o: tools/stele-bridge/%.c $$($(1)_DIR)/.cc
+	@mkdir -p $$(dir $$@)
+	$(CC) $$($(1)_CFLAGS) -c $$< -o $$@
+
+$$($(1)_DIR)/libstelebridge.a: $$($(1)_BRG)
+	@rm -f $$@
+	$(AR) rcs $$@ $$^
+
+$$($(1)_DIR)/bin/stele-bridge: $$($(1)_DIR)/obj/brg_main.o $$($(1)_LIBS)
+	@mkdir -p $$(dir $$@)
+	$(CC) $$($(1)_CFLAGS) $$< $$($(1)_LIBS) $$($(1)_LDFLAGS) -o $$@
+
 $$($(1)_DIR)/libstelecore.a: $$($(1)_CORE)
 	@rm -f $$@
 	$(AR) rcs $$@ $$^
 
-$$($(1)_DIR)/bin/%: tests/%.c $$($(1)_DIR)/libstelecore.a $$($(1)_SUP) $$($(1)_DIR)/.cc
+$$($(1)_DIR)/bin/%: tests/%.c $$($(1)_LIBS) $$($(1)_SUP) $$($(1)_DIR)/.cc
 	@mkdir -p $$(dir $$@)
-	$(CC) $$($(1)_CFLAGS) $$< $$($(1)_SUP) $$($(1)_DIR)/libstelecore.a $$($(1)_LDFLAGS) -o $$@
+	$(CC) $$($(1)_CFLAGS) $$< $$($(1)_SUP) $$($(1)_LIBS) $$($(1)_LDFLAGS) -o $$@
 
--include $$($(1)_CORE:.o=.d) $$($(1)_SUP:.o=.d)
+-include $$($(1)_CORE:.o=.d) $$($(1)_SUP:.o=.d) $$($(1)_BRG:.o=.d) $$($(1)_DIR)/obj/brg_main.d
 endef
 
 $(eval $(call rules,host,-g,))
@@ -68,13 +85,13 @@ FORCE:
 
 all: host
 
-host: $(host_DIR)/libstelecore.a $(host_TESTS)
+host: $(host_DIR)/libstelecore.a $(host_DIR)/bin/stele-bridge $(host_TESTS)
 
 test: host
-	@sh tests/run-tests.sh $(host_DIR)/tap $(host_TESTS)
+	@STELE_BRIDGE_BIN=$(host_DIR)/bin/stele-bridge sh tests/run-tests.sh $(host_DIR)/tap $(host_TESTS)
 
-asan: $(asan_DIR)/libstelecore.a $(asan_TESTS)
-	@sh tests/run-tests.sh $(asan_DIR)/tap $(asan_TESTS)
+asan: $(asan_DIR)/libstelecore.a $(asan_DIR)/bin/stele-bridge $(asan_TESTS)
+	@STELE_BRIDGE_BIN=$(asan_DIR)/bin/stele-bridge sh tests/run-tests.sh $(asan_DIR)/tap $(asan_TESTS)
 
 # Fuzz targets are optional: without clang's libFuzzer the target only says so.
 FUZZ_OK := $(shell echo 'int LLVMFuzzerTestOneInput(const unsigned char *d, unsigned long n) { (void)d; (void)n; return 0; }' | $(FUZZ_CC) -x c -fsanitize=fuzzer - -o /dev/null 2>/dev/null && echo yes)
@@ -83,9 +100,9 @@ FUZZ_BINS := $(patsubst tests/fuzz/%.c,$(BUILD)/fuzz/%,$(FUZZ_SRC))
 ifeq ($(FUZZ_OK),yes)
 fuzz: $(FUZZ_BINS)
 
-$(BUILD)/fuzz/%: tests/fuzz/%.c $(CORE_SRC) $(SUPPORT) FORCE
+$(BUILD)/fuzz/%: tests/fuzz/%.c $(CORE_SRC) $(BRG_LIB) $(SUPPORT) FORCE
 	@mkdir -p $(dir $@)
-	$(FUZZ_CC) -std=c11 -Wall -Wextra -Werror -O1 -g -fsanitize=fuzzer,address,undefined -fno-sanitize-recover=undefined $(INC) $< $(CORE_SRC) $(SUPPORT) -o $@
+	$(FUZZ_CC) -std=c11 -Wall -Wextra -Werror -O1 -g -fsanitize=fuzzer,address,undefined -fno-sanitize-recover=undefined $(INC) $< $(CORE_SRC) $(BRG_LIB) $(SUPPORT) -o $@
 
 fuzz-run: $(BUILD)/fuzz/fuzz_$(T)
 	@mkdir -p $(BUILD)/fuzz/corpus/$(T)
