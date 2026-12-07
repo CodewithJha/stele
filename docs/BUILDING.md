@@ -95,8 +95,10 @@ The portable core has no QNX dependency, so this part works on any Linux host wi
 git clone https://github.com/CodewithJha/stele.git
 cd stele
 
-make host            # builds build/host/libstelecore.a and the host test binaries
-make test            # unit tests and host-side persistence tests (see docs/TESTING.md)
+make host            # builds build/host/libstelecore.a, stele-bridge, stele-replay and the host test binaries
+make sim             # builds build/host/bin/stele-sim and build/host/bin/stele-replay
+make test            # unit tests and host-side persistence tests (see docs/TESTING.md);
+                     # also runs the Python schema checks in tests/py/ when python3 exists
 make asan            # same tests with AddressSanitizer and UndefinedBehaviorSanitizer
 make fuzz            # builds the libFuzzer targets in build/fuzz/ (needs clang)
 make fuzz-run T=attr SECONDS=600    # runs one fuzz target for 10 minutes

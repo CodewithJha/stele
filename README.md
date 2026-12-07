@@ -63,9 +63,10 @@ Moving from PPS to MQTT, DDS or QPP means rewriting every publisher and subscrib
 | Component | What it does | Runs on | Language | Status |
 |---|---|---|---|---|
 | `steled` | The resource manager mounted at `/pps`. Object tree, attribute merge, `?wait`, `?delta`, `.all`, `.notify`, filters, persistence through a checksummed write-ahead journal and snapshot | QNX 8.0 target (QEMU x86_64 first) | C11 | Designed |
-| portable core (`src/attr.c`, `tree.c`, `delta.c`, `journal.c`, `opts.c`) | Everything that does not need QNX headers: parsing, object model, delta queues, journal, option parsing. Unit-tested and fuzzed on a Linux host | host and target | C11 | Designed |
+| portable core (`src/attr.c`, `tree.c`, `delta.c`, `journal.c`, `opts.c`, `events.c`) | Everything that does not need QNX headers: parsing, object model, delta queues, journal, option parsing, the INSPECTOR-UI event serialiser. Unit-tested and fuzzed on a Linux host | host and target | C11 | Implemented on the host; the QNX layer is not started |
 | `stele-bridge` | Mirrors PPS objects to MQTT 3.1.1 through its own small client, and optionally to QPP | QNX 8.0 target | C11 | MQTT: implemented on the host, fake-broker tested, not run on QNX or against a real broker. QPP: Stretch, not implemented |
-| `stele-replay` | Records a delta stream from `.all` into a `.stelerec` file and re-injects it into `/pps` with the original timing, for HMI testing | QNX 8.0 target | C11 | Designed |
+| `stele-replay` | Records a delta stream from `.all` into a `.stelerec` file and re-injects it into `/pps` with the original timing, for HMI testing | QNX 8.0 target | C11 | Host build implemented: record, replay, journal conversion tested against the in-process core; not run on QNX /pps |
+| `stele-sim` | Host simulator: scripted HVAC trio, media player and flood/gauge scenarios on an in-process Stele tree with a virtual clock; emits the INSPECTOR-UI event stream and `.stelerec` recordings, exercises the real journal, optional bridge to a real broker | Linux host | C11 | Implemented on the host (T-SIM-001 to 005) |
 | `stele-inspect` | Live web inspector on the host: board of objects, event stream, subscribers, journal health, bridges, replay | Linux host (Python 3 standard library + plain HTML/JS) | Python, JS | Designed |
 | `demo/` apps | 7.1-style HVAC, media and flood/gauge sample programs that only use `open`/`read`/`write` on `/pps` | QNX 8.0 target | C11 | Planned |
 
@@ -88,7 +89,9 @@ Status words: **Designed** means a written design exists in `docs/` and nothing 
 | Boot image and start-up script for the QEMU target, restart on death | Planned | [BUILDING](docs/BUILDING.md) |
 | MQTT 3.1.1 bridge (own minimal client, QoS 0 and 1, retained state, reconnect with backoff) | Implemented on the host (T-BRG-001 to 011 pass against a fake broker); not run on QNX or against a real broker | [BRIDGES](docs/BRIDGES.md) |
 | QPP mirror | Stretch, not implemented | BRIDGES §4 |
-| `stele-replay` record and re-inject | Designed | [INSPECTOR-UI](docs/INSPECTOR-UI.md) §7 |
+| Event stream (INSPECTOR-UI §3): serialiser, UDP/file/stdout sinks, `,novalues`, 1 200-byte limit with splitting | Implemented on the host (T-INS-001, T-INS-002, T-INS-020 to 023); the hook-up in steled is not started | [INSPECTOR-UI](docs/INSPECTOR-UI.md) §3 |
+| `stele-replay` record and re-inject | Host build implemented (T-RPL-001 to 005 host variants, T-RPL-006, T-RPL-020, T-INS-010); target run pending | [INSPECTOR-UI](docs/INSPECTOR-UI.md) §7 |
+| `stele-sim` host simulator with a committed sample recording | Implemented on the host (T-SIM-001 to 005, T-DAT-001) | [DECISIONS](docs/DECISIONS.md) D-40, D-41 |
 | `stele-inspect` host inspector | Designed | [INSPECTOR-UI](docs/INSPECTOR-UI.md), [DESIGN](docs/DESIGN.md) |
 | Conformance suite, parser fuzzing, power-cut and `kill -9` torture | Designed | [TESTING](docs/TESTING.md) |
 | Migration codelab | Designed (outline) | [CODELAB-OUTLINE](docs/CODELAB-OUTLINE.md) |
@@ -142,11 +145,12 @@ The tree below is the planned layout. The **Exists** column shows what is in the
 | `README.md` | This file | yes |
 | `CONTRIBUTING.md` | How to contribute, clean-room rule, commit style | yes |
 | `SECURITY.md` | Threat model and how to report a vulnerability | yes |
-| `src/` | Portable core: `attr.c`, `tree.c`, `delta.c`, `journal.c`, `opts.c`. QNX layer: `resmgr.c`, `notify.c`, `main.c` | planned |
+| `src/` | Portable core: `attr.c`, `tree.c`, `delta.c`, `journal.c`, `opts.c`, `events.c`, `events_sink.c`. QNX layer: `resmgr.c`, `notify.c`, `main.c` | partly |
 | `include/stele/` | Public headers of the portable core | planned |
 | `qnx/` | `image.build` snippets, start-up script, `secpol/stele.secpol`, `mkqnximage` notes | planned |
 | `tools/stele-bridge/` | MQTT bridge (host build and tests done); QPP mirror not implemented | partly |
-| `tools/stele-replay/` | Record and re-inject tool | planned |
+| `tools/stele-replay/` | Record, replay and journal conversion (host build and tests done; target run pending) | partly |
+| `tools/stele-sim/` | Host simulator (build and tests done) | partly |
 | `tools/stele-inspect/` | Host inspector server and static web UI | planned |
 | `demo/hvac/`, `demo/media/`, `demo/flood/` | 7.1-style sample applications and the priority demo | planned |
 | `tests/unit/`, `tests/conformance/`, `tests/fuzz/`, `tests/powercut/` | Test suites | planned |

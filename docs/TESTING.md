@@ -296,6 +296,10 @@ This test measures how Stele's own programs behave. It is not a benchmark of QNX
 
 Host status (2026-12-07): T-BRG-001 to T-BRG-011 are implemented in `tests/bridge/` and pass against an in-process fake broker with a virtual clock (`tests/support/fakebroker.c`). The QPP tests T-BRG-020 to T-BRG-024 are not implemented. Stele added T-BRG-012 to T-BRG-019, T-BRG-030 and T-BRG-031 for behaviour the table does not cover, and T-BRG-032 (real Mosquitto), which is skipped when Mosquitto is not installed; see [DECISIONS.md](DECISIONS.md) D-30.
 
+Host status (2026-12-07): T-INS-001 and T-INS-002 are implemented in `tests/events/test_events.c` and `tests/py/test_events_schema.py` (an independent schema written from INSPECTOR-UI.md, Python standard library only). Stele added T-INS-020 to T-INS-023 for the tree hook, the sinks and spec parser, cutting and splitting, and the OCB life cycle. T-INS-003 to T-INS-009 are inspector UI tests and are not implemented (no UI exists). T-INS-010 is implemented in `tests/replay/test_replay.c` and `tests/py/test_sample_data.py`.
+
+Host status (2026-12-07): T-RPL-006 is implemented as specified (host). T-RPL-001 to T-RPL-005 are implemented as host variants against the in-process core (`tests/replay/test_replay.c`); the QEMU runs remain to be done. Journal conversion is covered by the Stele-added T-RPL-020 (host). See [DECISIONS.md](DECISIONS.md) D-39. Stele also added T-SIM-001 to T-SIM-005 for the `stele-sim` host simulator and T-DAT-001 for the committed sample recording `tests/data/hvac-session.stelerec`.
+
 `T-RPL-*` and `T-INS-*` are listed in [INSPECTOR-UI.md](INSPECTOR-UI.md) §10.
 
 ## 10. Soak
