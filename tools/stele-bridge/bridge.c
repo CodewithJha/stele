@@ -1234,11 +1234,11 @@ static void handle_inbound(sb_bridge_t *b, const sb_mqtt_pkt_t *pkt)
         reject(b, "not allowlisted", topic, tl);
         return;
     }
-    snprintf(attr, sizeof attr, "%s", comps[nc - 1]);
-    if (!stele_name_valid_attr(attr, strlen(attr))) {
+    if (!stele_name_valid_attr(comps[nc - 1], strlen(comps[nc - 1])) || strlen(comps[nc - 1]) > STELE_NAME_MAX) {
         reject(b, "bad attribute name", topic, tl);
         return;
     }
+    snprintf(attr, sizeof attr, "%s", comps[nc - 1]);
     enc = b->cfg.allow[idx].enc;
     if (b->cfg.json) {
         int has_enc = 0;
