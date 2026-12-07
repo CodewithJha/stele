@@ -152,6 +152,12 @@ void stele_tree_set_hooks(stele_tree_t *t, stele_jhook_fn jh, void *jctx,
     t->ectx = ectx;
 }
 
+void stele_tree_set_purge_hook(stele_tree_t *t, stele_pghook_fn fn, void *ctx)
+{
+    t->pghook = fn;
+    t->pgctx = ctx;
+}
+
 stele_node_t *stele_tree_root(stele_tree_t *t)
 {
     return t->root;

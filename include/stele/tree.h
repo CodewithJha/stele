@@ -106,6 +106,13 @@ typedef int (*stele_jhook_fn)(void *ctx, stele_tree_t *t, const stele_jrec_t *re
 /* Called after a change has been applied (delta fan-out, delta.c). */
 typedef void (*stele_ehook_fn)(void *ctx, stele_tree_t *t, const stele_event_t *ev);
 
+/* Called after an OCB's delta queue was purged (backlog exceeded, or the
+ * largest queue chosen by backlog_total). dropped is the number of queued
+ * bytes that were thrown away. Added for the event stream (docs/DECISIONS.md
+ * D-36); the core itself never sets it. */
+typedef void (*stele_pghook_fn)(void *ctx, stele_tree_t *t, stele_ocb_t *ocb,
+                                size_t dropped);
+
 struct stele_journal;
 
 struct stele_tree {
@@ -120,6 +127,8 @@ struct stele_tree {
     void *jctx;
     stele_ehook_fn ehook;
     void *ectx;
+    stele_pghook_fn pghook;
+    void *pgctx;
     stele_ocb_t *ocbs;                /* every open OCB */
     size_t nocbs;
     uint64_t dq_total;                /* bytes queued across all OCBs */
@@ -133,6 +142,7 @@ void stele_tree_free(stele_tree_t *t);
 void stele_tree_set_clock(stele_tree_t *t, uint64_t (*now)(void *), void *ctx);
 void stele_tree_set_hooks(stele_tree_t *t, stele_jhook_fn jh, void *jctx,
                           stele_ehook_fn eh, void *ectx);
+void stele_tree_set_purge_hook(stele_tree_t *t, stele_pghook_fn fn, void *ctx);
 uint64_t stele_tree_now(stele_tree_t *t);
 
 stele_node_t *stele_tree_root(stele_tree_t *t);

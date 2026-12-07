@@ -57,26 +57,30 @@ static void dq_pop(stele_ocb_t *o)
 
 static void purge(stele_ocb_t *o)
 {
+    size_t dropped = o->dq_bytes;
+
     dq_clear(o);
     o->purge_count++;
     if (o->kind == STELE_OCB_OBJ) {
         o->purged = 1;
         o->need_full = 1;
-        return;
-    }
-    /* ".all": a purge line, then a fresh listing of the directory. */
-    dq_append(o, PURGE_ALL_LINE, strlen(PURGE_ALL_LINE), 0, 0);
-    for (stele_node_t *c = o->node->first_child; c; c = c->next) {
-        if (c->is_dir)
-            continue;
-        if (o->opts.deltadir) {
-            char line[STELE_NAME_MAX + 3];
-            size_t n = (size_t)snprintf(line, sizeof line, "+%s\n", c->name);
-            dq_append(o, line, n, 0, 0);
-        } else {
-            dq_append(o, c->name, strlen(c->name), 1, 0);
+    } else {
+        /* ".all": a purge line, then a fresh listing of the directory. */
+        dq_append(o, PURGE_ALL_LINE, strlen(PURGE_ALL_LINE), 0, 0);
+        for (stele_node_t *c = o->node->first_child; c; c = c->next) {
+            if (c->is_dir)
+                continue;
+            if (o->opts.deltadir) {
+                char line[STELE_NAME_MAX + 3];
+                size_t n = (size_t)snprintf(line, sizeof line, "+%s\n", c->name);
+                dq_append(o, line, n, 0, 0);
+            } else {
+                dq_append(o, c->name, strlen(c->name), 1, 0);
+            }
         }
     }
+    if (o->tree->pghook)
+        o->tree->pghook(o->tree->pgctx, o->tree, o, dropped);
 }
 
 static void enforce_total(stele_tree_t *t)

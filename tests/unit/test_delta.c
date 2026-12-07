@@ -1,4 +1,4 @@
-/* T-UNIT-007 to T-UNIT-009: delta.c */
+/* T-UNIT-007 to T-UNIT-009 and T-UNIT-013: delta.c */
 #include <errno.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -374,11 +374,67 @@ static void unit_009(void)
     T_END();
 }
 
+typedef struct purge_log {
+    int n;
+    stele_ocb_t *last;
+    size_t dropped[8];
+} purge_log_t;
+
+static void on_purge(void *ctx, stele_tree_t *t, stele_ocb_t *o, size_t dropped)
+{
+    purge_log_t *l = ctx;
+    (void)t;
+    if (l->n < 8)
+        l->dropped[l->n] = dropped;
+    l->n++;
+    l->last = o;
+}
+
+static void unit_013(void)
+{
+    T_BEGIN("T-UNIT-013", "delta: purge hook reports the OCB and the queued bytes thrown away");
+    stele_tree_t *t = stele_tree_new(NULL);
+    purge_log_t log;
+    memset(&log, 0, sizeof log);
+    stele_node_t *a = mk(t, "a");
+    stele_ocb_t *o = open_ocb(t, a, "delta,backlog=1");
+    char big[700], w[800];
+    memset(big, 'x', sizeof big - 1);
+    big[sizeof big - 1] = 0;
+    snprintf(w, sizeof w, "f::%s\n", big);
+
+    size_t n;
+    char buf[2000];
+    CHECK_EQ(stele_ocb_read(o, buf, sizeof buf, &n), 0);   /* first (full) read */
+    /* no hook installed: purging works as before */
+    CHECK_EQ(th_write(t, a, w), 0);
+    CHECK_EQ(th_write(t, a, w), 0);
+    CHECK_EQ(stele_ocb_state(o), STELE_OCB_PURGED);
+    CHECK_EQ(stele_ocb_read(o, buf, sizeof buf, &n), 0);   /* resynchronise */
+    CHECK_EQ(stele_ocb_state(o), STELE_OCB_IDLE);
+    stele_tree_set_purge_hook(t, on_purge, &log);
+    CHECK_EQ(th_write(t, a, w), 0);   /* queued, fits */
+    CHECK_EQ(log.n, 0);
+    size_t queued = o->dq_bytes;
+    CHECK(queued > 0);
+    CHECK_EQ(th_write(t, a, w), 0);   /* second block exceeds the backlog */
+    CHECK_EQ(log.n, 1);
+    CHECK(log.last == o);
+    CHECK_EQ(log.dropped[0], queued);
+    CHECK_EQ(o->purge_count, 2);   /* one before the hook was set, one after */
+
+    stele_tree_set_purge_hook(t, NULL, NULL);
+    stele_ocb_close(o);
+    stele_tree_free(t);
+    T_END();
+}
+
 int main(void)
 {
     TAP_START("delta");
     unit_007();
     unit_008();
     unit_009();
+    unit_013();
     return tap_finish();
 }
