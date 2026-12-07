@@ -1,0 +1,12 @@
+# date: 2026-12-07 20:46:08 UTC (host clock)
+# host: Linux 6.12.113+ x86_64, QEMU 10.0.13 (Debian 1:10.0.13+ds-0+deb13u1)
+# target: QNX 8.0.0 x86_64 under QEMU, TCG (no KVM). Guest: stock mkqnximage image (build/vm), no Stele inside
+# stele base commit: 4f5381f
+
+$ uname -a    # on the stock guest
+QNX noname 8.0.0 2026/10/30-09:10:05EDT x86pc x86_64
+[exit 0]
+
+$ ls /system/bin | wc -l    # on the stock guest
+171
+[exit 0]

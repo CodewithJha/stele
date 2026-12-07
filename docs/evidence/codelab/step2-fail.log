@@ -1,0 +1,16 @@
+# date: 2026-12-07 20:46:09 UTC (host clock)
+# host: Linux 6.12.113+ x86_64, QEMU 10.0.13 (Debian 1:10.0.13+ds-0+deb13u1)
+# target: QNX 8.0.0 x86_64 under QEMU, TCG (no KVM). Guest: stock mkqnximage image (build/vm), no Stele inside
+# stele base commit: 4f5381f
+
+$ ls /pps    # on the stock guest
+ls: /pps: No such file or directory
+[exit 1]
+
+$ /tmp/demo-hvac-hvac-ctl 22 1 auto    # on the stock guest
+hvac-ctl: open: No such file or directory
+[exit 1]
+
+$ /tmp/demo-hvac-hvac-panel 2    # on the stock guest
+hvac-panel: open: No such file or directory
+[exit 1]

@@ -1,6 +1,6 @@
 # Move a 7.1 PPS HMI app to QNX 8.0 with Stele, then to QPP or MQTT
 
-**Draft, partly run.** Steps marked **HOST** were run on a Linux host and their output below is real (raw log: [docs/evidence/codelab/host-steps.log](../docs/evidence/codelab/host-steps.log)). Steps marked **TARGET STEPS (pending, not yet run)** need QNX SDP 8.0 and a QEMU guest. They have not been run. They show the intended commands and name the file where the real output will go. No output is invented. See [README.md](README.md) for the checklist.
+**Draft, run on a QNX 8.0 QEMU guest.** Steps marked **HOST** were run on a Linux host (raw log: [docs/evidence/codelab/host-steps.log](../docs/evidence/codelab/host-steps.log)). Steps marked **TARGET** were run on 2026-12-07 on a QNX SDP 8.0 guest under QEMU (TCG, no KVM); the raw logs are `docs/evidence/codelab/step1-boot.log` to `step8-inbound.log`, produced by [docs/evidence/codelab/target-steps.sh](../docs/evidence/codelab/target-steps.sh). Output shown below is copied from those logs. Step 9 (QPP) is not implemented and was not run. See [README.md](README.md) for the checklist.
 
 | | |
 |---|---|
@@ -21,34 +21,45 @@ There are three migration stages:
 2. Bridge the same state to MQTT (Stele's `stele-bridge`).
 3. Rewrite the app for MQTT or QPP.
 
-What is built today: the portable core, the bridge, the replay tool, the simulator and the inspector, all on a Linux host. What is not built: `steled` (the QNX resource manager) and the demo apps. The HOST steps below use the simulator in place of `steled`. A simulator is not QNX and proves nothing about QNX.
+What is built today: the portable core, `steled` (the QNX resource manager), the bridge, the replay tool, the HVAC demo apps, the simulator and the inspector. The HOST steps use the simulator in place of `steled`; the TARGET steps use the real `steled` on QNX 8.0 under QEMU. QPP (stage 3, QPP branch) is not built.
 
 ## Step 1: Boot a QNX 8.0 QEMU target
 
-### TARGET STEPS (pending, not yet run)
+### TARGET
 
-1. Load the SDP environment and build an image (see [docs/BUILDING.md](../docs/BUILDING.md) §2 and §6):
+1. Load the SDP environment and build a stock image (see [docs/BUILDING.md](../docs/BUILDING.md) §2 and §6; `mkqnximage --run` needs a bridge, so start QEMU with `qnx/run-qemu.sh`):
 
 ```sh
 source ~/qnx800/qnxsdp-env.sh
 mkdir -p ~/stele-vm && cd ~/stele-vm
-mkqnximage --type=qemu --arch=x86_64 --build
-mkqnximage --run
+mkqnximage --type=qemu --arch=x86_64 --noprompt --users=root:qnxuser \
+           --ssh-ident=$HOME/.ssh/stele_vm_key.pub --build
+cd - && qnx/run-qemu.sh ~/stele-vm 2223
 ```
 
-2. Log in to the guest over SSH and run `uname -a`.
+2. Log in to the guest over SSH (`ssh -i ~/.ssh/stele_vm_key -p 2223 root@127.0.0.1`) and run `uname -a`. Real output ([step1-boot.log](../docs/evidence/codelab/step1-boot.log)):
 
-Expected: a QNX 8.0 kernel line. Real output goes to `docs/evidence/codelab/step1-boot.log`. The exact `mkqnximage` options are to be verified against SDP 8.0.
+```text
+$ uname -a
+QNX noname 8.0.0 2026/10/30-09:10:05EDT x86pc x86_64
+```
 
 ## Step 2: Meet the 7.1 app and watch it fail
 
-### TARGET STEPS (pending, not yet run)
+### TARGET
 
-1. In the guest, run `ls /pps`.
+1. In the guest, run `ls /pps`, then run the unmodified HVAC apps (copied to `/tmp`). Real output ([step2-fail.log](../docs/evidence/codelab/step2-fail.log)):
 
-Expected: an error, because 8.0 has no PPS service. Real output goes to `docs/evidence/codelab/step2-fail.log`. That an 8.0 image has no `/pps` is itself to be verified against SDP 8.0.
+```text
+$ ls /pps
+ls: /pps: No such file or directory
+$ /tmp/demo-hvac-hvac-ctl 22 1 auto
+hvac-ctl: open: No such file or directory
+$ /tmp/demo-hvac-hvac-panel 2
+hvac-panel: open: No such file or directory
+```
 
-The HVAC demo apps (`hvac-ctl`, `hvac-sim`, `hvac-panel`) are planned and do not exist yet, so the failing app run cannot be written yet.
+The apps are plain `open()`, `read()` and `write()` code from [demo/hvac/](../demo/hvac/). A stock 8.0 image has no `/pps`, so they fail on the first `open()`.
 
 ## Step 3: Build Stele
 
@@ -75,30 +86,53 @@ TOTAL tests run 182  passed 179  failed 0  skipped 3
 
 The 3 skipped tests are T-PER-017 and T-PER-018 (target only) and T-BRG-032 (needs a real Mosquitto broker, not installed on the test host).
 
-### TARGET STEPS (pending, not yet run)
+### TARGET
 
-3. Cross-build and copy to the guest:
+3. Cross-build and copy to the guest. The build uses `-Werror`; the output below is the end of the real run ([step3-build.log](../docs/evidence/codelab/step3-build.log)):
 
 ```sh
 source ~/qnx800/qnxsdp-env.sh
-make qnx ARCH=x86_64
-scp build/x86_64/steled root@\$GUEST:/tmp/
+make qnx
+scp -i ~/.ssh/stele_vm_key -P 2223 build/qnx-x86_64/bin/steled build/qnx-x86_64/bin/ppsprobe \
+    build/qnx-x86_64/bin/stele-bridge root@127.0.0.1:/tmp/
 ```
 
-The `qnx` make target does not exist yet. `steled` is not written. Output goes to `docs/evidence/codelab/step3-build.log`.
+```text
+$ ls -l build/qnx-x86_64/bin/steled build/qnx-x86_64/bin/stele-bridge build/qnx-x86_64/bin/stele-replay
+-rwxr-xr-x 1 box box 285744 Dec  7 20:46 build/qnx-x86_64/bin/stele-bridge
+-rwxr-xr-x 1 box box 380520 Dec  7 20:46 build/qnx-x86_64/bin/stele-replay
+-rwxr-xr-x 1 box box 524120 Dec  7 20:46 build/qnx-x86_64/bin/steled
+copied
+```
 
 ## Step 4: Start steled
 
-### TARGET STEPS (pending, not yet run)
+### TARGET
 
 ```sh
 # in the guest, as root
-/tmp/steled -m /pps -p /var/stele -S group:50 -U 450:450 -n qemu1 -D -v &
-ls /pps
-pidin -p steled
+mkdir -p /var/stele && chown 450:450 /var/stele && chmod 700 /var/stele
+(/tmp/steled -m /pps -p /var/stele -S group:50 -U 450:450 -n qemu1 -D -v > /tmp/steled.log 2>&1 &)
+ls -a /pps
+pidin -p steled -F '%a %n uid=%U gid=%V euid=%W egid=%X'
 ```
 
-Expected: `ls /pps` works and `pidin` shows a non-zero user ID. Real output goes to `docs/evidence/codelab/step4-steled.log`. The `pidin` options are to be verified against SDP 8.0.
+Real output ([step4-steled.log](../docs/evidence/codelab/step4-steled.log)): `steled` started as root, dropped to user 450, and serves `/pps`.
+
+```text
+$ ls -a /pps
+.
+..
+.all
+.notify
+$ pidin -p steled -F '%a %n uid=%U gid=%V euid=%W egid=%X'
+     pid name                          uid=       uid gid=       gid euid=      euid egid=      egid
+ 1036310 tmp/steled                    uid=       450 gid=       450 euid=       450 egid=       450
+$ head -n 4 /tmp/steled.log
+steled: serving /pps (uid 450, sync group:50, recovery clean)
+```
+
+(The `pidin` header repeats the field names; the numbers are the user and group IDs.)
 
 ## Step 5: Run the app unchanged
 
@@ -183,9 +217,33 @@ Expected (the start of the line):
 
 The `last_event_age` value differs on every run. Then open <http://127.0.0.1:18088> in a browser. This draft did not check the page by eye in this run; screenshots from earlier work are in [docs/evidence/ui/](../docs/evidence/ui/README.md). Stop the server with Ctrl-C.
 
-### TARGET STEPS (pending, not yet run)
+### TARGET
 
-7. On the guest, run the unchanged 7.1-style HVAC trio against `steled` and watch `hvac-panel` print `temp_c:n:` lines. The apps are planned in `demo/hvac/` and do not exist yet. Real output goes to `docs/evidence/codelab/step5-hvac.log`.
+7. On the guest, run the unchanged HVAC trio against `steled` (sources in [demo/hvac/](../demo/hvac/); they only use `open`, `read`, `write` and `poll`):
+
+```sh
+(/tmp/demo-hvac-hvac-sim 9 > /tmp/sim.out 2>&1 &) ; (/tmp/demo-hvac-hvac-panel 9 > /tmp/panel.out 2>&1 &)
+sleep 1; /tmp/demo-hvac-hvac-ctl 18 2 cool; sleep 9; cat /tmp/panel.out
+```
+
+Real output ([step5-hvac.log](../docs/evidence/codelab/step5-hvac.log)): the panel prints a status block per change. After `hvac-ctl` sets the setpoint to 18, the temperature walks down one degree per second. Two of the 11 blocks:
+
+```text
+--- status change
+@status
+temp_c:n:22.0
+setpoint_c:n:18.0
+fan:n:2
+mode::cool
+ac:b:true
+--- status change
+@status
+temp_c:n:18.0
+setpoint_c:n:18.0
+fan:n:2
+mode::cool
+ac:b:false
+```
 
 ## Step 6: Crash and recover
 
@@ -222,18 +280,29 @@ Expected:
 
 The second line means: the second start found an unclean stop, replayed 58 journal records and found no torn record. This is a simulated crash on a Linux file system. It says nothing about a real `kill -9` or power cut on QNX.
 
-### TARGET STEPS (pending, not yet run)
+### TARGET
 
-3. Write a value, kill the server and restart it:
+3. On the image built by `qnx/build-image.sh` (`steled` is started at boot by `qnx/stele-start.sh`, which restarts it if it dies), write a value, kill the server with `SIGKILL` and read the value back:
 
 ```sh
-echo "setpoint_c:n:21.0" >> /pps/demo/hvac/control
-kill -9 \$(pidin -p steled ...)   # exact pidin/slay usage to be verified against SDP 8.0
-# restart loop from qnx/stele-start.sh (planned)
+echo 'setpoint_c:n:21.0' >> /pps/demo/hvac/control
+slay -s KILL steled; sleep 4
+pidin -p steled -F '%a %n uid=%U'
 cat /pps/demo/hvac/control
 ```
 
-Expected: the value `setpoint_c:n:21.0` is still there. Descriptors do not survive a restart (PPS-COMPAT deviation D-10), so apps need a reopen loop. Real output goes to `docs/evidence/codelab/step6-crash.log`. The `qnx/stele-start.sh` script does not exist yet.
+Real output ([step6-crash.log](../docs/evidence/codelab/step6-crash.log)): the process ID changed (290837 before, 13852693 after), the user ID is still 450, and the value is still there:
+
+```text
+  290837 system/bin/steled    uid=       450
+13852693 system/bin/steled    uid=       450
+@control
+setpoint_c:n:21.0
+fan:n:1
+mode::auto
+```
+
+Descriptors do not survive a restart (PPS-COMPAT deviation D-10), so apps need a reopen loop. The torture and power-cut runs are in [docs/TESTING.md](../docs/TESTING.md) §9.
 
 ## Step 7: Bridge to MQTT
 
@@ -280,32 +349,51 @@ stele-bridge: would publish stele/qemu1/state/demo/hvac/status/mode retain=1 qos
 
 These are the topic names from [docs/BRIDGES.md](../docs/BRIDGES.md) §3.2. The bridge's MQTT client was tested only against an in-process fake broker, not against Mosquitto.
 
-### TARGET STEPS (pending, not yet run)
+### TARGET
 
-3. With a real broker (`sudo apt install mosquitto mosquitto-clients`, and a demo config with `listener 1883` and `allow_anonymous true`, for a host-only lab network) and the bridge on the guest:
+3. Mosquitto is not installed on the test host, so the target run uses `tests/support/minibroker.py`, a small MQTT 3.1.1 broker written for these tests (it implements what the bridge uses, and nothing else). **This is not Mosquitto**; the bridge has not been run against Mosquitto. The broker runs on the host and the guest reaches it at `10.0.2.2`. The bridge config exports `/pps/demo/hvac/**`; the loader refuses an inbound path that is also exported, so step 8 uses a second config.
 
 ```sh
-mosquitto_sub -h 127.0.0.1 -t 'stele/qemu1/state/#' -v     # host
-stele-bridge -c /etc/stele/bridge.conf -D -v                # guest
+python3 tests/support/minibroker.py -p 18831          # host, prints every packet
+stele-bridge -D -v -c /tmp/bridge.conf                  # guest
+printf 'temp_c:n:22.4\n' >> /pps/demo/hvac/status        # guest, a few seconds later
 ```
 
-Expected: `stele/qemu1/state/demo/hvac/status/temp_c 21.5` style lines. Real output goes to `docs/evidence/codelab/step7-mqtt.log`. The demo `mosquitto.conf` and `qnx/bridge.conf` do not exist yet.
+Real output ([step7-mqtt.log](../docs/evidence/codelab/step7-mqtt.log), full packet log [step7-broker-full.log](../docs/evidence/codelab/step7-broker-full.log)); the broker received these retained QoS 1 publications (shortened):
+
+```text
+topic stele/qemu1/state/demo/hvac/status/temp_c      payload 21.5  qos 1 retain
+topic stele/qemu1/state/demo/hvac/status/setpoint_c  payload 21.0  qos 1 retain
+topic stele/qemu1/state/demo/hvac/status/mode        payload auto  qos 1 retain
+...
+topic stele/qemu1/state/demo/hvac/status/temp_c      payload 22.4  qos 1 retain   (after the write)
+```
 
 ## Step 8: Move one consumer off PPS
 
-### TARGET STEPS (pending, not yet run)
+### TARGET
+
+Second bridge config on the guest: no `[export]`, and `[inbound]` with `allow = /pps/demo/hvac/control enc=n`. The test broker stands in for `mosquitto_pub` and delivers one message:
 
 ```sh
-mosquitto_pub -h 127.0.0.1 -t 'stele/qemu1/set/demo/hvac/control/setpoint_c' -m 23.0
+echo 'pub stele/qemu1/set/demo/hvac/control/setpoint_c 23.0' | python3 tests/support/minibroker.py ...   # host
+cat /pps/demo/hvac/control                                                                                # guest
 ```
 
-Expected: the setpoint object on the guest changes. Needs the inbound allowlist in the bridge config and a running `steled`. Real output goes to `docs/evidence/codelab/step8-inbound.log`.
+Real output ([step8-inbound.log](../docs/evidence/codelab/step8-inbound.log)): the setpoint was `21.0` before and is `23.0` after, and the bridge counted one inbound message (`inbound=1`).
+
+```text
+@control                          @control
+setpoint_c:n:21.0     -->         setpoint_c:n:23.0
+fan:n:1                           fan:n:1
+mode::auto                        mode::auto
+```
 
 ## Step 9: Optional, mirror into QPP
 
-### TARGET STEPS (pending, not yet run)
+### Not run
 
-The QPP mirror is a stretch item and is **not implemented**. If it is built, the check is `cat '/dev/qpp/stele/demo/hvac/status/temp_c?text'`. Output would go to `docs/evidence/codelab/step9-qpp.log`. If it is dropped, this step is removed.
+The QPP mirror is a stretch item and is **not implemented**, so this step was not run and has no output. If it is built later, the check is `cat '/dev/qpp/stele/demo/hvac/status/temp_c?text'`. It stays in the outline for the reader who wants it, or it can be removed.
 
 ## Step 10: Audit your own code
 
@@ -339,6 +427,8 @@ Look up each option (`wait`, `delta`, `deltadir`, `f=`) in the PPS-COMPAT matrix
 
 ## Step 11: Wrap-up
 
-- Stage 1 (run unchanged) is **not demonstrated yet**: it needs `steled` on QNX 8.0.
-- Stage 2 (bridge) has run as a dry run on the host only.
+- Stage 1 (run unchanged) ran on a QNX 8.0 QEMU guest: the three HVAC apps worked against `steled` (step 5).
+- Stage 2 (bridge) ran on the guest against a test broker written for this project, in both directions (steps 7 and 8). It has not run against Mosquitto.
+- Stage 3 (QPP) is not built.
+- These runs used QEMU with software emulation. They say nothing about speed.
 - Clean up host files: `rm -rf /tmp/hvac* /tmp/crash-events.jsonl /tmp/stele-state /tmp/fakepps /tmp/myapp.c`.

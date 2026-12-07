@@ -1,0 +1,39 @@
+# date: 2026-12-07 20:49:33 UTC (host clock)
+# host: Linux 6.12.113+ x86_64, QEMU 10.0.13 (Debian 1:10.0.13+ds-0+deb13u1)
+# target: QNX 8.0.0 x86_64 under QEMU, TCG (no KVM). Guest: image from qnx/build-image.sh (build/image), no policy; broker: tests/support/minibroker.py on the host (no Mosquitto is installed here)
+# stele base commit: 4f5381f
+
+$ python3 tests/support/minibroker.py -p 18831    # on the host; the guest reaches it at 10.0.2.2
+# bridge.conf on the guest:
+#   [bridge]
+#   mount = /pps
+#   label = qemu1
+#   
+#   [export]
+#   path = /pps/demo/hvac/**
+#   
+#   [mqtt]
+#   broker = 10.0.2.2:18831
+#   qos = 1
+
+$ stele-bridge -D -v -c /tmp/bridge.conf    # on the guest
+$ printf "temp_c:n:22.4\n" >> /pps/demo/hvac/status    # on the guest, 6 s later
+# PUBLISH packets the broker received from the bridge (host side; stand-in for mosquitto_sub -v):
+1.914 {'dir': 'in', 'type': 'PUBLISH', 'client': 'stele-qemu1', 'topic': 'stele/qemu1/status', 'payload': b'online', 'qos': 0, 'retain': True, 'pid': 0, 'dup': False}
+1.930 {'dir': 'in', 'type': 'PUBLISH', 'client': 'stele-qemu1', 'topic': 'stele/qemu1/state/demo/hvac/status/temp_c', 'payload': b'21.5', 'qos': 1, 'retain': True, 'pid': 31300, 'dup': False}
+1.930 {'dir': 'in', 'type': 'PUBLISH', 'client': 'stele-qemu1', 'topic': 'stele/qemu1/state/demo/hvac/status/setpoint_c', 'payload': b'21.0', 'qos': 1, 'retain': True, 'pid': 31301, 'dup': False}
+1.930 {'dir': 'in', 'type': 'PUBLISH', 'client': 'stele-qemu1', 'topic': 'stele/qemu1/state/demo/hvac/status/fan', 'payload': b'1', 'qos': 1, 'retain': True, 'pid': 31302, 'dup': False}
+1.930 {'dir': 'in', 'type': 'PUBLISH', 'client': 'stele-qemu1', 'topic': 'stele/qemu1/state/demo/hvac/status/mode', 'payload': b'auto', 'qos': 1, 'retain': True, 'pid': 31303, 'dup': False}
+1.930 {'dir': 'in', 'type': 'PUBLISH', 'client': 'stele-qemu1', 'topic': 'stele/qemu1/state/demo/hvac/control/setpoint_c', 'payload': b'23.0', 'qos': 1, 'retain': True, 'pid': 31304, 'dup': False}
+1.930 {'dir': 'in', 'type': 'PUBLISH', 'client': 'stele-qemu1', 'topic': 'stele/qemu1/state/demo/hvac/control/fan', 'payload': b'1', 'qos': 1, 'retain': True, 'pid': 31305, 'dup': False}
+1.930 {'dir': 'in', 'type': 'PUBLISH', 'client': 'stele-qemu1', 'topic': 'stele/qemu1/state/demo/hvac/control/mode', 'payload': b'auto', 'qos': 1, 'retain': True, 'pid': 31306, 'dup': False}
+1.930 {'dir': 'in', 'type': 'PUBLISH', 'client': 'stele-qemu1', 'topic': 'stele/qemu1/state/demo/hvac/zone2/temp_c', 'payload': b'19.7', 'qos': 1, 'retain': True, 'pid': 31307, 'dup': False}
+1.930 {'dir': 'in', 'type': 'PUBLISH', 'client': 'stele-qemu1', 'topic': 'stele/qemu1/state/demo/hvac/zone2/setpoint_c', 'payload': b'-1.0', 'qos': 1, 'retain': True, 'pid': 31308, 'dup': False}
+9.446 {'dir': 'in', 'type': 'PUBLISH', 'client': 'stele-qemu1', 'topic': 'stele/qemu1/state/demo/hvac/status/temp_c', 'payload': b'22.4', 'qos': 1, 'retain': True, 'pid': 31309, 'dup': False}
+
+# tail of the bridge log on the guest:
+stele-bridge: connected to 10.0.2.2:18831 as stele-qemu1
+stele-bridge: br state=connected published=0 acked=0 inflight=0 inbound=0 rejected=0 reconnects=0 purges=0
+stele-bridge: resync of 3 objects
+stele-bridge: br state=connected published=9 acked=9 inflight=0 inbound=0 rejected=0 reconnects=0 purges=0
+stele-bridge: br state=connected published=10 acked=10 inflight=0 inbound=0 rejected=0 reconnects=0 purges=0

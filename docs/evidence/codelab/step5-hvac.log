@@ -1,0 +1,97 @@
+# date: 2026-12-07 20:46:21 UTC (host clock)
+# host: Linux 6.12.113+ x86_64, QEMU 10.0.13 (Debian 1:10.0.13+ds-0+deb13u1)
+# target: QNX 8.0.0 x86_64 under QEMU, TCG (no KVM). Guest: stock mkqnximage image (build/vm), no Stele inside, steled from step 4
+# stele base commit: 4f5381f
+
+$ (/tmp/demo-hvac-hvac-sim 9 > /tmp/sim.out 2>&1 &) ; (/tmp/demo-hvac-hvac-panel 9 > /tmp/panel.out 2>&1 &) ; sleep 1; /tmp/demo-hvac-hvac-ctl 18 2 cool; sleep 9; cat /tmp/panel.out    # on the stock guest
+--- status change
+@status
+temp_c:n:24.0
+setpoint_c:n:21.0
+fan:n:1
+mode::auto
+ac:b:true
+--- status change
+@status
+temp_c:n:23.0
+setpoint_c:n:18.0
+fan:n:2
+mode::cool
+ac:b:true
+--- status change
+@status
+temp_c:n:22.0
+setpoint_c:n:18.0
+fan:n:2
+mode::cool
+ac:b:true
+--- status change
+@status
+temp_c:n:21.0
+setpoint_c:n:18.0
+fan:n:2
+mode::cool
+ac:b:true
+--- status change
+@status
+temp_c:n:20.0
+setpoint_c:n:18.0
+fan:n:2
+mode::cool
+ac:b:true
+--- status change
+@status
+temp_c:n:19.0
+setpoint_c:n:18.0
+fan:n:2
+mode::cool
+ac:b:true
+--- status change
+@status
+temp_c:n:18.0
+setpoint_c:n:18.0
+fan:n:2
+mode::cool
+ac:b:false
+--- status change
+@status
+temp_c:n:18.0
+setpoint_c:n:18.0
+fan:n:2
+mode::cool
+ac:b:false
+--- status change
+@status
+temp_c:n:18.0
+setpoint_c:n:18.0
+fan:n:2
+mode::cool
+ac:b:false
+--- status change
+@status
+temp_c:n:18.0
+setpoint_c:n:18.0
+fan:n:2
+mode::cool
+ac:b:false
+[exit 0]
+
+$ cat /pps/demo/hvac/status    # on the stock guest
+@status
+temp_c:n:18.0
+setpoint_c:n:18.0
+fan:n:2
+mode::cool
+ac:b:false
+[exit 0]
+
+$ cat /pps/demo/hvac/control    # on the stock guest
+@control
+setpoint_c:n:18
+fan:n:2
+mode::cool
+[exit 0]
+
+$ slay steled; sleep 1; echo stopped    # on the stock guest
+stopped
+[exit 0]

@@ -1,0 +1,25 @@
+# date: 2026-12-07 20:46:10 UTC (host clock)
+# host: Linux 6.12.113+ x86_64, QEMU 10.0.13 (Debian 1:10.0.13+ds-0+deb13u1)
+# target: QNX 8.0.0 x86_64 under QEMU, TCG (no KVM). Guest: stock mkqnximage image (build/vm), no Stele inside
+# stele base commit: 4f5381f
+# SDP: Toolchain:  12.2.0	Version:  gcc_ntox86_64
+
+$ . ~/qnx800/qnxsdp-env.sh > /dev/null; rm -rf build/qnx-x86_64; make qnx 2>&1 | tail -n 6
+qcc -Vgcc_ntox86_64 -std=gnu11 -Wall -Wextra -Werror -O2 -g -Iinclude -Itools/stele-bridge -Itools/stele-replay -Itools/stele-sim -Isrc/qnx -MMD -MP demo/flood/flood.c -o build/qnx-x86_64/bin/demo-flood-flood
+qcc -Vgcc_ntox86_64 -std=gnu11 -Wall -Wextra -Werror -O2 -g -Iinclude -Itools/stele-bridge -Itools/stele-replay -Itools/stele-sim -Isrc/qnx -MMD -MP demo/flood/gauge.c -o build/qnx-x86_64/bin/demo-flood-gauge
+qcc -Vgcc_ntox86_64 -std=gnu11 -Wall -Wextra -Werror -O2 -g -Iinclude -Itools/stele-bridge -Itools/stele-replay -Itools/stele-sim -Isrc/qnx -MMD -MP demo/hvac/hvac-ctl.c -o build/qnx-x86_64/bin/demo-hvac-hvac-ctl
+qcc -Vgcc_ntox86_64 -std=gnu11 -Wall -Wextra -Werror -O2 -g -Iinclude -Itools/stele-bridge -Itools/stele-replay -Itools/stele-sim -Isrc/qnx -MMD -MP demo/hvac/hvac-panel.c -o build/qnx-x86_64/bin/demo-hvac-hvac-panel
+qcc -Vgcc_ntox86_64 -std=gnu11 -Wall -Wextra -Werror -O2 -g -Iinclude -Itools/stele-bridge -Itools/stele-replay -Itools/stele-sim -Isrc/qnx -MMD -MP demo/hvac/hvac-sim.c -o build/qnx-x86_64/bin/demo-hvac-hvac-sim
+qcc -Vgcc_ntox86_64 -std=gnu11 -Wall -Wextra -Werror -O2 -g -Iinclude -Itools/stele-bridge -Itools/stele-replay -Itools/stele-sim -Isrc/qnx -MMD -MP demo/media/media-player.c -o build/qnx-x86_64/bin/demo-media-media-player
+[exit 0]
+
+$ ls -l build/qnx-x86_64/bin/steled build/qnx-x86_64/bin/stele-bridge build/qnx-x86_64/bin/stele-replay build/qnx-x86_64/bin/ppsprobe
+-rwxr-xr-x 1 box box  99840 Dec  7 20:46 build/qnx-x86_64/bin/ppsprobe
+-rwxr-xr-x 1 box box 285744 Dec  7 20:46 build/qnx-x86_64/bin/stele-bridge
+-rwxr-xr-x 1 box box 380520 Dec  7 20:46 build/qnx-x86_64/bin/stele-replay
+-rwxr-xr-x 1 box box 524120 Dec  7 20:46 build/qnx-x86_64/bin/steled
+[exit 0]
+
+$ scp -i /tmp/stele_vm_key -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR -P 2223 build/qnx-x86_64/bin/steled build/qnx-x86_64/bin/ppsprobe build/qnx-x86_64/bin/stele-bridge root@127.0.0.1:/tmp/ && echo copied
+copied
+[exit 0]
