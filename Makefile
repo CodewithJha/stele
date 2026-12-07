@@ -1,0 +1,99 @@
+# Stele host build. See docs/BUILDING.md section 4.
+#
+#   make host        build libstelecore.a and the test programs
+#   make test        run every test program (TAP)
+#   make asan        rebuild with ASan + UBSan and run the tests again
+#   make fuzz        build the libFuzzer targets (needs clang with libFuzzer)
+#   make fuzz-run T=attr SECONDS=60
+#   make clean
+#
+# Use CC=clang to build with clang. Objects are rebuilt when CC changes.
+
+ifeq ($(origin CC),default)
+CC := gcc
+endif
+
+COMMA     := ,
+WARN      := -std=c11 -Wall -Wextra -Werror -O2
+INC       := -Iinclude
+BUILD     := build
+CORE_SRC  := $(wildcard src/*.c)
+SUPPORT   := $(wildcard tests/support/*.c)
+UNIT_SRC  := $(wildcard tests/unit/test_*.c)
+HOST_SRC  := $(wildcard tests/host/test_*.c)
+TEST_SRC  := $(UNIT_SRC) $(HOST_SRC)
+FUZZ_SRC  := $(wildcard tests/fuzz/fuzz_*.c)
+FUZZ_CC   ?= clang
+SECONDS   ?= 60
+T         ?= attr
+
+# $(call rules,mode,extra cflags,extra ldflags)
+define rules
+$(1)_DIR     := $(BUILD)/$(1)
+$(1)_CFLAGS  := $(WARN) $(2) $(INC) -MMD -MP
+$(1)_LDFLAGS := $(3)
+$(1)_CORE    := $$(patsubst src/%.c,$$($(1)_DIR)/obj/%.o,$(CORE_SRC))
+$(1)_SUP     := $$(patsubst tests/support/%.c,$$($(1)_DIR)/obj/support_%.o,$(SUPPORT))
+$(1)_TESTS   := $$(patsubst tests/%.c,$$($(1)_DIR)/bin/%,$(TEST_SRC))
+
+$$($(1)_DIR)/.cc: FORCE
+	@mkdir -p $$(dir $$@)
+	@echo "$(CC) $(2)" > $$@.new; \
+	if cmp -s $$@.new $$@; then rm $$@.new; else mv $$@.new $$@; fi
+
+$$($(1)_DIR)/obj/%.o: src/%.c $$($(1)_DIR)/.cc
+	@mkdir -p $$(dir $$@)
+	$(CC) $$($(1)_CFLAGS) -c $$< -o $$@
+
+$$($(1)_DIR)/obj/support_%.o: tests/support/%.c $$($(1)_DIR)/.cc
+	@mkdir -p $$(dir $$@)
+	$(CC) $$($(1)_CFLAGS) -c $$< -o $$@
+
+$$($(1)_DIR)/libstelecore.a: $$($(1)_CORE)
+	@rm -f $$@
+	$(AR) rcs $$@ $$^
+
+$$($(1)_DIR)/bin/%: tests/%.c $$($(1)_DIR)/libstelecore.a $$($(1)_SUP) $$($(1)_DIR)/.cc
+	@mkdir -p $$(dir $$@)
+	$(CC) $$($(1)_CFLAGS) $$< $$($(1)_SUP) $$($(1)_DIR)/libstelecore.a $$($(1)_LDFLAGS) -o $$@
+
+-include $$($(1)_CORE:.o=.d) $$($(1)_SUP:.o=.d)
+endef
+
+$(eval $(call rules,host,-g,))
+$(eval $(call rules,asan,-g -fsanitize=address$(COMMA)undefined -fno-sanitize-recover=undefined -fno-omit-frame-pointer,-fsanitize=address$(COMMA)undefined))
+
+.PHONY: all host test asan fuzz fuzz-run clean FORCE
+FORCE:
+
+all: host
+
+host: $(host_DIR)/libstelecore.a $(host_TESTS)
+
+test: host
+	@sh tests/run-tests.sh $(host_DIR)/tap $(host_TESTS)
+
+asan: $(asan_DIR)/libstelecore.a $(asan_TESTS)
+	@sh tests/run-tests.sh $(asan_DIR)/tap $(asan_TESTS)
+
+# Fuzz targets are optional: without clang's libFuzzer the target only says so.
+FUZZ_OK := $(shell echo 'int LLVMFuzzerTestOneInput(const unsigned char *d, unsigned long n) { (void)d; (void)n; return 0; }' | $(FUZZ_CC) -x c -fsanitize=fuzzer - -o /dev/null 2>/dev/null && echo yes)
+FUZZ_BINS := $(patsubst tests/fuzz/%.c,$(BUILD)/fuzz/%,$(FUZZ_SRC))
+
+ifeq ($(FUZZ_OK),yes)
+fuzz: $(FUZZ_BINS)
+
+$(BUILD)/fuzz/%: tests/fuzz/%.c $(CORE_SRC) $(SUPPORT) FORCE
+	@mkdir -p $(dir $@)
+	$(FUZZ_CC) -std=c11 -Wall -Wextra -Werror -O1 -g -fsanitize=fuzzer,address,undefined -fno-sanitize-recover=undefined $(INC) $< $(CORE_SRC) $(SUPPORT) -o $@
+
+fuzz-run: $(BUILD)/fuzz/fuzz_$(T)
+	@mkdir -p $(BUILD)/fuzz/corpus/$(T)
+	$(BUILD)/fuzz/fuzz_$(T) -max_total_time=$(SECONDS) $(BUILD)/fuzz/corpus/$(T)
+else
+fuzz fuzz-run:
+	@echo "fuzz: $(FUZZ_CC) with -fsanitize=fuzzer not available, skipping"
+endif
+
+clean:
+	rm -rf $(BUILD)
