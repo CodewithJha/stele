@@ -103,9 +103,9 @@ t_rpl_001() {
 }
 t T-RPL-001 "recorded entries match the operations performed under the recorder" t_rpl_001
 
-# A recording holds the objects below the directory it was made in, not the directory itself, so the
-# directory has to exist before a replay (the target creates no parents; docs/DECISIONS.md D-39, D-83).
-reset_tree() { rm -rf "$MNT/d" "$MNT/e" 2> /dev/null; mkdir "$MNT/d" "$MNT/e"; }
+# A recording holds the objects below the directory it was made in, not the directory itself; the replay
+# creates the missing directories (docs/DECISIONS.md D-84, D-90). Tests that need the old state start empty.
+reset_tree() { rm -rf "$MNT/d" "$MNT/e" 2> /dev/null; }
 
 t_rpl_002() {
     reset_tree
@@ -122,10 +122,12 @@ t_rpl_002() {
     echo "# replay at -s 1 took $el ms: $(tail -n 1 "$T/r1.out")"
     "$REPLAY" -s 1 -m "$MNT" "$T/missing.stelerec" > /dev/null 2> "$T/r1.err"
     want "exit status for a missing file" 1 $? || return 1
-    rm -rf "$MNT/d" 2> /dev/null
-    "$REPLAY" -s 0 -m "$MNT" "$REC" > /dev/null 2> "$T/r1.err"
-    want "exit status when a write fails (no parent directory)" 2 $? || return 1
-    grep -q "$REC:2: write failed: No such file or directory" "$T/r1.err" || { WHY="message: $(cat "$T/r1.err")"; return 1; }
+    # a write that fails: the mount point of the recorded paths does not exist (and is never created)
+    "$REPLAY" -s 0 -m "$MNT" --remap "$MNT/d=/pps-rpl-none/d" "$REC" > /dev/null 2> "$T/r1.err"
+    want "exit status when a write fails (no mount point)" 2 $? || return 1
+    # the guest reports ENOSYS ("Function not implemented") for mkdir below a missing top-level directory, not ENOENT
+    grep -q "$REC:2: write failed: " "$T/r1.err" || { WHY="message: $(cat "$T/r1.err")"; return 1; }
+    [ ! -e /pps-rpl-none ] || { WHY="/pps-rpl-none was created"; return 1; }
 }
 t T-RPL-002 "replay at -s 1 applies the lines in order, keeps real time, reports late, exit codes 0, 1, 2" t_rpl_002
 
@@ -154,7 +156,7 @@ t_rpl_004() {
     "$REPLAY" -s 0 -m "$MNT" --remap "$MNT/d=$MNT/e" "$REC" > "$T/rm.out" 2>&1
     want "exit status" 0 $? || return 1
     want "state under the new path" "$WANT_STATE" "$(state "$MNT/e")" || return 1
-    want "the original directory" "" "$(ls "$MNT/d")" || return 1
+    want "the original directory" "" "$(ls "$MNT/d" 2> /dev/null)" || return 1
 }
 t T-RPL-004 "--remap writes under the new path only" t_rpl_004
 
@@ -162,7 +164,7 @@ t_rpl_005() {
     reset_tree
     "$REPLAY" -n -s 0 -m "$MNT" "$REC" > "$T/dry.out" 2> "$T/dry.err"
     want "exit status" 0 $? || return 1
-    want "objects in d" "" "$(ls "$MNT/d")" || return 1
+    want "objects in d" "" "$(ls "$MNT/d" 2> /dev/null)" || return 1
     want "dry run output" "create obj /pps-rpl/d/a
 truncate /pps-rpl/d/a
 write /pps-rpl/d/a x:n:1
@@ -179,6 +181,23 @@ write /pps-rpl/d/b m::done" "$(grep -v '^stele-replay:' "$T/dry.out")" || return
     grep -q 'applied 13' "$T/dry.out" || { WHY="summary: $(cat "$T/dry.out")"; return 1; }
 }
 t T-RPL-005 "-n prints the writes and performs none" t_rpl_005
+
+t_rpl_007() {
+    reset_tree
+    "$REPLAY" -n -s 0 -m "$MNT" "$REC" > /dev/null 2>&1
+    want "exit status of -n" 0 $? || return 1
+    [ ! -e "$MNT/d" ] || { WHY="-n created $MNT/d"; return 1; }
+    "$REPLAY" -s 0 -m "$MNT" --remap "$MNT/d=$MNT/x/y/z" "$REC" > "$T/mk.out" 2>&1
+    want "exit status with missing directories" 0 $? || return 1
+    want "directories created" "y
+z" "$(ls "$MNT/x"; ls "$MNT/x/y")" || return 1
+    want "state in the deepest directory" "$WANT_STATE" "$(state "$MNT/x/y/z")" || return 1
+    "$REPLAY" -s 0 -m "$MNT" --remap "$MNT/d=$MNT/x/y/z" "$REC" > "$T/mk2.out" 2>&1
+    want "second replay, directories exist" 0 $? || return 1
+    rm -rf "$MNT/x" 2> /dev/null
+    return 0
+}
+t T-RPL-007 "replay creates missing target directories; -n creates nothing" t_rpl_007
 
 echo "1..$n"
 [ $bad -eq 0 ] || exit 1

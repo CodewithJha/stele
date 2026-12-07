@@ -1,0 +1,16 @@
+# date: 2026-12-07 21:22:04 UTC (host clock)
+# host: Linux 6.12.113+ x86_64, QEMU 10.0.13 (Debian 1:10.0.13+ds-0+deb13u1)
+# SDP: QNX 8.0, qcc Toolchain:  12.2.0	Version:  gcc_ntox86_64
+# target: QNX 8.0.0 x86_64 under QEMU, TCG (no KVM). Image: mkqnximage stock image, binaries copied to /tmp (qnx/run-qemu.sh)
+# stele base commit: 04fcabe plus the uncommitted work of this item
+# command: sh /tmp/rpl.sh (own steled on /pps-rpl, STELED=/tmp/steled REPLAY=/tmp/stele-replay)
+TAP version 13
+ok 1 - T-RPL-001 recorded entries match the operations performed under the recorder
+# replay at -s 1 took 3670 ms: stele-replay: applied 13, ignored 0, skipped 0 (cut or redacted), late 0 (>10 ms)
+ok 2 - T-RPL-002 replay at -s 1 applies the lines in order, keeps real time, reports late, exit codes 0, 1, 2
+# -s 4 took 956 ms, -s 0 took 47 ms (recording length about 3600 ms)
+ok 3 - T-RPL-003 speed 4 shortens the run to a quarter, speed 0 does not sleep
+ok 4 - T-RPL-004 --remap writes under the new path only
+ok 5 - T-RPL-005 -n prints the writes and performs none
+ok 6 - T-RPL-007 replay creates missing target directories; -n creates nothing
+1..6

@@ -241,7 +241,7 @@ The format is plain text so recordings can be diffed, searched with `grep`, trim
 | Mode | Command | What it does |
 |---|---|---|
 | Record | `stele-replay -r /pps/demo/.all -o hvac-demo.stelerec [-d <seconds>]` | opens `/pps/demo/.all?delta,wait` (repeat `-r` for several directories), writes every delta block as a `w`, `cr`, `rm` or `tr` line with its `dt`; stops after `-d` seconds or on `SIGINT` |
-| Replay | `stele-replay [-s <speed>] [-m <mount>] [--remap <from>=<to>] [-l <loops>] [-n] hvac-demo.stelerec` | re-applies the recording: each `w` line becomes one `write()` of its attributes and `-name` deletions to the object; `cr` creates (`O_CREAT`), `rm` unlinks, `tr` truncates. `-s 1` is real time, `-s 4` is four times faster, `-s 0` is as fast as possible. `--remap /pps/demo=/pps/test` rewrites paths. `-n` prints the writes instead of performing them |
+| Replay | `stele-replay [-s <speed>] [-m <mount>] [--remap <from>=<to>] [-l <loops>] [-n] hvac-demo.stelerec` | re-applies the recording: each `w` line becomes one `write()` of its attributes and `-name` deletions to the object; `cr` creates (`O_CREAT`, and any missing parent directories like `mkdir -p`, except the mount point), `rm` unlinks, `tr` truncates. `-s 1` is real time, `-s 4` is four times faster, `-s 0` is as fast as possible. `--remap /pps/demo=/pps/test` rewrites paths. `-n` prints the writes instead of performing them |
 | Convert journal | `stele-replay -j /var/stele/journal -o post-mortem.stelerec` | turns the persistent changes in a journal into a recording, using each record's `time_ns`, for post-mortem analysis |
 
 Timing: replay sleeps with `clock_nanosleep()` on `CLOCK_MONOTONIC` until `start + dt / speed` for each line, so timing errors do not accumulate. If the target cannot keep up (for example at `-s 16`), replay reports how many lines were late by more than 10 ms; these are Stele's own counters.
@@ -300,6 +300,7 @@ The inspector is built on Day 3 (Dec 9), hours 6 to 12 (see [ROADMAP.md](ROADMAP
 | T-RPL-003 | Speed factors and `-s 0` | QEMU |
 | T-RPL-004 | `--remap` | QEMU |
 | T-RPL-005 | `-n` dry run performs no writes | QEMU |
+| T-RPL-007 | (Stele) the replay creates missing target directories, `-n` creates nothing (D-90) | host and QEMU |
 | T-RPL-006 | Invalid files fail with the line number | host |
 
 ## 11. Open questions

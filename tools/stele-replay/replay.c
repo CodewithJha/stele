@@ -210,11 +210,36 @@ int srec_target_tree(stele_tree_t *t, const char *mount, srec_target_t *out)
 
 /* ---- POSIX target (a mounted /pps) --------------------------------------- */
 
+/* mkdir -p for the directories above path. The first component below "/" is never
+ * created: it is the mount point, and creating it would make a plain directory
+ * where steled is not running. */
+static int px_parents(const char *path)
+{
+    char buf[1100];
+    size_t len = strlen(path);
+
+    if (len >= sizeof buf)
+        return ENAMETOOLONG;
+    memcpy(buf, path, len + 1);
+    for (char *p = buf + 1; *p; p++) {
+        if (*p != '/')
+            continue;
+        *p = '\0';
+        if (strchr(buf + 1, '/') && mkdir(buf, 0755) && errno != EEXIST)
+            return errno;
+        *p = '/';
+    }
+    return 0;
+}
+
 static int px_create(void *ctx, const char *path, int is_dir)
 {
-    int fd;
+    int fd, rc;
 
     (void)ctx;
+    rc = px_parents(path);
+    if (rc)
+        return rc;
     if (is_dir)
         return mkdir(path, 0755) ? errno : 0;
     fd = open(path, O_WRONLY | O_CREAT | O_CLOEXEC, 0644);

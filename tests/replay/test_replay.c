@@ -599,6 +599,57 @@ static void ins_010(void)
     T_END();
 }
 
+/* ---- T-RPL-007: the POSIX target creates missing directories (D-84) ------- */
+
+static void rpl_007(void)
+{
+    char dir[] = "/tmp/stele-rpl-007-XXXXXX";
+    char to[300], p[400], gone[] = "/stele-rpl-007-no-such-mount";
+    srec_remap_t rm[2];
+    rpl_fixture_t x;
+    struct stat sb;
+    srec_target_t px;
+
+    T_BEGIN("T-RPL-007", "the POSIX target creates missing directories, -n creates nothing");
+    CHECK(mkdtemp(dir) != NULL);
+    CHECK_EQ(srec_target_posix(NULL, &px), 0);
+    snprintf(to, sizeof to, "%s", dir);
+    snprintf(rm[0].from, sizeof rm[0].from, "/pps");
+    snprintf(rm[0].to, sizeof rm[0].to, "%s", to);
+
+    CHECK_EQ(rpl_setup(&x, REC, 0, 0), 0);
+    x.target = px;
+    x.o.remaps = rm;
+    x.o.nremaps = 1;
+    x.o.dry = 1;
+    x.o.out = fopen("/dev/null", "w");
+    CHECK_EQ(srec_replay(&x.f, &x.target, &x.o, &x.st), 0);
+    fclose(x.o.out);
+    snprintf(p, sizeof p, "%s/demo", dir);
+    CHECK(stat(p, &sb) != 0);           /* a dry run creates nothing */
+
+    x.o.dry = 0;
+    x.o.out = NULL;
+    CHECK_EQ(srec_replay(&x.f, &x.target, &x.o, &x.st), 0);
+    snprintf(p, sizeof p, "%s/demo/hvac", dir);
+    CHECK(stat(p, &sb) == 0 && S_ISDIR(sb.st_mode));
+    snprintf(p, sizeof p, "%s/demo/hvac/status", dir);
+    CHECK(stat(p, &sb) == 0 && S_ISREG(sb.st_mode));
+    CHECK_EQ(srec_replay(&x.f, &x.target, &x.o, &x.st), 0);   /* directories exist already */
+
+    /* the top-level directory (the mount point) is never created */
+    snprintf(rm[1].from, sizeof rm[1].from, "/pps/demo");
+    snprintf(rm[1].to, sizeof rm[1].to, "%s/a/b", gone);
+    rm[0] = rm[1];
+    x.o.nremaps = 1;
+    CHECK_EQ(srec_replay(&x.f, &x.target, &x.o, &x.st), 2);
+    CHECK_EQ(x.st.err, ENOENT);
+    CHECK(stat(gone, &sb) != 0);
+    rpl_teardown(&x);
+    rm_rf(dir);
+    T_END();
+}
+
 int main(void)
 {
     rpl_001();
@@ -608,8 +659,9 @@ int main(void)
     rpl_005();
     rpl_006();
     rpl_020();
+    rpl_007();
     ins_010();
-    printf("1..8\n");
-    printf("# tests 8 pass %d fail %d skip %d\n", 8 - tap_fail - tap_skip, tap_fail, tap_skip);
+    printf("1..9\n");
+    printf("# tests 9 pass %d fail %d skip %d\n", 9 - tap_fail - tap_skip, tap_fail, tap_skip);
     return tap_fail != 0;
 }

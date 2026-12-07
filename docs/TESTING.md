@@ -309,7 +309,7 @@ Host status (2026-12-07): T-INS-001 and T-INS-002 are implemented in `tests/even
 
 Host status (2026-12-07): T-RPL-006 is implemented as specified (host). T-RPL-001 to T-RPL-005 are implemented as host variants against the in-process core (`tests/replay/test_replay.c`); the QEMU runs remain to be done. Journal conversion is covered by the Stele-added T-RPL-020 (host). See [DECISIONS.md](DECISIONS.md) D-39. Stele also added T-SIM-001 to T-SIM-005 for the `stele-sim` host simulator and T-DAT-001 for the committed sample recording `tests/data/hvac-session.stelerec`.
 
-Target status (2026-12-07, Day 4): T-RPL-001 to T-RPL-005 run against a real `/pps` on the guest with `tests/conformance/rpl.sh` (5 of 5, [rpl-day4.tap](evidence/target/rpl-day4.tap)): record with `stele-replay -r`, replay at `-s 1`, `-s 4` and `-s 0`, `--remap`, and `-n`. The directory a replay writes into has to exist (D-84).
+Target status (2026-12-07, Day 4): T-RPL-001 to T-RPL-005 run against a real `/pps` on the guest with `tests/conformance/rpl.sh` (5 of 5, [rpl-day4.tap](evidence/target/rpl-day4.tap)): record with `stele-replay -r`, replay at `-s 1`, `-s 4` and `-s 0`, `--remap`, and `-n`. Phase H (D-90): the replay now creates missing target directories, and T-RPL-007 (Stele-added, host and guest) checks it, 6 of 6 on the guest ([rpl-phaseh.tap](evidence/target/rpl-phaseh.tap)).
 
 `T-RPL-*` and `T-INS-*` are listed in [INSPECTOR-UI.md](INSPECTOR-UI.md) §10.
 
