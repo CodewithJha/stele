@@ -562,7 +562,8 @@ int sim_run(const sim_opts_t *o, const stele_ev_sink_t *sinks, size_t nsinks,
             goto out;
         }
         for (size_t i = 0; i < nsinks; i++) {
-            rc = stele_ev_add_sink(s.ev, &sinks[i], 0);
+            /* the emitter owns the sinks: their close() runs at stele_ev_free */
+            rc = stele_ev_add_sink(s.ev, &sinks[i], 1);
             if (rc)
                 goto out;
         }

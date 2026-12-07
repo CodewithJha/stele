@@ -962,6 +962,7 @@ static void t023(void)
     }
 
     /* obj sweep: 450 objects, at most 200 per second, once per hello, again after 60 s */
+    stele_ev_detach(ev);
     stele_tree_free(t);
     stele_ev_free(ev);
     col_clear(&c);
