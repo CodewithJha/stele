@@ -1,6 +1,6 @@
 # Stele bridges
 
-Status: **Designed** (MQTT bridge) and **Stretch** (QPP mirror). Nothing here has been built or run.
+Status: MQTT bridge **implemented on the host** (2026-12-07): packet codec, bridge logic, command line, tested against an in-process fake broker and a loopback TCP peer; not run against a real broker or on QNX. QPP mirror (§4) **not implemented** (stretch). Where the code differs from this text, see [DECISIONS](DECISIONS.md) D-19 to D-34.
 
 `stele-bridge` is the migration half of Stele. Existing 7.1-style programs keep writing to `/pps`. The bridge copies the same state to MQTT, and optionally to QNX's POSIX Publish/Subscribe service (QPP), so new code can consume it the new way. Old and new code can then coexist while a team moves one program at a time.
 

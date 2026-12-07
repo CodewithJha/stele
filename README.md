@@ -2,7 +2,7 @@
 
 **PPS, restored for QNX 8.0.** Stele is a clean-room, crash-safe, open-source resource manager that brings back the `/pps` file interface that QNX SDP 8.0 discontinued. A 7.1-era cockpit or HMI application that talks to `/pps` through `open()`, `read()` and `write()` should be able to run on QNX 8.0 without source changes. Built-in bridges then let the same data flow to MQTT and to QNX's new open-source POSIX Publish/Subscribe service (QPP), so teams can migrate on their own schedule.
 
-> **Status: Day 1 done on the host (2026-12-07).** The portable core (`attr`, `tree`, `delta`, `opts`, `journal`) is built and its host tests pass: `make host test asan` runs 39 tests, 37 pass, 2 are skipped as target-only (T-PER-017, T-PER-018). Nothing has been built or run on QNX: the SDP checks, the `qcc` hello world and the QEMU boot are not done. Logs are in [docs/evidence/day1/](docs/evidence/day1/), choices and gaps in [docs/DECISIONS.md](docs/DECISIONS.md). Everything outside the core is still design only. Every feature below is marked **Planned**, **Designed** or **Stretch**. Commands in this README describe the intended workflow and are marked *(planned)*. Statements about QNX that I have not checked on SDP 8.0 are marked "to be verified against SDP 8.0".
+> **Status: Day 1 done on the host (2026-12-07).** The portable core (`attr`, `tree`, `delta`, `opts`, `journal`) is built and its host tests pass: `make host test asan` runs 39 tests, 37 pass, 2 are skipped as target-only (T-PER-017, T-PER-018). Nothing has been built or run on QNX: the SDP checks, the `qcc` hello world and the QEMU boot are not done. Logs are in [docs/evidence/day1/](docs/evidence/day1/), choices and gaps in [docs/DECISIONS.md](docs/DECISIONS.md). The MQTT bridge `stele-bridge` is also built on the host (2026-12-07): `make host test asan` now runs 91 tests, 88 pass, 3 are skipped (T-PER-017, T-PER-018 and the real-Mosquitto smoke test T-BRG-032 because Mosquitto is not installed); T-BRG-001 to T-BRG-011 pass against an in-process fake broker. The QPP mirror is not implemented, and the bridge has not run against a real broker or on QNX. Everything else outside the core and the bridge is still design only. Every feature below is marked **Planned**, **Designed** or **Stretch**. Commands in this README describe the intended workflow and are marked *(planned)*. Statements about QNX that I have not checked on SDP 8.0 are marked "to be verified against SDP 8.0".
 
 Maintainer: Priyanshu Jha (<https://github.com/CodewithJha>)
 
@@ -64,7 +64,7 @@ Moving from PPS to MQTT, DDS or QPP means rewriting every publisher and subscrib
 |---|---|---|---|---|
 | `steled` | The resource manager mounted at `/pps`. Object tree, attribute merge, `?wait`, `?delta`, `.all`, `.notify`, filters, persistence through a checksummed write-ahead journal and snapshot | QNX 8.0 target (QEMU x86_64 first) | C11 | Designed |
 | portable core (`src/attr.c`, `tree.c`, `delta.c`, `journal.c`, `opts.c`) | Everything that does not need QNX headers: parsing, object model, delta queues, journal, option parsing. Unit-tested and fuzzed on a Linux host | host and target | C11 | Designed |
-| `stele-bridge` | Mirrors PPS objects to MQTT 3.1.1 through its own small client, and optionally to QPP | QNX 8.0 target | C11 | Designed (MQTT), Stretch (QPP) |
+| `stele-bridge` | Mirrors PPS objects to MQTT 3.1.1 through its own small client, and optionally to QPP | QNX 8.0 target | C11 | MQTT: implemented on the host, fake-broker tested, not run on QNX or against a real broker. QPP: Stretch, not implemented |
 | `stele-replay` | Records a delta stream from `.all` into a `.stelerec` file and re-injects it into `/pps` with the original timing, for HMI testing | QNX 8.0 target | C11 | Designed |
 | `stele-inspect` | Live web inspector on the host: board of objects, event stream, subscribers, journal health, bridges, replay | Linux host (Python 3 standard library + plain HTML/JS) | Python, JS | Designed |
 | `demo/` apps | 7.1-style HVAC, media and flood/gauge sample programs that only use `open`/`read`/`write` on `/pps` | QNX 8.0 target | C11 | Planned |
@@ -86,8 +86,8 @@ Status words: **Designed** means a written design exists in `docs/` and nothing 
 | Least privilege: starts with only the abilities it needs, runs as a non-root user, ships a `secpol` policy | Designed | [SECURITY](SECURITY.md), ARCHITECTURE §8 |
 | Resource limits so one noisy publisher cannot starve others | Designed | ARCHITECTURE §10 |
 | Boot image and start-up script for the QEMU target, restart on death | Planned | [BUILDING](docs/BUILDING.md) |
-| MQTT 3.1.1 bridge (own minimal client, QoS 0 and 1, retained state, reconnect with backoff) | Designed | [BRIDGES](docs/BRIDGES.md) |
-| QPP mirror | Stretch | BRIDGES §4 |
+| MQTT 3.1.1 bridge (own minimal client, QoS 0 and 1, retained state, reconnect with backoff) | Implemented on the host (T-BRG-001 to 011 pass against a fake broker); not run on QNX or against a real broker | [BRIDGES](docs/BRIDGES.md) |
+| QPP mirror | Stretch, not implemented | BRIDGES §4 |
 | `stele-replay` record and re-inject | Designed | [INSPECTOR-UI](docs/INSPECTOR-UI.md) §7 |
 | `stele-inspect` host inspector | Designed | [INSPECTOR-UI](docs/INSPECTOR-UI.md), [DESIGN](docs/DESIGN.md) |
 | Conformance suite, parser fuzzing, power-cut and `kill -9` torture | Designed | [TESTING](docs/TESTING.md) |
@@ -145,7 +145,7 @@ The tree below is the planned layout. The **Exists** column shows what is in the
 | `src/` | Portable core: `attr.c`, `tree.c`, `delta.c`, `journal.c`, `opts.c`. QNX layer: `resmgr.c`, `notify.c`, `main.c` | planned |
 | `include/stele/` | Public headers of the portable core | planned |
 | `qnx/` | `image.build` snippets, start-up script, `secpol/stele.secpol`, `mkqnximage` notes | planned |
-| `tools/stele-bridge/` | MQTT bridge and QPP mirror | planned |
+| `tools/stele-bridge/` | MQTT bridge (host build and tests done); QPP mirror not implemented | partly |
 | `tools/stele-replay/` | Record and re-inject tool | planned |
 | `tools/stele-inspect/` | Host inspector server and static web UI | planned |
 | `demo/hvac/`, `demo/media/`, `demo/flood/` | 7.1-style sample applications and the priority demo | planned |

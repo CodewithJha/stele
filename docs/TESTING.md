@@ -294,6 +294,8 @@ This test measures how Stele's own programs behave. It is not a benchmark of QNX
 | T-BRG-023 | QPP: `::` attributes become `string` files (stretch) |
 | T-BRG-024 | QPP: deletion behaviour as documented in BRIDGES §4.2 (stretch) |
 
+Host status (2026-12-07): T-BRG-001 to T-BRG-011 are implemented in `tests/bridge/` and pass against an in-process fake broker with a virtual clock (`tests/support/fakebroker.c`). The QPP tests T-BRG-020 to T-BRG-024 are not implemented. Stele added T-BRG-012 to T-BRG-019, T-BRG-030 and T-BRG-031 for behaviour the table does not cover, and T-BRG-032 (real Mosquitto), which is skipped when Mosquitto is not installed; see [DECISIONS.md](DECISIONS.md) D-30.
+
 `T-RPL-*` and `T-INS-*` are listed in [INSPECTOR-UI.md](INSPECTOR-UI.md) §10.
 
 ## 10. Soak

@@ -86,6 +86,8 @@ Exit criteria: T-OBJ, T-WR, T-RD and T-WAIT tests pass on QEMU x86_64; `steled` 
 
 ### Day 3, Wed Dec 9: bridges, inspector, replay
 
+Progress note (2026-12-07, done early on the host): the `stele-bridge` MQTT work in the first row below is built and tested against a fake broker (T-BRG-001 to T-BRG-011). Not done: the check against a real Mosquitto, the QNX run, and the QPP mirror, which stays a stretch item. The rest of Day 3 has not started.
+
 | Hours | IST | Work | Output |
 |---|---|---|---|
 | 0 to 3 | 09:00 to 12:00 | `stele-bridge` MQTT: packet codec with unit tests (T-BRG-011), CONNECT, PUBLISH with retain, QoS 1 window, keep alive, backoff, resync, inbound allowlist | MQTT state visible in `mosquitto_sub` |
