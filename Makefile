@@ -3,6 +3,9 @@
 #   make host        build libstelecore.a and the test programs
 #   make test        run every test program (TAP)
 #   make asan        rebuild with ASan + UBSan and run the tests again
+#   make ui-test    headless-browser tests of stele-inspect (separate from make test;
+#                    needs python3 with playwright and Chrome, prints TAP SKIP without them;
+#                    STELE_UI_PYTHON picks the interpreter, STELE_CHROME the browser)
 #   make fuzz        build the libFuzzer targets (needs clang with libFuzzer)
 #   make fuzz-run T=attr SECONDS=60
 #   make clean
@@ -113,7 +116,7 @@ endef
 $(eval $(call rules,host,-g,))
 $(eval $(call rules,asan,-g -fsanitize=address$(COMMA)undefined -fno-sanitize-recover=undefined -fno-omit-frame-pointer,-fsanitize=address$(COMMA)undefined))
 
-.PHONY: all host sim test asan fuzz fuzz-run clean FORCE
+.PHONY: all host sim test asan ui-test fuzz fuzz-run clean FORCE
 FORCE:
 
 all: host
@@ -127,6 +130,11 @@ test: host $(host_DIR)/bin/stele-sim
 
 asan: $(asan_DIR)/libstelecore.a $(asan_DIR)/bin/stele-bridge $(asan_DIR)/bin/stele-replay $(asan_DIR)/bin/stele-sim $(asan_TESTS)
 	@STELE_BRIDGE_BIN=$(asan_DIR)/bin/stele-bridge STELE_REPLAY_BIN=$(asan_DIR)/bin/stele-replay STELE_SIM_BIN=$(asan_DIR)/bin/stele-sim STELE_EVENTS_BIN=$(asan_DIR)/bin/events/test_events sh tests/run-tests.sh $(asan_DIR)/tap $(asan_TESTS)
+
+ui-test:
+	@mkdir -p $(host_DIR)/tap
+	@$${STELE_UI_PYTHON:-python3} tests/ui/test_inspector_ui.py | tee $(host_DIR)/tap/inspector-ui.tap; \
+	! grep -q '^not ok ' $(host_DIR)/tap/inspector-ui.tap
 
 # Fuzz targets are optional: without clang's libFuzzer the target only says so.
 FUZZ_OK := $(shell echo 'int LLVMFuzzerTestOneInput(const unsigned char *d, unsigned long n) { (void)d; (void)n; return 0; }' | $(FUZZ_CC) -x c -fsanitize=fuzzer - -o /dev/null 2>/dev/null && echo yes)
