@@ -525,7 +525,9 @@ export class BoardScreen {
     if (shown > 0) kind = '';
     else if (total > 0) kind = 'nomatch';
     else if (app.conn.state === 'live' && app.firstBatch) kind = 'empty';
-    else if (app.conn.state === 'connecting' || app.conn.state === 'live') kind = app.firstBatch ? 'empty' : 'loading';
+    else if (app.conn.state === 'connecting' || app.conn.state === 'live') {
+      kind = app.firstBatch ? 'empty' : (performance.now() < 2500 ? 'loading' : 'notconnected');
+    }
     else kind = 'notconnected';
     if (slot.dataset.kind === kind) return;
     slot.dataset.kind = kind;

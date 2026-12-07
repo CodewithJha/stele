@@ -106,13 +106,15 @@ export class SubscribersScreen {
       ' \u00b7 ' + fmtInt(counts.waiting || 0) + ' waiting';
     this.renderChips(counts);
     clear(this.body);
+    const multi = app.model.sources.size > 1 && new Set(base.map((o) => o.src)).size > 1;
     for (const o of shown) {
       const path = o.path || 'unknown object';
       const nowS = now;
       const last = o.wakes.length ? o.wakes[o.wakes.length - 1] : null;
       const tr = h('tr', { 'data-ocb': o.ocb, 'data-state': this.stateOf(o), 'data-src': o.src, class: o.stub ? 'row-stub' : '' },
         h('th', { scope: 'row', class: 'mono cell-path' }, o.path
-          ? h('button', { class: 'link mono', type: 'button', onclick: (e) => app.nav.openObject(o.path, e.currentTarget) }, o.path + (o.kind === 'all' ? '/.all' : ''))
+          ? [h('button', { class: 'link mono', type: 'button', onclick: (e) => app.nav.openObject(o.path, e.currentTarget) }, o.path + (o.kind === 'all' ? '/.all' : '')),
+            multi ? h('span', { class: 'dim src-tag mono' }, ' ' + o.src + ' #' + o.ocb) : null]
           : h('span', { class: 'dim', title: 'Reported by sync, but its open event was not seen' }, path + ' (ocb ' + o.ocb + ')')),
         h('td', { class: 'mono num-col' }, o.pid == null ? '\u2013' : String(o.pid)),
         h('td', { class: 'mono num-col' }, o.prio == null ? '\u2013' : String(o.prio)),

@@ -235,7 +235,7 @@ export class Drawer {
     if (!list.length) { this.ocbBody.append(h('p', { class: 'dim' }, 'No open descriptors reported')); return; }
     for (const x of list) {
       this.ocbBody.append(h('div', { class: 'ocb-row', 'data-ocb': x.ocb },
-        h('span', { class: 'mono' }, 'pid ' + (x.pid ?? '?')),
+        h('span', { class: 'mono' }, (new Set(list.map((y) => y.src)).size > 1 ? x.src + ' ' : '') + 'pid ' + (x.pid ?? '?')),
         h('span', { class: 'mono dim' }, 'prio ' + (x.prio ?? '?')),
         h('span', { class: 'mono' }, ocbMode(x) + (x.kind === 'all' ? ' (.all)' : '')),
         h('span', { class: 'mono dim' }, x.filter ? 'f=' + x.filter : ''),
