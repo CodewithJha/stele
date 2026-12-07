@@ -8,6 +8,9 @@
 #                    STELE_UI_PYTHON picks the interpreter, STELE_CHROME the browser)
 #   make fuzz        build the libFuzzer targets (needs clang with libFuzzer)
 #   make fuzz-run T=attr SECONDS=60
+#   make qnx         cross-build steled, tools, ppsprobe and demo apps with qcc into
+#                    build/qnx-$(QNX_ARCH)/ (source the SDP environment first;
+#                    QNX_ARCH=x86_64 is the target of record, aarch64le is a build check)
 #   make clean
 #
 # Use CC=clang to build with clang. Objects are rebuilt when CC changes.
@@ -116,7 +119,7 @@ endef
 $(eval $(call rules,host,-g,))
 $(eval $(call rules,asan,-g -fsanitize=address$(COMMA)undefined -fno-sanitize-recover=undefined -fno-omit-frame-pointer,-fsanitize=address$(COMMA)undefined))
 
-.PHONY: all host sim test asan ui-test fuzz fuzz-run clean FORCE
+.PHONY: all host sim test asan ui-test fuzz fuzz-run clean FORCE qnx qnx-clean
 FORCE:
 
 all: host
@@ -154,6 +157,90 @@ else
 fuzz fuzz-run:
 	@echo "fuzz: $(FUZZ_CC) with -fsanitize=fuzzer not available, skipping"
 endif
+
+# ---- QNX cross build (docs/BUILDING.md section 5) -------------------------
+# Needs qcc: "source ~/qnx800/qnxsdp-env.sh" first. Nothing here is part of
+# "make host test asan".
+QNX_ARCH   ?= x86_64
+QNX_CC     ?= qcc
+QNX_VAR    := gcc_nto$(QNX_ARCH)
+QNX_AR     ?= nto$(if $(filter aarch64le,$(QNX_ARCH)),aarch64,x86_64)-ar
+QNX_DIR    := $(BUILD)/qnx-$(QNX_ARCH)
+QNX_CFLAGS := -V$(QNX_VAR) -std=c11 -Wall -Wextra -Werror -O2 -g $(INC) -MMD -MP
+QNX_GFLAGS := -V$(QNX_VAR) -std=gnu11 -Wall -Wextra -Werror -O2 -g $(INC) -Isrc/qnx -MMD -MP
+QNX_LIBS   := -lsocket -lm
+QNX_RM_SRC := $(wildcard src/qnx/*.c)
+PROBE_SRC  := $(wildcard tests/conformance/*.c)
+DEMO_SRC   := $(wildcard demo/*/*.c)
+QNX_CORE   := $(patsubst src/%.c,$(QNX_DIR)/obj/core_%.o,$(CORE_SRC))
+QNX_BRG    := $(patsubst tools/stele-bridge/%.c,$(QNX_DIR)/obj/brg_%.o,$(BRG_LIB))
+QNX_RPL    := $(patsubst tools/stele-replay/%.c,$(QNX_DIR)/obj/rpl_%.o,$(RPL_LIB))
+QNX_SIM    := $(patsubst tools/stele-sim/%.c,$(QNX_DIR)/obj/sim_%.o,$(SIM_LIB))
+QNX_RMO    := $(patsubst src/qnx/%.c,$(QNX_DIR)/obj/qnx_%.o,$(QNX_RM_SRC))
+QNX_LIBA   := $(QNX_DIR)/libstelesim.a $(QNX_DIR)/libstelereplay.a $(QNX_DIR)/libstelebridge.a $(QNX_DIR)/libstelecore.a
+QNX_BINS   := $(QNX_DIR)/bin/steled $(QNX_DIR)/bin/stele-bridge $(QNX_DIR)/bin/stele-replay $(QNX_DIR)/bin/stele-sim \
+              $(patsubst tests/conformance/%.c,$(QNX_DIR)/bin/%,$(PROBE_SRC)) \
+              $(foreach d,$(DEMO_SRC),$(QNX_DIR)/bin/demo-$(subst /,-,$(patsubst demo/%.c,%,$(d))))
+# demo/<name>/<prog>.c builds to bin/demo-<name>-<prog>
+
+qnx: $(QNX_BINS)
+
+qnx-clean:
+	rm -rf $(QNX_DIR)
+
+$(QNX_DIR)/obj/core_%.o: src/%.c
+	@mkdir -p $(dir $@)
+	$(QNX_CC) $(QNX_CFLAGS) -c $< -o $@
+$(QNX_DIR)/obj/brg_%.o: tools/stele-bridge/%.c
+	@mkdir -p $(dir $@)
+	$(QNX_CC) $(QNX_CFLAGS) -c $< -o $@
+$(QNX_DIR)/obj/rpl_%.o: tools/stele-replay/%.c
+	@mkdir -p $(dir $@)
+	$(QNX_CC) $(QNX_CFLAGS) -c $< -o $@
+$(QNX_DIR)/obj/sim_%.o: tools/stele-sim/%.c
+	@mkdir -p $(dir $@)
+	$(QNX_CC) $(QNX_CFLAGS) -c $< -o $@
+$(QNX_DIR)/obj/qnx_%.o: src/qnx/%.c src/qnx/steled.h
+	@mkdir -p $(dir $@)
+	$(QNX_CC) $(QNX_GFLAGS) -c $< -o $@
+
+$(QNX_DIR)/libstelecore.a: $(QNX_CORE)
+	@rm -f $@
+	$(QNX_AR) rcs $@ $^
+$(QNX_DIR)/libstelebridge.a: $(QNX_BRG)
+	@rm -f $@
+	$(QNX_AR) rcs $@ $^
+$(QNX_DIR)/libstelereplay.a: $(QNX_RPL)
+	@rm -f $@
+	$(QNX_AR) rcs $@ $^
+$(QNX_DIR)/libstelesim.a: $(QNX_SIM)
+	@rm -f $@
+	$(QNX_AR) rcs $@ $^
+
+$(QNX_DIR)/bin/steled: $(QNX_RMO) $(QNX_DIR)/libstelecore.a
+	@mkdir -p $(dir $@)
+	$(QNX_CC) $(QNX_GFLAGS) $(QNX_RMO) $(QNX_DIR)/libstelecore.a $(QNX_LIBS) -o $@
+$(QNX_DIR)/bin/stele-bridge: $(QNX_DIR)/obj/brg_main.o $(QNX_LIBA)
+	@mkdir -p $(dir $@)
+	$(QNX_CC) $(QNX_CFLAGS) $< $(QNX_LIBA) $(QNX_LIBS) -o $@
+$(QNX_DIR)/bin/stele-replay: $(QNX_DIR)/obj/rpl_main.o $(QNX_LIBA)
+	@mkdir -p $(dir $@)
+	$(QNX_CC) $(QNX_CFLAGS) $< $(QNX_LIBA) $(QNX_LIBS) -o $@
+$(QNX_DIR)/bin/stele-sim: $(QNX_DIR)/obj/sim_main.o $(QNX_LIBA)
+	@mkdir -p $(dir $@)
+	$(QNX_CC) $(QNX_CFLAGS) $< $(QNX_LIBA) $(QNX_LIBS) -o $@
+$(QNX_DIR)/bin/%: tests/conformance/%.c $(QNX_DIR)/libstelecore.a
+	@mkdir -p $(dir $@)
+	$(QNX_CC) $(QNX_GFLAGS) $< $(QNX_DIR)/libstelecore.a $(QNX_LIBS) -o $@
+
+define demo_rule
+$(QNX_DIR)/bin/demo-$(subst /,-,$(patsubst demo/%.c,%,$(1))): $(1) $(QNX_DIR)/libstelecore.a
+	@mkdir -p $(dir $@)
+	$(QNX_CC) $(QNX_GFLAGS) $< $(QNX_DIR)/libstelecore.a $(QNX_LIBS) -o $@
+endef
+$(foreach d,$(DEMO_SRC),$(eval $(call demo_rule,$(d))))
+
+-include $(QNX_CORE:.o=.d) $(QNX_BRG:.o=.d) $(QNX_RPL:.o=.d) $(QNX_SIM:.o=.d) $(QNX_RMO:.o=.d)
 
 clean:
 	rm -rf $(BUILD)
