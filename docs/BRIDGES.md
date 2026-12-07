@@ -57,7 +57,7 @@ Data flow, inbound: the bridge subscribes to `<prefix>/set/#`. A message on an a
 | Option | Default | Meaning |
 |---|---|---|
 | `-c <file>` | `/etc/stele/bridge.conf` | configuration file (§5) |
-| `-e <spec>` | from the config | event stream for the inspector, same syntax as `steled -e` |
+| `-e <spec>` | from the config | event stream for the inspector, same syntax as `steled -e`. **Parsed and validated, but the bridge binary does not send events yet** (found on the target on 2026-12-07, DECISIONS D-85); the counters are in the `-v` log line `br state=... published=... rejected=...` |
 | `-n` | off | dry run: log what would be published, connect to nothing |
 | `-D` | off | stay in the foreground |
 | `-v` | 0 | verbosity, repeatable |
@@ -239,7 +239,7 @@ If QPP will not build or run on the target within the one-hour timebox on Day 3,
 Format: INI-style, one `key = value` per line, `#` comments, sections in brackets. Unknown keys are an error, so typos are caught at start-up.
 
 ```ini
-# /etc/stele/bridge.conf (planned example)
+# /etc/stele/bridge.conf (example; the loader accepts it)
 
 [bridge]
 mount        = /pps
@@ -248,7 +248,8 @@ events       = udp:10.0.2.2:5599
 
 [export]
 # Directories whose .all?delta streams are exported. "/**" includes subdirectories.
-path = /pps/demo/hvac/**
+# The inbound object below must not be inside an exported directory (section 3.7).
+# Export is by directory, not by object, so a directory that holds a writable object is not exported.
 path = /pps/demo/media/**
 path = /pps/demo/gauge/**
 
