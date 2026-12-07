@@ -2,7 +2,7 @@
 
 **PPS, restored for QNX 8.0.** Stele is a clean-room, crash-safe, open-source resource manager that brings back the `/pps` file interface that QNX SDP 8.0 discontinued. A 7.1-era cockpit or HMI application that talks to `/pps` through `open()`, `read()` and `write()` should be able to run on QNX 8.0 without source changes. Built-in bridges then let the same data flow to MQTT and to QNX's new open-source POSIX Publish/Subscribe service (QPP), so teams can migrate on their own schedule.
 
-> **Status: design phase.** Nothing in this repository has been built, run or tested yet. Every feature below is marked **Planned**, **Designed** or **Stretch**. Commands in this README describe the intended workflow and are marked *(planned)*. Statements about QNX that I have not checked on SDP 8.0 are marked "to be verified against SDP 8.0".
+> **Status: Day 1 done on the host (2026-12-07).** The portable core (`attr`, `tree`, `delta`, `opts`, `journal`) is built and its host tests pass: `make host test asan` runs 39 tests, 37 pass, 2 are skipped as target-only (T-PER-017, T-PER-018). Nothing has been built or run on QNX: the SDP checks, the `qcc` hello world and the QEMU boot are not done. Logs are in [docs/evidence/day1/](docs/evidence/day1/), choices and gaps in [docs/DECISIONS.md](docs/DECISIONS.md). Everything outside the core is still design only. Every feature below is marked **Planned**, **Designed** or **Stretch**. Commands in this README describe the intended workflow and are marked *(planned)*. Statements about QNX that I have not checked on SDP 8.0 are marked "to be verified against SDP 8.0".
 
 Maintainer: Priyanshu Jha (<https://github.com/CodewithJha>)
 

@@ -70,6 +70,8 @@ Each build day is planned as 12 working hours, hour 0 to hour 12, starting at 09
 
 Exit criteria: `make host test asan` green; T-PC-001 passes on a 1 000-record journal; the result of the "is there a `pps` binary in 8.0" check is recorded; gate G0 (§4) status known.
 
+**Day 1 status (2026-12-07):** host part done. `make host test asan` is green (39 tests, 37 pass, 2 target-only skips) with gcc, and `make CC=clang host test` is green. T-PC-001 passes on a 1 000-record journal (offsets 40 to end checked against an independent model). **Not done:** the SDP checks of BUILDING.md §10, the `pps` binary check, the `qcc` hello world and the QEMU boot, so G0 status is unknown. See [DECISIONS.md](DECISIONS.md).
+
 ### Day 2, Tue Dec 8: QNX resource-manager layer and QEMU
 
 | Hours | IST | Work | Output |

@@ -1,0 +1,11 @@
+# date: 2026-12-07 10:50 IST (container clock)
+# host: Linux 6.12.113+, gcc (Debian 14.2.0-19) 14.2.0
+# target: Linux host only, no QNX
+# stele commit: 04d68f1
+# command: make test (test_powercut, T-PC-001 lines)
+TAP version 13
+# suite: powercut
+# T-PC-001 seed 20261207, journal 67478 bytes, 1000 records, 1493 acknowledged changes
+# T-PC-001 offsets verified 67439 (record boundaries 1001, torn 66438), failures 0
+ok 1 - T-PC-001 truncation at every byte offset of a 1000-record journal recovers the expected prefix
+# summary: T-PC-001 offsets verified 67439, failures 0

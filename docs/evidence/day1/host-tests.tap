@@ -1,0 +1,93 @@
+# date: 2026-12-07 10:50 IST (container clock)
+# host: Linux 6.12.113+, gcc (Debian 14.2.0-19) 14.2.0
+# target: Linux host only, no QNX
+# stele commit: 04d68f1 (+ working tree)
+# command: make clean && make host test asan (gcc); tap files of the 'make test' run
+# ---- test_attr.tap
+TAP version 13
+# suite: attr
+ok 1 - T-UNIT-001 attr: valid lines for every encoding round-trip
+ok 2 - T-UNIT-002 attr: reject invalid names, missing colons, NUL, over-long tokens
+ok 3 - T-UNIT-003 attr: qualifier parsing [n] [-n] [i] [-i], combinations, unknown letters
+1..3
+# tests 3 pass 3 fail 0 skip 0
+# ---- test_delta.tap
+TAP version 13
+# suite: delta
+ok 1 - T-UNIT-007 delta: one block per write, reflect rule, ordering across objects in .all
+ok 2 - T-UNIT-008 delta: backlog accounting and purge, backlog_total purges the largest queue
+ok 3 - T-UNIT-009 delta: render as many whole blocks as fit, EMSGSIZE when the first does not fit
+1..3
+# tests 3 pass 3 fail 0 skip 0
+# ---- test_journal.tap
+TAP version 13
+# suite: journal-codec
+ok 1 - T-UNIT-012 journal.c: CRC32 check value and the worked example byte for byte
+1..1
+# tests 1 pass 1 fail 0 skip 0
+# ---- test_opts.tap
+TAP version 13
+# suite: opts
+ok 1 - T-UNIT-010 opts: every option, combinations, unknown and unsupported options
+ok 2 - T-UNIT-011 opts: filter expressions, operators, escapes, integer edge cases
+1..2
+# tests 2 pass 2 fail 0 skip 0
+# ---- test_persist.tap
+TAP version 13
+# suite: persist
+# seed base 20261207 (workloads use seed + test number)
+ok 1 - T-PER-001 objects, directories and attributes survive an orderly restart (real files and fake)
+ok 2 - T-PER-002 every persistent write is in the journal before the reply; worked example record
+ok 3 - T-PER-003 -S always: every acknowledged write is durable (fault hook drops unsynced data)
+ok 4 - T-PER-004 -S group:50: loss limited to writes after the last completed group fsync
+ok 5 - T-PER-005 fsync() makes the latest change durable in group mode
+ok 6 - T-PER-006 a torn final record is truncated, quarantined and reported in rc
+ok 7 - T-PER-007 a CRC mismatch in the middle stops replay at that record
+ok 8 - T-PER-008 the quarantine file holds exactly the discarded bytes
+ok 9 - T-PER-009 a sequence gap is treated as corruption
+ok 10 - T-PER-010 a wild payload_len never causes a large allocation
+ok 11 - T-PER-011 compaction starts at 4 MiB or 65 536 records
+ok 12 - T-PER-012 generations increase by one; never more than one journal.tmp
+ok 13 - T-PER-013 recovery uses journal.tmp when it continues the sequence
+ok 14 - T-PER-014 orderly shutdown leaves a snapshot and an empty journal
+ok 15 - T-PER-015 ENOSPC on append: write fails, tree unchanged, journal_error emitted, non-persistent writes still work
+# snapshot size 67049458 bytes (63.9 MiB)
+# journal size 4225325 bytes, 129 records
+ok 16 - T-PER-016 start-up with a full 64 MiB snapshot and a 4 MiB journal completes and recovers the expected state
+ok 17 - T-PER-017 -S none writes nothing under /var/stele # SKIP target-only (needs the QNX guest); host part is T-PER-017h
+ok 18 - T-PER-017h host part of T-PER-017: -S none makes no file-system call at all
+ok 19 - T-PER-018 a second steled on the same directory exits with the lock error # SKIP target-only (needs the QNX guest and the steled binary); host part is in T-PER-001
+ok 20 - T-PER-019 -R quarantines an invalid snapshot and starts empty
+1..20
+# tests 20 pass 18 fail 0 skip 2
+# ---- test_powercut.tap
+TAP version 13
+# suite: powercut
+# T-PC-001 seed 20261207, journal 67478 bytes, 1000 records, 1493 acknowledged changes
+# T-PC-001 offsets verified 67439 (record boundaries 1001, torn 66438), failures 0
+ok 1 - T-PC-001 truncation at every byte offset of a 1000-record journal recovers the expected prefix
+# T-PC-002 seed 20263209
+# T-PC-002 runs 10000, failures 0, largest single allocation 65536 bytes
+ok 2 - T-PC-002 10 000 single-bit flips: recovery stops at the damaged record, prefix holds
+# T-PC-003 crash points 54 (both sync modes), recoveries checked 147, failures 0
+ok 3 - T-PC-003 compaction crash points: after each file-system call, kill and power cut (with and without torn tails)
+# T-PC-004 start-up calls 34, recoveries checked 102, failures 0
+ok 4 - T-PC-004 a crash at any call during start-up recovery (truncate, compact) is itself recoverable
+# T-PC-005 recoveries checked 257, failures 0
+ok 5 - T-PC-005 a crash after any file-system call of plain writes recovers acknowledged writes (kill, and power cut with -S always)
+# T-PC-006 snapshot 679 bytes, damaged variants 1358, accepted 0, -R failures 0
+ok 6 - T-PC-006 any truncation or bit flip of a snapshot makes it invalid; -R then starts empty
+# T-PC-007 journal.tmp 5351 bytes, 80 records, offsets verified 5312, failures 0
+ok 7 - T-PC-007 truncation at every offset of journal.tmp after a cut compaction recovers the expected prefix
+# summary: T-PC-001 offsets verified 67439, failures 0
+1..7
+# tests 7 pass 7 fail 0 skip 0
+# ---- test_tree.tap
+TAP version 13
+# suite: tree
+ok 1 - T-UNIT-004 tree: create, delete, lookup, depth and name limits
+ok 2 - T-UNIT-005 tree: merge semantics, deletion, truncation, version counter
+ok 3 - T-UNIT-006 tree: item sets add, remove, duplicates, null items
+1..3
+# tests 3 pass 3 fail 0 skip 0
+# ---- asan run: same tests, 39 run, 37 passed, 0 failed, 2 skipped (T-PER-017, T-PER-018 target-only); see session log
