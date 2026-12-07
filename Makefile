@@ -234,9 +234,9 @@ $(QNX_DIR)/bin/%: tests/conformance/%.c $(QNX_DIR)/libstelecore.a
 	$(QNX_CC) $(QNX_GFLAGS) $< $(QNX_DIR)/libstelecore.a $(QNX_LIBS) -o $@
 
 define demo_rule
-$(QNX_DIR)/bin/demo-$(subst /,-,$(patsubst demo/%.c,%,$(1))): $(1) $(QNX_DIR)/libstelecore.a
-	@mkdir -p $(dir $@)
-	$(QNX_CC) $(QNX_GFLAGS) $< $(QNX_DIR)/libstelecore.a $(QNX_LIBS) -o $@
+$(QNX_DIR)/bin/demo-$(subst /,-,$(patsubst demo/%.c,%,$(1))): $(1)
+	@mkdir -p $$(dir $$@)
+	$(QNX_CC) $(QNX_GFLAGS) $$< -o $$@
 endef
 $(foreach d,$(DEMO_SRC),$(eval $(call demo_rule,$(d))))
 
