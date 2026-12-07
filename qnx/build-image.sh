@@ -62,7 +62,7 @@ cd "$VM"
     done
     echo "[uid=0 gid=0 perms=755] bin/stele-start.sh=$HERE/qnx/stele-start.sh"
     echo "[uid=0 gid=0 perms=755] bin/stele-check.sh=$HERE/qnx/stele-check.sh"
-    for f in run.sh persist.sh killtorture.sh sec.sh lim.sh; do
+    for f in run.sh persist.sh killtorture.sh sec.sh lim.sh rpl.sh; do
         echo "[uid=0 gid=0 perms=755] share/stele/tests/$f=$HERE/tests/conformance/$f"
     done
     for f in "$HERE"/tests/data/*.stelerec; do
