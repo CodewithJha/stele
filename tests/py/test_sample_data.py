@@ -28,6 +28,13 @@ def main():
     kinds = [S.parse(l)["k"] for l in lines[1:]]
     tap.ok("cr" in kinds and "w" in kinds and "open" in kinds and "close" in kinds,
            "T-DAT-001 the session holds creates, writes and the display subscriber")
+    with open(os.path.join(ROOT, "tests", "data", "inspector-session.stelerec"), encoding="utf-8") as f:
+        sess = [ln.rstrip("\n") for ln in f if ln.strip()]
+    problems = S.check_recording(sess)
+    tap.ok(not problems, "T-DAT-001 inspector-session.stelerec matches the .stelerec schema", problems[:10])
+    kinds = {S.parse(l)["k"] for l in sess[1:]}
+    tap.ok({"j", "cp", "rc", "wt", "wk", "sync", "pg", "br", "map", "lim"} <= kinds,
+           "T-DAT-001 the inspector session holds journal, wait/wake, purge and bridge events")
     replay = os.environ.get("STELE_REPLAY_BIN")
     if replay:
         r = subprocess.run([replay, "-n", SAMPLE], capture_output=True, text=True)
