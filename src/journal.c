@@ -443,7 +443,9 @@ static int posix_fsync(void *ctx, int fd)
 static int posix_fsync_dir(void *ctx, const char *dir)
 {
     (void)ctx;
-    int fd = open(dir, O_RDONLY | O_DIRECTORY | O_CLOEXEC);
+    /* No O_DIRECTORY: on QNX 8.0 (qnx6) fsync() of an O_DIRECTORY descriptor fails with
+     * EINVAL while a plain read-only open of the directory works (D-58). */
+    int fd = open(dir, O_RDONLY | O_CLOEXEC);
     if (fd < 0)
         return -errno;
     int rc = fsync(fd) < 0 ? -errno : 0;
