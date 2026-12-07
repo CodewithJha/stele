@@ -1,0 +1,251 @@
+retry: 4000
+
+id: 1
+data: {"v":1,"src":"qemu1","seq":1,"t":1796669846.37,"k":"rc","boot":1,"gen":0,"replayed":0,"torn":0,"result":"ok","quarantine":null,"clean":true,"ri":1,"rt":1796669844.862}
+
+id: 2
+data: {"v":1,"src":"qemu1","seq":2,"t":1796669846.379,"k":"hello","ver":"0.1.0-dev","pid":41881621,"mount":"/pps-ev","sync":"group:50","dir":"/tmp/stele-ev","boot":1,"limits":{"objects":4096,"depth":16,"name":255,"attrs":256,"value":32768,"write":65536,"object":65536,"mem":67108864,"backlog":262144,"backlog_max":4194304,"backlog_total":67108864,"opens":200,"ocbs":2048,"groups":256,"journal":4194304,"journal_records":65536},"ri":2,"rt":1796669844.863}
+
+id: 3
+data: {"v":1,"src":"qemu1","seq":3,"t":1796669847.396,"k":"cr","p":"/pps-ev/demo","type":"dir","ocb":0,"pid":41893910,"ri":3,"rt":1796669845.87}
+
+id: 4
+data: {"v":1,"src":"qemu1","seq":4,"t":1796669847.4,"k":"cr","p":"/pps-ev/demo/hvac","type":"obj","ocb":0,"pid":41877524,"ri":4,"rt":1796669845.873}
+
+id: 5
+data: {"v":1,"src":"qemu1","seq":5,"t":1796669847.401,"k":"open","ocb":1,"pid":41877524,"tid":1,"prio":10,"p":"/pps-ev/demo/hvac","kind":"obj","mode":"full","opts":[],"f":null,"bl":262144,"grp":null,"ri":5,"rt":1796669845.874}
+
+id: 6
+data: {"v":1,"src":"qemu1","seq":6,"t":1796669847.405,"k":"j","rec":2,"bytes":105,"size":145,"records":2,"gen":0,"dseq":2,"ri":6,"rt":1796669845.878}
+
+id: 7
+data: {"v":1,"src":"qemu1","seq":7,"t":1796669847.423,"k":"w","p":"/pps-ev/demo/hvac","cseq":3,"a":[["temp_c","n","21.5",""],["mode","","auto",""]],"d":[],"ocb":1,"pid":41877524,"prio":10,"np":false,"ri":7,"rt":1796669845.896}
+
+id: 8
+data: {"v":1,"src":"qemu1","seq":8,"t":1796669847.426,"k":"close","ocb":1,"ri":8,"rt":1796669845.898}
+
+id: 9
+data: {"v":1,"src":"qemu1","seq":9,"t":1796669847.463,"k":"j","rec":1,"bytes":80,"size":225,"records":3,"gen":0,"dseq":3,"ri":9,"rt":1796669845.936}
+
+id: 10
+data: {"v":1,"src":"qemu1","seq":10,"t":1796669847.596,"k":"sync","ocbs":[],"ri":10,"rt":1796669846.068}
+
+id: 11
+data: {"v":1,"src":"qemu1","seq":11,"t":1796669847.742,"k":"open","ocb":2,"pid":41877524,"tid":1,"prio":10,"p":"/pps-ev/demo/hvac","kind":"obj","mode":"full","opts":[],"f":null,"bl":262144,"grp":null,"ri":11,"rt":1796669846.214}
+
+id: 12
+data: {"v":1,"src":"qemu1","seq":12,"t":1796669847.743,"k":"tr","p":"/pps-ev/demo/hvac","ocb":2,"pid":41877524,"ri":12,"rt":1796669846.216}
+
+id: 13
+data: {"v":1,"src":"qemu1","seq":13,"t":1796669847.753,"k":"j","rec":1,"bytes":43,"size":268,"records":4,"gen":0,"dseq":4,"ri":13,"rt":1796669846.225}
+
+id: 14
+data: {"v":1,"src":"qemu1","seq":14,"t":1796669847.758,"k":"w","p":"/pps-ev/demo/hvac","cseq":5,"a":[["temp_c","n","22.5",""],["mode","","auto",""]],"d":[],"ocb":2,"pid":41877524,"prio":10,"np":false,"ri":14,"rt":1796669846.231}
+
+id: 15
+data: {"v":1,"src":"qemu1","seq":15,"t":1796669847.76,"k":"close","ocb":2,"ri":15,"rt":1796669846.232}
+
+id: 16
+data: {"v":1,"src":"qemu1","seq":16,"t":1796669847.81,"k":"j","rec":1,"bytes":80,"size":348,"records":5,"gen":0,"dseq":5,"ri":16,"rt":1796669846.282}
+
+id: 17
+data: {"v":1,"src":"qemu1","seq":17,"t":1796669848.074,"k":"open","ocb":3,"pid":41877524,"tid":1,"prio":10,"p":"/pps-ev/demo/hvac","kind":"obj","mode":"full","opts":[],"f":null,"bl":262144,"grp":null,"ri":17,"rt":1796669846.546}
+
+id: 18
+data: {"v":1,"src":"qemu1","seq":18,"t":1796669848.075,"k":"tr","p":"/pps-ev/demo/hvac","ocb":3,"pid":41877524,"ri":18,"rt":1796669846.547}
+
+id: 19
+data: {"v":1,"src":"qemu1","seq":19,"t":1796669848.088,"k":"j","rec":1,"bytes":43,"size":391,"records":6,"gen":0,"dseq":6,"ri":19,"rt":1796669846.56}
+
+id: 20
+data: {"v":1,"src":"qemu1","seq":20,"t":1796669848.097,"k":"w","p":"/pps-ev/demo/hvac","cseq":7,"a":[["temp_c","n","23.5",""],["mode","","auto",""]],"d":[],"ocb":3,"pid":41877524,"prio":10,"np":false,"ri":20,"rt":1796669846.569}
+
+id: 21
+data: {"v":1,"src":"qemu1","seq":21,"t":1796669848.099,"k":"close","ocb":3,"ri":21,"rt":1796669846.57}
+
+id: 22
+data: {"v":1,"src":"qemu1","seq":22,"t":1796669848.145,"k":"j","rec":1,"bytes":80,"size":471,"records":7,"gen":0,"dseq":7,"ri":22,"rt":1796669846.617}
+
+id: 23
+data: {"v":1,"src":"qemu1","seq":23,"t":1796669848.412,"k":"open","ocb":4,"pid":41877524,"tid":1,"prio":10,"p":"/pps-ev/demo/hvac","kind":"obj","mode":"full","opts":[],"f":null,"bl":262144,"grp":null,"ri":23,"rt":1796669846.883}
+
+id: 24
+data: {"v":1,"src":"qemu1","seq":24,"t":1796669848.413,"k":"tr","p":"/pps-ev/demo/hvac","ocb":4,"pid":41877524,"ri":24,"rt":1796669846.884}
+
+id: 25
+data: {"v":1,"src":"qemu1","seq":25,"t":1796669848.423,"k":"j","rec":1,"bytes":43,"size":514,"records":8,"gen":0,"dseq":8,"ri":25,"rt":1796669846.894}
+
+id: 26
+data: {"v":1,"src":"qemu1","seq":26,"t":1796669848.43,"k":"w","p":"/pps-ev/demo/hvac","cseq":9,"a":[["temp_c","n","24.5",""],["mode","","auto",""]],"d":[],"ocb":4,"pid":41877524,"prio":10,"np":false,"ri":26,"rt":1796669846.901}
+
+id: 27
+data: {"v":1,"src":"qemu1","seq":27,"t":1796669848.432,"k":"close","ocb":4,"ri":27,"rt":1796669846.903}
+
+id: 28
+data: {"v":1,"src":"qemu1","seq":28,"t":1796669848.481,"k":"j","rec":1,"bytes":80,"size":594,"records":9,"gen":0,"dseq":9,"ri":28,"rt":1796669846.951}
+
+id: 29
+data: {"v":1,"src":"qemu1","seq":29,"t":1796669848.491,"k":"sync","ocbs":[],"ri":29,"rt":1796669846.962}
+
+id: 30
+data: {"v":1,"src":"qemu1","seq":30,"t":1796669848.749,"k":"open","ocb":5,"pid":41877524,"tid":1,"prio":10,"p":"/pps-ev/demo/hvac","kind":"obj","mode":"full","opts":[],"f":null,"bl":262144,"grp":null,"ri":30,"rt":1796669847.22}
+
+id: 31
+data: {"v":1,"src":"qemu1","seq":31,"t":1796669848.75,"k":"tr","p":"/pps-ev/demo/hvac","ocb":5,"pid":41877524,"ri":31,"rt":1796669847.22}
+
+id: 32
+data: {"v":1,"src":"qemu1","seq":32,"t":1796669848.758,"k":"j","rec":1,"bytes":43,"size":637,"records":10,"gen":0,"dseq":10,"ri":32,"rt":1796669847.229}
+
+id: 33
+data: {"v":1,"src":"qemu1","seq":33,"t":1796669848.765,"k":"w","p":"/pps-ev/demo/hvac","cseq":11,"a":[["temp_c","n","25.5",""],["mode","","auto",""]],"d":[],"ocb":5,"pid":41877524,"prio":10,"np":false,"ri":33,"rt":1796669847.236}
+
+id: 34
+data: {"v":1,"src":"qemu1","seq":34,"t":1796669848.767,"k":"close","ocb":5,"ri":34,"rt":1796669847.237}
+
+id: 35
+data: {"v":1,"src":"qemu1","seq":35,"t":1796669848.816,"k":"j","rec":1,"bytes":80,"size":717,"records":11,"gen":0,"dseq":11,"ri":35,"rt":1796669847.286}
+
+id: 36
+data: {"v":1,"src":"qemu1","seq":36,"t":1796669849.084,"k":"cr","p":"/pps-ev/demo/tmpobj","type":"obj","ocb":0,"pid":41877524,"ri":36,"rt":1796669847.554}
+
+id: 37
+data: {"v":1,"src":"qemu1","seq":37,"t":1796669849.084,"k":"open","ocb":6,"pid":41877524,"tid":1,"prio":10,"p":"/pps-ev/demo/tmpobj","kind":"obj","mode":"full","opts":[],"f":null,"bl":262144,"grp":null,"ri":37,"rt":1796669847.555}
+
+id: 38
+data: {"v":1,"src":"qemu1","seq":38,"t":1796669849.086,"k":"w","p":"/pps-ev/demo/tmpobj","cseq":13,"a":[["x","n","1",""]],"d":[],"ocb":6,"pid":41877524,"prio":10,"np":false,"ri":38,"rt":1796669847.555}
+
+id: 39
+data: {"v":1,"src":"qemu1","seq":39,"t":1796669849.086,"k":"close","ocb":6,"ri":39,"rt":1796669847.556}
+
+id: 40
+data: {"v":1,"src":"qemu1","seq":40,"t":1796669849.094,"k":"j","rec":2,"bytes":115,"size":832,"records":13,"gen":0,"dseq":13,"ri":40,"rt":1796669847.564}
+
+id: 41
+data: {"v":1,"src":"qemu1","seq":41,"t":1796669849.1,"k":"open","ocb":7,"pid":41984022,"tid":1,"prio":10,"p":"/pps-ev/demo/tmpobj","kind":"obj","mode":"full","opts":[],"f":null,"bl":262144,"grp":null,"ri":41,"rt":1796669847.569}
+
+id: 42
+data: {"v":1,"src":"qemu1","seq":42,"t":1796669849.1,"k":"close","ocb":7,"ri":42,"rt":1796669847.57}
+
+id: 43
+data: {"v":1,"src":"qemu1","seq":43,"t":1796669849.101,"k":"open","ocb":8,"pid":41984022,"tid":1,"prio":10,"p":"/pps-ev/demo/tmpobj","kind":"obj","mode":"full","opts":[],"f":null,"bl":262144,"grp":null,"ri":43,"rt":1796669847.571}
+
+id: 44
+data: {"v":1,"src":"qemu1","seq":44,"t":1796669849.101,"k":"close","ocb":8,"ri":44,"rt":1796669847.571}
+
+id: 45
+data: {"v":1,"src":"qemu1","seq":45,"t":1796669849.103,"k":"rm","p":"/pps-ev/demo/tmpobj","type":"obj","ocb":0,"pid":41984022,"ri":45,"rt":1796669847.573}
+
+id: 46
+data: {"v":1,"src":"qemu1","seq":46,"t":1796669849.151,"k":"j","rec":1,"bytes":45,"size":877,"records":14,"gen":0,"dseq":14,"ri":46,"rt":1796669847.62}
+
+id: 47
+data: {"v":1,"src":"qemu1","seq":47,"t":1796669849.492,"k":"sync","ocbs":[],"ri":47,"rt":1796669847.961}
+
+id: 48
+data: {"v":1,"src":"qemu1","seq":48,"t":1796669850.592,"k":"sync","ocbs":[],"ri":48,"rt":1796669849.059}
+
+id: 49
+data: {"v":1,"src":"qemu1","seq":49,"t":1796669851.582,"k":"sync","ocbs":[],"ri":49,"rt":1796669850.048}
+
+id: 50
+data: {"v":1,"src":"qemu1","seq":50,"t":1796669852.134,"k":"open","ocb":9,"pid":42000406,"tid":1,"prio":10,"p":"/pps-ev/demo/hvac","kind":"obj","mode":"full","opts":[],"f":null,"bl":262144,"grp":null,"ri":50,"rt":1796669850.597}
+
+id: 51
+data: {"v":1,"src":"qemu1","seq":51,"t":1796669852.135,"k":"close","ocb":9,"ri":51,"rt":1796669850.601}
+
+id: 52
+data: {"v":1,"src":"qemu1","seq":52,"t":1796669852.572,"k":"sync","ocbs":[],"ri":52,"rt":1796669851.036}
+
+id: 53
+data: {"v":1,"src":"qemu1","seq":53,"t":1796669853.562,"k":"sync","ocbs":[],"ri":53,"rt":1796669852.023}
+
+id: 54
+data: {"v":1,"src":"qemu1","seq":54,"t":1796669854.552,"k":"sync","ocbs":[],"ri":54,"rt":1796669853.012}
+
+id: 55
+data: {"v":1,"src":"qemu1","seq":55,"t":1796669855.593,"k":"sync","ocbs":[],"ri":55,"rt":1796669854.051}
+
+id: 56
+data: {"v":1,"src":"qemu1","seq":56,"t":1796669856.583,"k":"sync","ocbs":[],"ri":56,"rt":1796669855.039}
+
+id: 57
+data: {"v":1,"src":"qemu1","seq":57,"t":1796669857.573,"k":"sync","ocbs":[],"ri":57,"rt":1796669856.027}
+
+id: 58
+data: {"v":1,"src":"qemu1","seq":58,"t":1796669858.563,"k":"sync","ocbs":[],"ri":58,"rt":1796669857.015}
+
+id: 59
+data: {"v":1,"src":"qemu1","seq":59,"t":1796669859.553,"k":"sync","ocbs":[],"ri":59,"rt":1796669858.003}
+
+id: 60
+data: {"v":1,"src":"qemu1","seq":60,"t":1796669860.544,"k":"sync","ocbs":[],"ri":60,"rt":1796669858.992}
+
+id: 61
+data: {"v":1,"src":"qemu1","seq":61,"t":1796669861.538,"k":"sync","ocbs":[],"ri":61,"rt":1796669859.984}
+
+id: 62
+data: {"v":1,"src":"qemu1","seq":62,"t":1796669862.528,"k":"sync","ocbs":[],"ri":62,"rt":1796669860.972}
+
+id: 63
+data: {"v":1,"src":"qemu1","seq":63,"t":1796669863.52,"k":"sync","ocbs":[],"ri":63,"rt":1796669861.962}
+
+id: 64
+data: {"v":1,"src":"qemu1","seq":64,"t":1796669864.51,"k":"sync","ocbs":[],"ri":64,"rt":1796669862.95}
+
+id: 65
+data: {"v":1,"src":"qemu1","seq":65,"t":1796669865.5,"k":"sync","ocbs":[],"ri":65,"rt":1796669863.938}
+
+id: 66
+data: {"v":1,"src":"qemu1","seq":66,"t":1796669866.49,"k":"sync","ocbs":[],"ri":66,"rt":1796669864.926}
+
+id: 67
+data: {"v":1,"src":"qemu1","seq":67,"t":1796669867.591,"k":"sync","ocbs":[],"ri":67,"rt":1796669866.025}
+
+id: 68
+data: {"v":1,"src":"qemu1","seq":68,"t":1796669868.587,"k":"sync","ocbs":[],"ri":68,"rt":1796669867.019}
+
+id: 69
+data: {"v":1,"src":"qemu1","seq":69,"t":1796669869.577,"k":"sync","ocbs":[],"ri":69,"rt":1796669868.007}
+
+id: 70
+data: {"v":1,"src":"qemu1","seq":70,"t":1796669870.567,"k":"sync","ocbs":[],"ri":70,"rt":1796669868.995}
+
+id: 71
+data: {"v":1,"src":"qemu1","seq":71,"t":1796669871.557,"k":"sync","ocbs":[],"ri":71,"rt":1796669869.983}
+
+id: 72
+data: {"v":1,"src":"qemu1","seq":72,"t":1796669872.547,"k":"sync","ocbs":[],"ri":72,"rt":1796669870.972}
+
+id: 73
+data: {"v":1,"src":"qemu1","seq":73,"t":1796669873.537,"k":"sync","ocbs":[],"ri":73,"rt":1796669871.96}
+
+id: 74
+data: {"v":1,"src":"qemu1","seq":74,"t":1796669874.527,"k":"sync","ocbs":[],"ri":74,"rt":1796669872.948}
+
+id: 75
+data: {"v":1,"src":"qemu1","seq":75,"t":1796669875.517,"k":"sync","ocbs":[],"ri":75,"rt":1796669873.936}
+
+id: 76
+data: {"v":1,"src":"qemu1","seq":76,"t":1796669876.507,"k":"sync","ocbs":[],"ri":76,"rt":1796669874.924}
+
+id: 77
+data: {"v":1,"src":"qemu1","seq":77,"t":1796669877.498,"k":"sync","ocbs":[],"ri":77,"rt":1796669875.913}
+
+id: 78
+data: {"v":1,"src":"qemu1","seq":78,"t":1796669878.598,"k":"sync","ocbs":[],"ri":78,"rt":1796669877.011}
+
+id: 79
+data: {"v":1,"src":"qemu1","seq":79,"t":1796669879.588,"k":"sync","ocbs":[],"ri":79,"rt":1796669877.999}
+
+id: 80
+data: {"v":1,"src":"qemu1","seq":80,"t":1796669880.578,"k":"sync","ocbs":[],"ri":80,"rt":1796669878.987}
+
+id: 81
+data: {"v":1,"src":"qemu1","seq":81,"t":1796669881.568,"k":"sync","ocbs":[],"ri":81,"rt":1796669879.975}
+
+id: 82
+data: {"v":1,"src":"qemu1","seq":82,"t":1796669882.558,"k":"sync","ocbs":[],"ri":82,"rt":1796669880.963}
+
+id: 83
+data: {"v":1,"src":"qemu1","seq":83,"t":1796669883.548,"k":"sync","ocbs":[],"ri":83,"rt":1796669881.951}
+

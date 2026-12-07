@@ -1,0 +1,125 @@
+retry: 4000
+
+id: 167
+data: {"v":1,"src":"qemu1","seq":167,"t":1796669966.51,"k":"sync","ocbs":[],"ri":167,"rt":1796669964.751}
+
+id: 168
+data: {"v":1,"src":"qemu1","seq":168,"t":1796669966.62,"k":"obj","p":"/pps-ev/demo/hvac","ver":9,"a":[["temp_c","n","25.5",""],["mode","","auto",""]],"q":"","np":false,"ri":168,"rt":1796669964.861}
+
+id: 169
+data: {"v":1,"src":"qemu1","seq":169,"t":1796669967.5,"k":"sync","ocbs":[],"ri":169,"rt":1796669965.739}
+
+id: 170
+data: {"v":1,"src":"qemu1","seq":170,"t":1796669968.49,"k":"sync","ocbs":[],"ri":170,"rt":1796669966.727}
+
+id: 171
+data: {"v":1,"src":"qemu1","seq":171,"t":1796669969.59,"k":"sync","ocbs":[],"ri":171,"rt":1796669967.825}
+
+id: 172
+data: {"v":1,"src":"qemu1","seq":172,"t":1796669970.583,"k":"sync","ocbs":[],"ri":172,"rt":1796669968.816}
+
+id: 173
+data: {"v":1,"src":"qemu1","seq":173,"t":1796669971.573,"k":"sync","ocbs":[],"ri":173,"rt":1796669969.804}
+
+id: 174
+data: {"v":1,"src":"qemu1","seq":174,"t":1796669972.566,"k":"sync","ocbs":[],"ri":174,"rt":1796669970.795}
+
+id: 175
+data: {"v":1,"src":"qemu1","seq":175,"t":1796669974.009,"k":"sync","ocbs":[],"ri":175,"rt":1796669972.261}
+
+id: 176
+data: {"v":1,"src":"qemu1","seq":176,"t":1796669974.512,"k":"sync","ocbs":[],"ri":176,"rt":1796669972.737}
+
+id: 177
+data: {"v":1,"src":"qemu1","seq":177,"t":1796669975.6,"k":"sync","ocbs":[],"ri":177,"rt":1796669973.823}
+
+id: 178
+data: {"v":1,"src":"qemu1","seq":178,"t":1796669976.602,"k":"sync","ocbs":[],"ri":178,"rt":1796669974.823}
+
+id: 179
+data: {"v":1,"src":"qemu1","seq":179,"t":1796669977.585,"k":"sync","ocbs":[],"ri":179,"rt":1796669975.804}
+
+id: 180
+data: {"v":1,"src":"qemu1","seq":180,"t":1796669978.544,"k":"cp","gen":1,"snap":212,"objects":1,"dirs":1,"ms":198,"ri":180,"rt":1796669976.762}
+
+id: 181
+data: {"v":1,"src":"qemu1","seq":1,"t":1796669979.338,"k":"rc","boot":2,"gen":1,"replayed":0,"torn":0,"result":"ok","quarantine":null,"clean":true,"ri":181,"rt":1796669977.576}
+
+id: 182
+data: {"v":1,"src":"qemu1","seq":2,"t":1796669979.37,"k":"hello","ver":"0.1.0-dev","pid":42053653,"mount":"/pps-ev","sync":"group:50","dir":"/tmp/stele-ev","boot":2,"limits":{"objects":4096,"depth":16,"name":255,"attrs":256,"value":32768,"write":65536,"object":65536,"mem":67108864,"backlog":262144,"backlog_max":4194304,"backlog_total":67108864,"opens":200,"ocbs":2048,"groups":256,"journal":4194304,"journal_records":65536},"ri":182,"rt":1796669977.586}
+
+id: 183
+data: {"v":1,"src":"qemu1","seq":3,"t":1796669979.495,"k":"obj","p":"/pps-ev/demo/hvac","ver":1,"a":[["temp_c","n","25.5",""],["mode","","auto",""]],"q":"","np":false,"ri":183,"rt":1796669977.711}
+
+id: 184
+data: {"v":1,"src":"qemu1","seq":4,"t":1796669980.126,"k":"cr","p":"/pps-ev/demo/hvac2","type":"dir","ocb":0,"pid":42070038,"ri":184,"rt":1796669978.34}
+
+id: 185
+data: {"v":1,"src":"qemu1","seq":5,"t":1796669980.129,"k":"cr","p":"/pps-ev/demo/hvac2/status","type":"obj","ocb":0,"pid":42033172,"ri":185,"rt":1796669978.343}
+
+id: 186
+data: {"v":1,"src":"qemu1","seq":6,"t":1796669980.13,"k":"open","ocb":1,"pid":42033172,"tid":1,"prio":10,"p":"/pps-ev/demo/hvac2/status","kind":"obj","mode":"full","opts":[],"f":null,"bl":262144,"grp":null,"ri":186,"rt":1796669978.344}
+
+id: 187
+data: {"v":1,"src":"qemu1","seq":7,"t":1796669980.138,"k":"j","rec":2,"bytes":119,"size":159,"records":2,"gen":1,"dseq":16,"ri":187,"rt":1796669978.352}
+
+id: 188
+data: {"v":1,"src":"qemu1","seq":8,"t":1796669980.148,"k":"w","p":"/pps-ev/demo/hvac2/status","cseq":17,"a":[["temp_c","n","19.0",""]],"d":[],"ocb":1,"pid":42033172,"prio":10,"np":false,"ri":188,"rt":1796669978.362}
+
+id: 189
+data: {"v":1,"src":"qemu1","seq":9,"t":1796669980.15,"k":"close","ocb":1,"ri":189,"rt":1796669978.364}
+
+id: 190
+data: {"v":1,"src":"qemu1","seq":10,"t":1796669980.196,"k":"j","rec":1,"bytes":72,"size":231,"records":3,"gen":1,"dseq":17,"ri":190,"rt":1796669978.41}
+
+id: 191
+data: {"v":1,"src":"qemu1","seq":11,"t":1796669980.604,"k":"sync","ocbs":[],"ri":191,"rt":1796669978.818}
+
+id: 192
+data: {"v":1,"src":"qemu1","seq":12,"t":1796669981.595,"k":"sync","ocbs":[],"ri":192,"rt":1796669979.806}
+
+id: 193
+data: {"v":1,"src":"qemu1","seq":13,"t":1796669982.585,"k":"sync","ocbs":[],"ri":193,"rt":1796669980.795}
+
+id: 194
+data: {"v":1,"src":"qemu1","seq":14,"t":1796669983.575,"k":"sync","ocbs":[],"ri":194,"rt":1796669981.782}
+
+id: 195
+data: {"v":1,"src":"qemu1","seq":15,"t":1796669984.565,"k":"sync","ocbs":[],"ri":195,"rt":1796669982.771}
+
+id: 196
+data: {"v":1,"src":"qemu1","seq":16,"t":1796669985.558,"k":"sync","ocbs":[],"ri":196,"rt":1796669983.762}
+
+id: 197
+data: {"v":1,"src":"qemu1","seq":17,"t":1796669986.548,"k":"sync","ocbs":[],"ri":197,"rt":1796669984.75}
+
+id: 198
+data: {"v":1,"src":"qemu1","seq":18,"t":1796669987.554,"k":"sync","ocbs":[],"ri":198,"rt":1796669985.754}
+
+id: 199
+data: {"v":1,"src":"qemu1","seq":19,"t":1796669988.544,"k":"sync","ocbs":[],"ri":199,"rt":1796669986.742}
+
+id: 200
+data: {"v":1,"src":"qemu1","seq":20,"t":1796669989.534,"k":"sync","ocbs":[],"ri":200,"rt":1796669987.73}
+
+id: 201
+data: {"v":1,"src":"qemu1","seq":21,"t":1796669990.525,"k":"sync","ocbs":[],"ri":201,"rt":1796669988.719}
+
+id: 202
+data: {"v":1,"src":"qemu1","seq":22,"t":1796669991.515,"k":"sync","ocbs":[],"ri":202,"rt":1796669989.707}
+
+id: 203
+data: {"v":1,"src":"qemu1","seq":23,"t":1796669992.505,"k":"sync","ocbs":[],"ri":203,"rt":1796669990.695}
+
+id: 204
+data: {"v":1,"src":"qemu1","seq":24,"t":1796669993.495,"k":"sync","ocbs":[],"ri":204,"rt":1796669991.683}
+
+id: 205
+data: {"v":1,"src":"qemu1","seq":25,"t":1796669994.595,"k":"sync","ocbs":[],"ri":205,"rt":1796669992.781}
+
+id: 206
+data: {"v":1,"src":"qemu1","seq":26,"t":1796669995.585,"k":"sync","ocbs":[],"ri":206,"rt":1796669993.769}
+
+id: 207
+data: {"v":1,"src":"qemu1","seq":27,"t":1796669996.575,"k":"sync","ocbs":[],"ri":207,"rt":1796669994.757}
+
