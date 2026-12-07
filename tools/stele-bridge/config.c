@@ -302,6 +302,8 @@ static int overlaps(const sb_path_spec_t *e, const sb_path_spec_t *in)
 {
     char par[SB_CFG_PATH_MAX];
 
+    if (e->object)
+        return in->subtree ? under(e->rel, in->rel) : strcmp(e->rel, in->rel) == 0;
     if (!in->subtree) {
         parent_of(in->rel, par);
         return dir_in_cover(e, par);
@@ -329,7 +331,24 @@ int sb_export_covers_dir(const sb_path_spec_t *s, const char *mount, const char 
 {
     char buf[SB_CFG_PATH_MAX];
     const char *rel = rel_of(mount, dir, buf, sizeof buf);
-    return rel && dir_in_cover(s, rel);
+    return rel && !s->object && dir_in_cover(s, rel);
+}
+
+int sb_export_covers_obj(const sb_config_t *c, const char *obj)
+{
+    char buf[SB_CFG_PATH_MAX], par[SB_CFG_PATH_MAX];
+    const char *rel = rel_of(c->mount, obj, buf, sizeof buf);
+
+    if (!rel || !rel[0])
+        return 0;
+    parent_of(rel, par);
+    for (size_t i = 0; i < c->nexports; i++) {
+        const sb_path_spec_t *e = &c->exports[i];
+
+        if (e->object ? strcmp(rel, e->rel) == 0 : dir_in_cover(e, par))
+            return 1;
+    }
+    return 0;
 }
 
 int sb_inbound_match(const sb_config_t *c, const char *obj)
@@ -393,6 +412,14 @@ static int set_key(sb_config_t *c, const char *sec, const char *key, char *val, 
             seterr(err, cap, line, "invalid or too many export paths");
             return -1;
         }
+        return 0;
+    }
+    if (strcmp(sec, "export") == 0 && strcmp(key, "object") == 0) {
+        if (!val[0] || add_path(c->exports, &c->nexports, val, line) != 0) {
+            seterr(err, cap, line, "invalid or too many export paths");
+            return -1;
+        }
+        c->exports[c->nexports - 1].object = 1;
         return 0;
     }
     if (strcmp(sec, "inbound") == 0 && strcmp(key, "allow") == 0) {
@@ -512,6 +539,12 @@ static int cross_check(sb_config_t *c, char *err, size_t cap)
         why = "";
         if (spec_resolve(c->mount, &c->exports[i], &why) != 0) {
             seterr(err, cap, c->exports[i].line, "export path '%s': %s", c->exports[i].text, why);
+            return -1;
+        }
+        if (c->exports[i].object && (c->exports[i].subtree || !c->exports[i].rel[0])) {
+            seterr(err, cap, c->exports[i].line,
+                   "export object '%s': must name one object below the mount point, without /**",
+                   c->exports[i].text);
             return -1;
         }
     }

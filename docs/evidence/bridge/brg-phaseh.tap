@@ -1,0 +1,35 @@
+# date: 2026-12-07 21:42:10 UTC (host clock)
+# host: Linux 6.12.113+ x86_64, QEMU 10.0.13 (Debian 1:10.0.13+ds-0+deb13u1)
+# SDP: QNX 8.0, qcc /tmp/hdr.sh: line 5: qcc: command not found
+# target: QNX 8.0.0 x86_64 under QEMU, TCG (no KVM). Image: mkqnximage stock image, binaries copied to /tmp (qnx/run-qemu.sh)
+# stele base commit: 1d82c77 plus the uncommitted work of this item
+# command: python3 tests/conformance/brg_target.py --long --key /tmp/stele_vm_key --log docs/evidence/bridge/brg-phaseh-packets.log (steled on /pps, stele-bridge in /system/bin, tests/support/minibroker.py on the host at 10.0.2.2:18830 - a test broker, NOT Mosquitto)
+TAP version 13
+# broker on port 18830, bridge on the guest at 10.0.2.2:18830
+# change visible on the broker after 0.40 s (includes the ssh round trip)
+# retained topics: ['stele/brg/state/brg/out/status/mode', 'stele/brg/state/brg/out/status/temp_c', 'stele/brg/status']
+ok 1 - T-BRG-001 a change publishes a retained message on the state topic
+ok 2 - T-BRG-002 QoS 0 publishing
+# bridge reports inflight=16 with the window full
+ok 3 - T-BRG-003 QoS 1 publishing with PUBACK and a 16-message window
+ok 4 - T-BRG-004 attribute deletion publishes a zero-length retained payload
+ok 5 - T-BRG-005 allowlisted inbound message writes to /pps
+# last br event: {"state": "connected", "published": 1, "acked": 1, "inflight": 0, "inbound": 0, "rejected": 3, "reconnects": 0, "purges": 0, "error": "inbound"}
+ok 6 - T-BRG-006 non-allowlisted inbound message is rejected and counted
+# broker down (connections accepted and closed); waiting 80 s
+# connection attempts seen at (s after the outage began): [1.2, 3.2, 7.7, 15.8, 29.0, 62.7]
+# broker restarted 80 s after it went down
+# bridge connected 17.8 s after the broker came back
+ok 7 - T-BRG-007 broker restart: backoff schedule followed, reconnect succeeds
+ok 8 - T-BRG-008 after reconnect every exported attribute is republished
+ok 9 - T-BRG-034 one directory with an exported object and an inbound object
+# T-BRG-033: 7 datagrams from the guest, kinds ['br', 'map'], largest 308 bytes
+# event: {"v":1,"src":"brg/bridge","seq":1,"t":1796679896.098,"k":"br","link":"mqtt","state":"connecting","broker":"10.0.2.2:18830","client_id":"stele-brg","root":null,"published":0,"acked":0,"inflight":0,"inbound":0,"rejected":0,"reconnects":0,"purges":0,"type_conflicts":0,"stale":0,"last_error":null,"backoff_s":0}
+# event: {"v":1,"src":"brg/bridge","seq":2,"t":1796679896.105,"k":"br","link":"mqtt","state":"connecting","broker":"10.0.2.2:18830","client_id":"stele-brg","root":null,"published":0,"acked":0,"inflight":0,"inbound":0,"rejected":0,"reconnects":0,"purges":0,"type_conflicts":0,"stale":0,"last_error":null,"backoff_s":0}
+# event: {"v":1,"src":"brg/bridge","seq":3,"t":1796679896.114,"k":"br","link":"mqtt","state":"connected","broker":"10.0.2.2:18830","client_id":"stele-brg","root":null,"published":0,"acked":0,"inflight":0,"inbound":0,"rejected":0,"reconnects":0,"purges":0,"type_conflicts":0,"stale":0,"last_error":null,"backoff_s":0}
+# event: {"v":1,"src":"brg/bridge","seq":4,"t":1796679896.132,"k":"map","p":"/pps/brg/out/status","attr":"temp_c","topic":"stele/brg/state/brg/out/status/temp_c","retain":true,"qos":1,"qpp_type":null}
+# event: {"v":1,"src":"brg/bridge","seq":5,"t":1796679896.133,"k":"map","p":"/pps/brg/out/status","attr":"mode","topic":"stele/brg/state/brg/out/status/mode","retain":true,"qos":1,"qpp_type":null}
+# event: {"v":1,"src":"brg/bridge","seq":6,"t":1796679897.181,"k":"br","link":"mqtt","state":"connected","broker":"10.0.2.2:18830","client_id":"stele-brg","root":null,"published":2,"acked":2,"inflight":0,"inbound":0,"rejected":0,"reconnects":0,"purges":0,"type_conflicts":0,"stale":0,"last_error":null,"backoff_s":0}
+# event: {"v":1,"src":"brg/bridge","seq":7,"t":1796679897.629,"k":"br","link":"mqtt","state":"off","broker":"10.0.2.2:18830","client_id":"stele-brg","root":null,"published":2,"acked":2,"inflight":0,"inbound":0,"rejected":0,"reconnects":0,"purges":0,"type_conflicts":0,"stale":0,"last_error":null,"backoff_s":0}
+ok 10 - T-BRG-033 the bridge sends its br and map events to the host over UDP
+1..10

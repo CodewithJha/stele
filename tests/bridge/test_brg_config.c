@@ -238,6 +238,90 @@ static void test_overlap(void)
     T_END();
 }
 
+static void test_mixed(void)
+{
+    T_BEGIN("T-BRG-034", "object-level export entries allow a directory with exported and inbound objects");
+    /* the mixed case: status exported, control writable, same directory */
+    CHECK_EQ(parse("[export]\nobject = /pps/a/status\n[inbound]\nallow = /pps/a/control enc=n\n"), 0);
+    CHECK_EQ(cfg.nexports, 1);
+    CHECK(cfg.exports[0].object && !cfg.exports[0].subtree);
+    CHECK_STR(cfg.exports[0].rel, "a/status");
+    CHECK_EQ(parse("[export]\nobject = /pps/a/status\nobject = /pps/a/gauge\npath = /pps/m/**\n"
+                   "[inbound]\nallow = /pps/a/control\nallow = /pps/a/set/**\n"), 0);
+    /* loop prevention is still enforced */
+    CHECK(bad("[export]\nobject = /pps/a/status\n[inbound]\nallow = /pps/a/status\n",
+              "overlaps exported path '/pps/a/status'"));
+    CHECK(bad("[export]\nobject = /pps/a/status\n[inbound]\nallow = /pps/a/**\n", "overlaps"));
+    CHECK(bad("[export]\nobject = /pps/a/b/status\n[inbound]\nallow = /pps/a/**\n", "overlaps"));
+    CHECK(bad("[inbound]\nallow = /pps/a/status\n[export]\nobject = /pps/a/status\n", "line 2"));
+    /* a directory entry still rejects an inbound object in it (backward compatible) */
+    CHECK(bad("[export]\npath = /pps/a/**\n[inbound]\nallow = /pps/a/control\n", "overlaps"));
+    CHECK(bad("[export]\npath = /pps/a\n[inbound]\nallow = /pps/a/control\n", "overlaps"));
+    CHECK_EQ(parse("[export]\npath = /pps/a/**\nobject = /pps/b/s\n[inbound]\nallow = /pps/b/c\n"), 0);
+    CHECK(bad("[export]\npath = /pps/b\nobject = /pps/b/s\n[inbound]\nallow = /pps/b/c\n", "overlaps"));
+    /* what an object entry may name */
+    CHECK(bad("[export]\nobject = /pps/a/**\n", "without /**"));
+    CHECK(bad("[export]\nobject = /pps\n", "must name one object"));
+    CHECK(bad("[export]\nobject = /other/a\n", "not below the mount point"));
+    CHECK(bad("[export]\nobject =\n", "invalid"));
+    CHECK(bad("[export]\nobject = /pps/a/\n", "trailing"));
+
+    /* which objects are exported */
+    CHECK_EQ(parse("[export]\nobject = /pps/a/status\npath = /pps/m\npath = /pps/t/**\n"), 0);
+    CHECK_EQ(sb_cfg_finish(&cfg, 1, err, sizeof err), 0);
+    CHECK(sb_export_covers_obj(&cfg, "/pps/a/status"));
+    CHECK(!sb_export_covers_obj(&cfg, "/pps/a/control"));
+    CHECK(!sb_export_covers_obj(&cfg, "/pps/a/status/x"));
+    CHECK(sb_export_covers_obj(&cfg, "/pps/m/x"));
+    CHECK(!sb_export_covers_obj(&cfg, "/pps/m/sub/x"));
+    CHECK(sb_export_covers_obj(&cfg, "/pps/t/x"));
+    CHECK(sb_export_covers_obj(&cfg, "/pps/t/u/v/x"));
+    CHECK(!sb_export_covers_obj(&cfg, "/pps/x"));
+    CHECK(!sb_export_covers_obj(&cfg, "/other/m/x"));
+    CHECK(!sb_export_covers_dir(&cfg.exports[0], cfg.mount, "/pps/a"));   /* an object entry covers no directory */
+    CHECK(sb_export_covers_dir(&cfg.exports[2], cfg.mount, "/pps/t/u"));
+    T_END();
+}
+
+/* The example of docs/BRIDGES.md section 5 is what the loader accepts (the tests run from the repository root). */
+static void test_doc_example(void)
+{
+    static char text[16384];
+    FILE *f = fopen("docs/BRIDGES.md", "r");
+    char line[1024];
+    size_t n = 0;
+    int in_sec = 0, in_blk = 0;
+
+    T_BEGIN("T-BRG-034", "the example configuration in BRIDGES.md section 5 loads, with its mixed directory");
+    CHECK(f != NULL);
+    while (f && fgets(line, sizeof line, f)) {
+        if (strncmp(line, "## 5.", 5) == 0)
+            in_sec = 1;
+        else if (in_sec && strncmp(line, "## ", 3) == 0)
+            break;
+        if (in_sec && strcmp(line, "```ini\n") == 0)
+            in_blk = 1;
+        else if (in_blk && strncmp(line, "```", 3) == 0)
+            break;
+        else if (in_blk && n + strlen(line) < sizeof text) {
+            memcpy(text + n, line, strlen(line));
+            n += strlen(line);
+        }
+    }
+    if (f)
+        fclose(f);
+    text[n] = '\0';
+    CHECK(n > 100);
+    CHECK_EQ(parse(text), 0);
+    if (err[0])
+        printf("# %s\n", err);
+    CHECK_EQ(sb_cfg_finish(&cfg, 0, err, sizeof err), 0);
+    CHECK(sb_export_covers_obj(&cfg, "/pps/demo/hvac/status"));
+    CHECK(!sb_export_covers_obj(&cfg, "/pps/demo/hvac/control"));
+    CHECK(sb_inbound_match(&cfg, "/pps/demo/hvac/control") >= 0);
+    T_END();
+}
+
 static void test_password(void)
 {
     char path[] = "/tmp/stele-brg-pw-XXXXXX";
@@ -309,6 +393,8 @@ int main(void)
     test_valid();
     test_invalid();
     test_overlap();
+    test_mixed();
+    test_doc_example();
     test_password();
     test_events();
     return tap_finish();

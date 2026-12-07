@@ -711,6 +711,11 @@ static int handle_line(sb_bridge_t *b, const char *line, size_t len)
         if (line[0] == '+') {
             if (flush_dirty(b))
                 return 1;
+            if (!sb_export_covers_obj(&b->cfg, path)) {
+                b->cur_path[0] = '\0';
+                b->dirty = 0;
+                return 0;
+            }
             snprintf(b->cur_path, sizeof b->cur_path, "%s", path);
             b->dirty = b->cfg.object_topics;
             return 0;
@@ -718,6 +723,11 @@ static int handle_line(sb_bridge_t *b, const char *line, size_t len)
         if (line[0] == '#') {
             if (flush_dirty(b))
                 return 1;
+            if (!sb_export_covers_obj(&b->cfg, path)) {
+                b->cur_path[0] = '\0';
+                b->dirty = 0;
+                return 0;
+            }
             snprintf(b->cur_path, sizeof b->cur_path, "%s", path);
             o = obj_find(b, path);
             if (o && clear_obj(b, o, 0))
@@ -744,6 +754,11 @@ static int handle_line(sb_bridge_t *b, const char *line, size_t len)
         }
         if (join_path(b->cur_path, sizeof b->cur_path, b->wdir, l.name, l.name_len) != 0) {
             b->cur_path[0] = '\0';
+            return 0;
+        }
+        if (!sb_export_covers_obj(&b->cfg, b->cur_path)) {
+            b->cur_path[0] = '\0';
+            b->dirty = 0;
             return 0;
         }
         if (b->wmode == W_FULL && (o = obj_find(b, b->cur_path)) != NULL)
@@ -890,12 +905,19 @@ static void walk_dirs(sb_bridge_t *b, dirlist_t *d, const char *dir, unsigned de
     stele_free(acc);
 }
 
+/* The directory whose .all?delta is read for an export entry: the directory itself,
+ * or the one that holds the object of an object entry. */
 static int export_dir(const sb_bridge_t *b, const sb_path_spec_t *e, char *out, size_t cap)
 {
     int n = e->rel[0] ? snprintf(out, cap, "%s/%s", b->cfg.mount, e->rel)
                       : snprintf(out, cap, "%s", b->cfg.mount);
+    char *sl;
 
-    return n < 0 || (size_t)n >= cap ? -1 : 0;
+    if (n < 0 || (size_t)n >= cap)
+        return -1;
+    if (e->object && (sl = strrchr(out, '/')) != NULL)
+        *(sl == out ? sl + 1 : sl) = '\0';
+    return 0;
 }
 
 static void close_dir(sb_bridge_t *b, size_t i)
@@ -933,7 +955,7 @@ static int sync_handles(sb_bridge_t *b)
         if (export_dir(b, &b->cfg.exports[i], dir, sizeof dir) != 0)
             continue;
         dirlist_add(&want, dir, 1);
-        if (b->cfg.exports[i].subtree)
+        if (b->cfg.exports[i].subtree && !b->cfg.exports[i].object)
             walk_dirs(b, &want, dir, 0);
     }
     for (size_t i = 0; i < b->ndirs; i++)
@@ -1019,15 +1041,21 @@ typedef struct obj_acc {
     char (*p)[PLEN];
     size_t n, cap;
     const char *dir;
+    const sb_config_t *cfg;
 } obj_acc_t;
 
 static void obj_cb(void *user, const char *name, int is_dir)
 {
     obj_acc_t *a = user;
 
+    char path[PLEN];
+
     if (is_dir || a->n >= a->cap || !stele_name_valid_obj(name, strlen(name)))
         return;
-    snprintf(a->p[a->n++], PLEN, "%s/%s", a->dir, name);
+    if (snprintf(path, sizeof path, "%s/%s", a->dir, name) >= (int)sizeof path ||
+        !sb_export_covers_obj(a->cfg, path))
+        return;
+    snprintf(a->p[a->n++], PLEN, "%s", path);
 }
 
 static int begin_resync(sb_bridge_t *b)
@@ -1049,6 +1077,7 @@ static int begin_resync(sb_bridge_t *b)
     }
     acc.cap = 4096 + 256;
     acc.n = 0;
+    acc.cfg = &b->cfg;
     acc.p = stele_alloc(sizeof(char[PLEN]) * acc.cap);
     if (!acc.p) {
         b->resync_req = 1;

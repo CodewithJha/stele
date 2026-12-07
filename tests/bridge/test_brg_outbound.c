@@ -310,9 +310,82 @@ static void test_006(void)
     T_END();
 }
 
+static const char *const mixed_cfg =
+    "[bridge]\nmount = /pps\nlabel = t1\n"
+    "[export]\nobject = /pps/demo/hvac/status\n"
+    "[mqtt]\nbroker = h:1\n"
+    "[inbound]\nallow = /pps/demo/hvac/control enc=n\n";
+
+static void test_034(void)
+{
+    env_t e;
+
+    T_BEGIN("T-BRG-034", "one directory with an exported object and an inbound object");
+    env_init(&e, mixed_cfg, 0);
+    stele_node_t *st = env_obj(&e, "demo/hvac/status");
+    stele_node_t *ctl = env_obj(&e, "demo/hvac/control");
+    stele_node_t *other = env_obj(&e, "demo/hvac/other");
+    th_write(e.tree, st, "temp_c:n:22.0\n");
+    th_write(e.tree, ctl, "setpoint_c:n:20.0\n");
+    th_write(e.tree, other, "x:n:1\n");
+    env_start(&e, 0, NULL);
+    env_run(&e, 300);
+    /* the initial resync publishes the exported object only */
+    CHECK_STR(fb_retained_text(&e.fb, TOPIC "temp_c"), "22.0");
+    CHECK_EQ(fb_count(&e.fb, "stele/t1/state/demo/hvac/control/setpoint_c"), 0);
+    CHECK_EQ(fb_count(&e.fb, "stele/t1/state/demo/hvac/other/x"), 0);
+    /* later changes, to all three objects */
+    th_write(e.tree, st, "temp_c:n:23.0\n");
+    th_write(e.tree, ctl, "setpoint_c:n:21.0\n");
+    th_write(e.tree, other, "x:n:2\n");
+    env_run(&e, 300);
+    CHECK_STR(fb_retained_text(&e.fb, TOPIC "temp_c"), "23.0");
+    CHECK_EQ(fb_count(&e.fb, "stele/t1/state/demo/hvac/control/setpoint_c"), 0);
+    CHECK_EQ(fb_count(&e.fb, "stele/t1/state/demo/hvac/other/x"), 0);
+    /* inbound to the writable object; it is not echoed to the state topics */
+    CHECK_EQ(e.fb.subscribes, 1);
+    fb_inject_publish(&e.fb, "stele/t1/set/demo/hvac/control/setpoint_c", "19.5", 4, 1, 5);
+    env_run(&e, 300);
+    CHECK_STR(th_attr(ctl, "setpoint_c"), "19.5");
+    CHECK_EQ(env_stats(&e).inbound, 1);
+    CHECK_EQ(fb_count(&e.fb, "stele/t1/state/demo/hvac/control/setpoint_c"), 0);
+    /* inbound to the exported object and to the unlisted one is refused */
+    fb_inject_publish(&e.fb, "stele/t1/set/demo/hvac/status/temp_c", "1", 1, 0, 0);
+    fb_inject_publish(&e.fb, "stele/t1/set/demo/hvac/other/x", "9", 1, 0, 0);
+    env_run(&e, 300);
+    CHECK_STR(th_attr(st, "temp_c"), "23.0");
+    CHECK_STR(th_attr(other, "x"), "2");
+    CHECK_EQ(env_stats(&e).rejected, 2);
+    /* a new object in the directory is not exported; deleting the exported object clears its topics */
+    stele_node_t *nw = env_obj(&e, "demo/hvac/newobj");
+    th_write(e.tree, nw, "y:n:3\n");
+    env_run(&e, 300);
+    CHECK_EQ(fb_count(&e.fb, "stele/t1/state/demo/hvac/newobj/y"), 0);
+    th_write(e.tree, st, "mode::auto\n");
+    env_run(&e, 300);
+    CHECK_STR(fb_retained_text(&e.fb, TOPIC "mode"), "auto");
+    stele_tree_unlink(e.tree, "demo/hvac/status", NULL);
+    env_run(&e, 300);
+    CHECK(fb_retained_text(&e.fb, TOPIC "mode") == NULL || fb_retained_text(&e.fb, TOPIC "mode")[0] == '\0');
+    env_free(&e);
+    T_END();
+
+    T_BEGIN("T-BRG-034", "a directory entry still exports every object in the directory");
+    env_init(&e, NULL, 0);
+    th_write(e.tree, env_obj(&e, "demo/hvac/a"), "x:n:1\n");
+    th_write(e.tree, env_obj(&e, "demo/hvac/b"), "y:n:2\n");
+    env_start(&e, 0, NULL);
+    env_run(&e, 300);
+    CHECK_STR(fb_retained_text(&e.fb, "stele/t1/state/demo/hvac/a/x"), "1");
+    CHECK_STR(fb_retained_text(&e.fb, "stele/t1/state/demo/hvac/b/y"), "2");
+    env_free(&e);
+    T_END();
+}
+
 int main(void)
 {
     TAP_START("test_brg_outbound");
+    test_034();
     test_001();
     test_002();
     test_003();

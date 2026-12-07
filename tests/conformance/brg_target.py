@@ -133,7 +133,7 @@ def dump_log(title):
     logf.flush()
 
 
-def conf(qos=1, inbound=True, events=None):
+def conf(qos=1, inbound=True, events=None, mixed=False):
     c = """[bridge]
 mount = /pps
 label = brg
@@ -150,14 +150,17 @@ qos = %d
 retain = yes
 keepalive = 30
 """ % (args.broker_port, PREFIX, qos)
-    if inbound:
+    if mixed:
+        c = c.replace("path = /pps/brg/out/**", "object = /pps/brg/mix/status")
+        c += "\n[inbound]\nallow = /pps/brg/mix/control enc=n\n"
+    elif inbound:
         c += "\n[inbound]\nallow = /pps/brg/in/control enc=n\n"
     return c
 
 
-def start_bridge(qos=1, inbound=True, events=None):
+def start_bridge(qos=1, inbound=True, events=None, mixed=False):
     stop_bridge()
-    guest("cat > /tmp/brg.conf <<'EOF'\n%sEOF\n" % conf(qos, inbound, events))
+    guest("cat > /tmp/brg.conf <<'EOF'\n%sEOF\n" % conf(qos, inbound, events, mixed))
     guest("( sh -c 'echo $$ > /tmp/brg.pid; exec /system/bin/stele-bridge -D -v -c /tmp/brg.conf "
           "' > /tmp/brg.log 2>&1 < /dev/null & ) ; sleep 1; cat /tmp/brg.pid")
 
@@ -169,7 +172,7 @@ def stop_bridge():
 
 def reset_tree(files):
     """files: {"out/status": "temp_c:n:22.0\\nmode::auto\\n", ...}"""
-    guest("rm -rf /pps/brg 2>/dev/null; mkdir /pps/brg /pps/brg/out /pps/brg/in")
+    guest("rm -rf /pps/brg 2>/dev/null; mkdir /pps/brg /pps/brg/out /pps/brg/in /pps/brg/mix")
     for path, content in files.items():
         guest("printf '%s' > /pps/brg/%s" % (content, path))
 
@@ -481,6 +484,45 @@ def t033():
     return not why, "\n".join(why)
 
 
+def t034():
+    """One directory with an exported object and an inbound object (D-92)."""
+    stop_bridge()
+    new_broker()
+    reset_tree({"mix/status": "temp_c:n:22.0\n", "mix/control": "setpoint_c:n:20.0\n",
+                "mix/other": "x:n:1\n"})
+    start_bridge(mixed=True)
+    why = []
+    if not wait(lambda: retained_text(ST + "brg/mix/status/temp_c") == "22.0", 30):
+        why.append("status/temp_c retained: %r" % retained_text(ST + "brg/mix/status/temp_c"))
+    subs = wait(lambda: [e for e in broker.log if e["type"] == "SUBSCRIBE"], 30)
+    if not subs or subs[0]["topic"] != SET + "#":
+        why.append("expected a subscription to %s#, saw %r" % (SET, subs))
+    guest("printf 'temp_c:n:23.5\\n' > /pps/brg/mix/status; printf 'setpoint_c:n:21.0\\n' > /pps/brg/mix/control; "
+          "printf 'x:n:2\\n' > /pps/brg/mix/other")
+    if not wait(lambda: retained_text(ST + "brg/mix/status/temp_c") == "23.5", 15):
+        why.append("status/temp_c after a change: %r" % retained_text(ST + "brg/mix/status/temp_c"))
+    time.sleep(2)
+    extra = sorted(t for t in broker.retained if t.startswith(ST) and "/mix/" in t and "/mix/status/" not in t)
+    if extra:
+        why.append("topics of objects that are not exported: %s" % extra)
+    n = broker.inject(SET + "brg/mix/control/setpoint_c", "19.5", qos=1)
+    if n != 1:
+        why.append("message reached %d subscribers" % n)
+    if not wait(lambda: "setpoint_c:n:19.5" in obj("mix/control"), 10):
+        why.append("control after the inbound message: %r" % obj("mix/control"))
+    base = ev.last_br().get("rejected", 0)
+    broker.inject(SET + "brg/mix/status/temp_c", "99", qos=1)       # exported object: not allowlisted
+    broker.inject(SET + "brg/mix/other/x", "9", qos=1)              # same directory, not allowlisted
+    if not wait(lambda: ev.last_br().get("rejected", 0) >= base + 2, 10):
+        why.append("rejected counter: %r (was %r), expected +2" % (ev.last_br().get("rejected"), base))
+    if "99" in obj("mix/status") or "x:n:9" in obj("mix/other"):
+        why.append("a refused write reached /pps: %r %r" % (obj("mix/status"), obj("mix/other")))
+    if [t for t in broker.retained if t.startswith(ST + "brg/mix/control")]:
+        why.append("the inbound write was published on a state topic")
+    dump_log("T-BRG-034")
+    return not why, "\n".join(why)
+
+
 def run(name, fn):
     try:
         ok, why = fn()
@@ -502,6 +544,7 @@ except Exception as e:  # noqa: BLE001
 tap("T-BRG-007 broker restart: backoff schedule followed, reconnect succeeds", *r7)
 tap("T-BRG-008 after reconnect every exported attribute is republished", *r8)
 
+run("T-BRG-034 one directory with an exported object and an inbound object", t034)
 run("T-BRG-033 the bridge sends its br and map events to the host over UDP", t033)
 
 stop_bridge()

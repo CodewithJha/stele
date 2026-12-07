@@ -20,6 +20,7 @@ typedef struct sb_path_spec {
     char text[SB_CFG_PATH_MAX];     /* as written, with any trailing subtree wildcard */
     char rel[SB_CFG_PATH_MAX];      /* path below the mount point, "" for the mount */
     int subtree;
+    int object;                     /* export only: names one object, not a directory (D-92) */
     char enc[STELE_ENC_MAX + 1];    /* inbound only */
     int line;
 } sb_path_spec_t;
@@ -93,6 +94,9 @@ int sb_events_parse(const char *spec, sb_events_spec_t *out, char *err, size_t e
 
 /* Does an export entry cover this directory (absolute path)? */
 int sb_export_covers_dir(const sb_path_spec_t *s, const char *mount, const char *dir);
+/* Is this object (absolute path) published by an export entry: its directory
+ * is covered by a directory entry, or an object entry names it? */
+int sb_export_covers_obj(const sb_config_t *c, const char *obj);
 /* Index of the inbound entry that allows writes to this object (absolute
  * path), or -1. */
 int sb_inbound_match(const sb_config_t *c, const char *obj);

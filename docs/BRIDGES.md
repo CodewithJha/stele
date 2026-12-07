@@ -157,7 +157,7 @@ Two mechanisms prevent a value from bouncing between `/pps` and the broker.
 1. **Separate namespaces.** The bridge publishes only under `<prefix>/state/` and `<prefix>/object/`, and subscribes only to `<prefix>/set/#`. Its own publications never arrive on its subscription.
 2. **Echo suppression.** When the bridge writes an inbound value into `/pps`, `steled` produces a delta block for the bridge's `.all` descriptor like for any other change. That change is published on the state topic, which is correct: it confirms the new state. To avoid confusing a second bridge that might mirror the same broker back into another `/pps`, the bridge remembers `(path, attribute, value hash)` for its own inbound writes for 2 s and marks the matching state publication with `"src":"bridge"` in `json` mode. A bridge configured to import from another Stele instance ignores state messages carrying its own client ID in `src`.
 
-Two bridges must not be configured to import each other's `state` topics into the same objects that they export. The config loader rejects an `[inbound]` path that is also exported under the same prefix.
+Two bridges must not be configured to import each other's `state` topics into the same objects that they export. The config loader rejects an `[inbound]` path that is also exported under the same prefix. Directory entries (`path`) cover every object in the directory (and below it with `/**`), so an inbound object in such a directory is refused. Object entries (`object`) cover only the named object, so one directory can hold exported state and writable inbound objects (D-92); an inbound entry equal to an exported object, or a `/**` inbound entry above one, is still refused.
 
 ### 3.8 Keep alive, reconnect and resynchronisation
 
@@ -248,10 +248,12 @@ events       = udp:10.0.2.2:5599
 
 [export]
 # Directories whose .all?delta streams are exported. "/**" includes subdirectories.
-# The inbound object below must not be inside an exported directory (section 3.7).
-# Export is by directory, not by object, so a directory that holds a writable object is not exported.
+# "path" exports a directory (every object in it); "/**" includes subdirectories.
 path = /pps/demo/media/**
 path = /pps/demo/gauge/**
+# "object" exports one object. The rest of its directory is not exported, so the
+# directory can also hold an inbound object (section 3.7, D-92).
+object = /pps/demo/hvac/status
 
 [mqtt]
 enabled      = yes
@@ -267,7 +269,9 @@ username     =
 password_file =
 
 [inbound]
-# Objects that MQTT clients may write to, with the encoding to use.
+# Objects that MQTT clients may write to, with the encoding to use. /pps/demo/hvac holds both
+# the exported "status" and the writable "control". An entry that is, or lies under, an
+# exported directory or object is refused at start-up (loop prevention).
 allow = /pps/demo/hvac/control enc=n
 
 [qpp]
@@ -281,6 +285,7 @@ root         = /dev/qpp/stele
 | `bridge` | `label` | host name | used in the default prefix and client ID |
 | `bridge` | `events` | off | event stream for the inspector |
 | `export` | `path` (repeatable) | none | directories or subtrees to export; nothing is exported by default |
+| `export` | `object` (repeatable) | none | one object to export (`/pps/dir/name`, no `/**`). The bridge reads the `.all?delta` of the object's directory and publishes only the named objects. It may share a directory with `[inbound]` entries |
 | `mqtt` | `enabled` | `yes` | MQTT on or off |
 | `mqtt` | `broker` | none | `host:port`; numeric IPv4 or a name resolved once per connect |
 | `mqtt` | `client_id` | `stele-<label>` | MQTT client ID, at most 23 bytes for maximum broker compatibility |
