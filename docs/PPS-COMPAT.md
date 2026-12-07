@@ -1,6 +1,6 @@
 # PPS compatibility matrix
 
-Status: **Designed**. No row in this document has been verified on QNX 8.0, because `steled` is not written and nothing has run on QNX. The portable core (parser, tree, delta queues, options, journal) has host unit tests, but a host test is not a verification against 7.1 or 8.0 behaviour, so every "Verified" cell stays `no`. The "Stele status" column states the intended behaviour. The "Verified" column will change from `no` to a link to a log in [evidence/](evidence/README.md) as tests pass.
+Status: **Partly implemented; 24 rows have a passing target test.** `steled` exists and runs on QNX 8.0 in QEMU (x86_64, TCG). A row's "Verified" cell says `QNX 8.0 target test passes (2026-12-07)` only when every test ID in that row is in the 40 tests of [evidence/target/conformance-2026-12-07.tap](evidence/target/conformance-2026-12-07.tap) and passed there. That verifies Stele's behaviour against Stele's own reading of the 7.1 documentation, running on 8.0. It is **not** a comparison with a real 7.1 PPS: Stele has no access to one, so every row stays open to correction by someone with 7.1 experience. Rows that name tests not yet written for the target (T-DELTA, T-ALL, T-NTF, T-OPT, T-FLT, T-QUAL) stay `no`. `?opens` (C-35) is not implemented in `steled` and its tests have not run.
 
 Stele is not byte-for-byte compatible with the QNX PPS service and does not claim to be. It implements a documented subset of the behaviour described in the public QNX SDP 7.1 PPS Developer's Guide (<https://www.qnx.com/developers/docs/7.1/com.qnx.doc.pps.developer/>). Stele was written from that documentation only. Where the documentation does not pin a behaviour down, Stele makes a choice, and the choice is listed under [Known deviations and open questions](#known-deviations-and-open-questions).
 
@@ -20,40 +20,40 @@ Test IDs refer to [TESTING.md](TESTING.md). "Public-doc behaviour" paraphrases t
 
 | ID | Feature | Public-doc behaviour (7.1) | Stele status | Deviation / notes | Test IDs | Verified |
 |---|---|---|---|---|---|---|
-| C-01 | Objects as files under a mount point | Objects are files in a directory tree, normally under `/pps`; the mount point can be changed | Supported | `-m` sets the mount point | T-OBJ-001 | no |
-| C-02 | Directories | Directories group objects; created and removed with normal file calls | Supported | `rmdir` only on empty directories (`ENOTEMPTY`) | T-OBJ-006, T-OBJ-007, T-OBJ-009 | no |
-| C-03 | Object names | Names exclude `@`, `?`, `/`, newline and NUL | Partial | Stele also rejects names that start with `.` (reserved for `.all`, `.notify`), see D-06 | T-OBJ-004, T-OBJ-012 | no |
-| C-04 | Attribute names | Letters, digits, `_` and `.`; must start with a letter or `_` | Supported | 255-byte limit (D-08) | T-OBJ-004 | no |
-| C-05 | Read format | `@name` line, then `name:encoding:value` lines, each ending in a newline | Supported | | T-OBJ-002 | no |
-| C-06 | Encodings | `::` (string), `:c:`, `:b:`, `:n:`, `:b64:`, `:json:`; values are not interpreted by the service | Partial | passed through unchanged; Stele limits the encoding token to 16 lowercase letters or digits (D-07); `:json:` values must be single-line because values cannot contain newlines | T-OBJ-003 | no |
-| C-07 | Write merges attributes | Writing attribute lines adds or replaces those attributes; others are kept | Supported | | T-WR-001, T-WR-009 | no |
-| C-08 | Delete an attribute | A line `-name` removes the attribute | Supported | | T-WR-005 | no |
-| C-09 | Truncate | Opening with `O_TRUNC` or calling `ftruncate()` deletes all attributes; subscribers get `#@name` | Supported | shell `>` truncates and then writes, as on 7.1 | T-WR-006, T-WR-007 | no |
-| C-10 | Atomic writes | A single `write()` is applied atomically | Supported | a write with any invalid line is rejected as a whole with `EINVAL` (D-04) | T-WR-002, T-WR-003, T-WR-004 | no |
-| C-11 | Create and delete objects | `open(..., O_CREAT)` creates; `unlink()` deletes; openers get `-@name` | Supported | after `-@name`, reads on the old descriptor return 0 and writes fail with `ENOENT` (Q-09) | T-OBJ-005, T-OBJ-008, T-RD-005 | no |
-| C-12 | Attribute order | Not guaranteed to match write order | Supported | Stele returns insertion order, which is allowed but must not be relied on (D-15) | T-OBJ-011 | no |
-| C-13 | Buffer too small | A read whose buffer is too small fails rather than returning a partial result | Supported | errno is `EMSGSIZE` (D-04, Q-03); the unit stays queued | T-RD-001 | no |
-| C-14 | Atomic reads | Each read is atomic with respect to writers | Supported | reads render under the tree lock | T-RD-003 | no |
-| C-15 | File position | Offsets have no meaning | Supported | `lseek()` is accepted and ignored (D-17) | T-RD-004 | no |
-| C-16 | `stat()` | Not described in detail | Unverified | `st_size` is the current serialised size; times follow the last change (D-16) | T-OBJ-010 | no |
+| C-01 | Objects as files under a mount point | Objects are files in a directory tree, normally under `/pps`; the mount point can be changed | Supported | `-m` sets the mount point | T-OBJ-001 | QNX 8.0 target test passes (2026-12-07) |
+| C-02 | Directories | Directories group objects; created and removed with normal file calls | Supported | `rmdir` only on empty directories (`ENOTEMPTY`) | T-OBJ-006, T-OBJ-007, T-OBJ-009 | QNX 8.0 target test passes (2026-12-07) |
+| C-03 | Object names | Names exclude `@`, `?`, `/`, newline and NUL | Partial | Stele also rejects names that start with `.` (reserved for `.all`, `.notify`), see D-06 | T-OBJ-004, T-OBJ-012 | QNX 8.0 target test passes (2026-12-07) |
+| C-04 | Attribute names | Letters, digits, `_` and `.`; must start with a letter or `_` | Supported | 255-byte limit (D-08) | T-OBJ-004 | QNX 8.0 target test passes (2026-12-07) |
+| C-05 | Read format | `@name` line, then `name:encoding:value` lines, each ending in a newline | Supported | | T-OBJ-002 | QNX 8.0 target test passes (2026-12-07) |
+| C-06 | Encodings | `::` (string), `:c:`, `:b:`, `:n:`, `:b64:`, `:json:`; values are not interpreted by the service | Partial | passed through unchanged; Stele limits the encoding token to 16 lowercase letters or digits (D-07); `:json:` values must be single-line because values cannot contain newlines | T-OBJ-003 | QNX 8.0 target test passes (2026-12-07) |
+| C-07 | Write merges attributes | Writing attribute lines adds or replaces those attributes; others are kept | Supported | | T-WR-001, T-WR-009 | QNX 8.0 target test passes (2026-12-07) |
+| C-08 | Delete an attribute | A line `-name` removes the attribute | Supported | | T-WR-005 | QNX 8.0 target test passes (2026-12-07) |
+| C-09 | Truncate | Opening with `O_TRUNC` or calling `ftruncate()` deletes all attributes; subscribers get `#@name` | Supported | shell `>` truncates and then writes, as on 7.1 | T-WR-006, T-WR-007 | QNX 8.0 target test passes (2026-12-07) |
+| C-10 | Atomic writes | A single `write()` is applied atomically | Supported | a write with any invalid line is rejected as a whole with `EINVAL` (D-04) | T-WR-002, T-WR-003, T-WR-004 | QNX 8.0 target test passes (2026-12-07) |
+| C-11 | Create and delete objects | `open(..., O_CREAT)` creates; `unlink()` deletes; openers get `-@name` | Supported | after `-@name`, reads on the old descriptor return 0 and writes fail with `ENOENT` (Q-09) | T-OBJ-005, T-OBJ-008, T-RD-005 | QNX 8.0 target test passes (2026-12-07) |
+| C-12 | Attribute order | Not guaranteed to match write order | Supported | Stele returns insertion order, which is allowed but must not be relied on (D-15) | T-OBJ-011 | QNX 8.0 target test passes (2026-12-07) |
+| C-13 | Buffer too small | A read whose buffer is too small fails rather than returning a partial result | Supported | errno is `EMSGSIZE` (D-04, Q-03); the unit stays queued | T-RD-001 | QNX 8.0 target test passes (2026-12-07) |
+| C-14 | Atomic reads | Each read is atomic with respect to writers | Supported | reads render under the tree lock | T-RD-003 | QNX 8.0 target test passes (2026-12-07) |
+| C-15 | File position | Offsets have no meaning | Supported | `lseek()` is accepted and ignored (D-17) | T-RD-004 | QNX 8.0 target test passes (2026-12-07) |
+| C-16 | `stat()` | Not described in detail | Unverified | `st_size` is the current serialised size; times follow the last change (D-16) | T-OBJ-010 | QNX 8.0 target test passes (2026-12-07) |
 
 ## 2. Reading, blocking and subscription modes
 
 | ID | Feature | Public-doc behaviour (7.1) | Stele status | Deviation / notes | Test IDs | Verified |
 |---|---|---|---|---|---|---|
-| C-17 | Non-blocking by default | A plain `open()` is non-blocking so tools like `cat` and `tar` do not hang | Partial | a non-blocking read with nothing new returns 0 bytes; inferred from the documented `tar` behaviour (D-09, Q-04) | T-RD-002 | no |
-| C-18 | `?wait` | Clears `O_NONBLOCK`; reads wait until the object changes or a delta appears | Supported | implemented with deferred `MsgReply()` (ARCHITECTURE §6.3) | T-WAIT-001, T-WAIT-004, T-WAIT-005 | no |
-| C-19 | Switch blocking mode later | `fcntl()` clearing `O_NONBLOCK`, or `ioctl(FIONBIO)` | Supported | | T-WAIT-002, T-WAIT-003 | no |
-| C-20 | Interrupted wait | Not described | Unverified | a signal or timeout unblocks with `EINTR` (standard resource-manager behaviour) | T-WAIT-006 | no |
-| C-21 | Full mode | Default; every read returns the whole object | Supported | | T-OBJ-002 | no |
+| C-17 | Non-blocking by default | A plain `open()` is non-blocking so tools like `cat` and `tar` do not hang | Partial | a non-blocking read with nothing new returns 0 bytes; inferred from the documented `tar` behaviour (D-09, Q-04) | T-RD-002 | QNX 8.0 target test passes (2026-12-07) |
+| C-18 | `?wait` | Clears `O_NONBLOCK`; reads wait until the object changes or a delta appears | Supported | implemented with deferred `MsgReply()` (ARCHITECTURE §6.3) | T-WAIT-001, T-WAIT-004, T-WAIT-005 | QNX 8.0 target test passes (2026-12-07) |
+| C-19 | Switch blocking mode later | `fcntl()` clearing `O_NONBLOCK`, or `ioctl(FIONBIO)` | Supported | | T-WAIT-002, T-WAIT-003 | QNX 8.0 target test passes (2026-12-07) |
+| C-20 | Interrupted wait | Not described | Unverified | a signal or timeout unblocks with `EINTR` (standard resource-manager behaviour) | T-WAIT-006 | QNX 8.0 target test passes (2026-12-07) |
+| C-21 | Full mode | Default; every read returns the whole object | Supported | | T-OBJ-002 | QNX 8.0 target test passes (2026-12-07) |
 | C-22 | `?delta` | Reads return only changes; the first read returns all attributes | Supported | one block per write, never coalesced (D-03, Q-02) | T-DELTA-001 to T-DELTA-005 | no |
 | C-23 | Full and delta together | An object can be open in both modes at once | Partial | ordering of blocks and full object in one read is a Stele choice (ARCHITECTURE §6.1) | T-DELTA-008 | no |
 | C-24 | Deleted attributes in delta | Shown as `-name` | Supported | | T-DELTA-003 | no |
 | C-25 | `?reflect` | Changes made on this descriptor are reflected back to it | Supported | without `?reflect`, a descriptor does not receive its own changes (Q-05) | T-DELTA-006, T-OPT-004 | no |
 | C-26 | `?backlog=num_kb` and purge | Delta beyond `num_kb` (default 256 KB) is flushed and `\|@name` is delivered | Partial | after `\|@name`, Stele delivers the full object so the subscriber can resync (D-11); unit is KiB (Q-01) | T-DELTA-007, T-LIM-004, T-OPT-006 | no |
 | C-27 | Change notifications | `+@name` created, `-@name` deleted, `#@name` truncated, to openers of the object and of `.all` | Supported | | T-OBJ-005, T-ALL-003 | no |
-| C-28 | `ionotify()` | `_NOTIFY_COND_INPUT` with pulses, signals or other events; re-arm after each | Supported | readiness is per descriptor | T-ION-001, T-ION-002, T-ION-005 | no |
-| C-29 | `poll()` and `select()` | `POLLIN`/`POLLRDNORM` when data is available | Supported | depends on 8.0's libc mapping to `ionotify()` (to be verified against SDP 8.0) | T-ION-003, T-ION-004 | no |
+| C-28 | `ionotify()` | `_NOTIFY_COND_INPUT` with pulses, signals or other events; re-arm after each | Supported | readiness is per descriptor | T-ION-001, T-ION-002, T-ION-005 | QNX 8.0 target test passes (2026-12-07) |
+| C-29 | `poll()` and `select()` | `POLLIN`/`POLLRDNORM` when data is available | Supported | depends on 8.0's libc mapping to `ionotify()` (to be verified against SDP 8.0) | T-ION-003, T-ION-004 | QNX 8.0 target test passes (2026-12-07) |
 
 ## 3. Special objects and options
 
@@ -106,7 +106,7 @@ Test IDs refer to [TESTING.md](TESTING.md). "Public-doc behaviour" paraphrases t
 | C-59 | `pps` command-line options | `-A`, `-a`, `-b`, `-C`, `-D`, `-d`, `-g`, `-l`, `-m`, `-P`, `-p`, `-T`, `-t`, `-U`, `-v` | Partial | `steled` keeps `-m`, `-p`, `-P`, `-U` and `-v` with similar meanings; other behaviours have different options or are not provided (D-13) | - | no |
 | C-60 | Encoding and decoding API (`pps_encoder_*`, `pps_decoder_*`) | C library for building and parsing PPS text | Not planned | Stele provides no `libpps` and no ABI compatibility; programs that link the QNX library need it from the vendor or a rewrite | - | no |
 | C-61 | Access control list configuration (`pps -A`) | An access control list file given at start-up | Not planned | Stele uses POSIX mode bits and a security policy ([SECURITY.md](../SECURITY.md)) | T-SEC-004 | no |
-| C-62 | Writes to `.all` and `@` lines in writes | Not described | Unverified | writes to `.all` and `.notify` are rejected with `EINVAL`; an `@name` line in an object write is ignored if it names that object, otherwise the write fails with `EINVAL` (Q-10) | T-WR-010 | no |
+| C-62 | Writes to `.all` and `@` lines in writes | Not described | Unverified | writes to `.all` and `.notify` are rejected with `EINVAL`; an `@name` line in an object write is ignored if it names that object, otherwise the write fails with `EINVAL` (Q-10) | T-WR-010 | QNX 8.0 target test passes (2026-12-07) |
 
 ## Known deviations and open questions
 

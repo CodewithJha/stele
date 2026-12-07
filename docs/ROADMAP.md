@@ -1,6 +1,6 @@
 # Stele roadmap
 
-Status: **In progress, host work only (2026-12-07).** This is the schedule from the start of building to submission. All dates and times are IST (UTC+5:30). The host parts of Days 1 and 3 and a codelab draft exist; nothing has been built or run on QNX. The "Day N status" and "Progress note" paragraphs record what actually happened; the tables remain the plan.
+Status: **In progress; host work and the Day 2 QNX work are done (2026-12-07).** All dates and times are IST (UTC+5:30). Gates G0 and G1 are met and the G2 core tests pass on a QNX 8.0 x86_64 guest under QEMU (TCG): 40 of 40 target conformance tests and 9 of 9 persistence checks ([evidence](evidence/README.md)). Not done: the target tests listed in DECISIONS D-68, the `secpol` policy, a baked image, power-cut torture on QNX, the 7.1 comparison. The schedule below is the original plan.
 
 Key dates:
 
@@ -82,7 +82,7 @@ Exit criteria: `make host test asan` green; T-PC-001 passes on a 1 000-record jo
 | 8 to 10 | 17:00 to 19:00 | `main.c`: options, thread pool, persist thread, signal thread, event emitter (`hello`, `obj`, `w`, `cr`, `rm`, `tr`, `open`, `close`, `wt`, `wk`, `sync`, `j`); `procmgr_ability()` and `-U`; `qnx/stele-start.sh` restart loop | `steled` runs as uid 450; events reach the host |
 | 10 to 12 | 19:00 to 21:00 | Conformance suite v1 on QEMU; first evidence logs (boot, `ls /pps`, `echo`/`cat`, `?wait`, `pidin` showing non-root); update the README evidence map | logs in `docs/evidence/day2/` |
 
-Exit criteria: T-OBJ, T-WR, T-RD and T-WAIT tests pass on QEMU x86_64; `steled` is non-root; persistence survives an orderly restart and a `kill -9` (manual check); evidence committed.
+Exit criteria (met 2026-12-07, with `?opens`/`_opens` left out, D-66): T-OBJ, T-WR, T-RD and T-WAIT tests pass on QEMU x86_64; `steled` is non-root; persistence survives an orderly restart and a `kill -9` (manual check); evidence committed.
 
 ### Day 3, Wed Dec 9: bridges, inspector, replay
 

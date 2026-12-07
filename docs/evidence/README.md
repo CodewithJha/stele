@@ -1,6 +1,6 @@
 # Evidence
 
-This folder will hold raw output from real runs of Stele on QNX SDP 8.0 (QEMU x86_64) and on the Linux host. **Only host logs exist so far: `day1/host-tests.tap`, `day1/pc-001-truncation.tap`, `day3/clean-clone-host.log`, `codelab/host-steps.log` and the screenshots in `ui/`. Nothing has been run on QNX yet.** Every claim in the README, the Devpost text and the video that says something works must point to a file here.
+This folder will hold raw output from real runs of Stele on QNX SDP 8.0 (QEMU x86_64) and on the Linux host. **Existing logs: the SDP check (`day1/sdp-check.log`), QNX guest runs (`day2/`, `target/`), host runs (`day1/host-tests.tap`, `day1/pc-001-truncation.tap`, `day3/clean-clone-host.log`, `codelab/host-steps.log`) and the screenshots in `ui/`. The QNX runs are on QEMU x86_64 with TCG.** Every claim in the README, the Devpost text and the video that says something works must point to a file here.
 
 ## Rules
 
@@ -13,13 +13,16 @@ This folder will hold raw output from real runs of Stele on QNX SDP 8.0 (QEMU x8
 
 | Path | Content | Produced on |
 |---|---|---|
-| `day1/sdp-check.log` | `qcc -V`, search for any `pps` binary or `pps.h` in the SDP ([BUILDING.md](../BUILDING.md) §10) | Dec 7 |
+| `day1/sdp-check.log` (+ `sdp-check.sh`) | `qcc -V`, search for any `pps` binary or `pps.h` in the SDP ([BUILDING.md](../BUILDING.md) §10), `qcc` hello world | Dec 7 (done) |
 | `day1/host-tests.tap` | `make test` and `make asan` output | Dec 7 |
 | `day1/pc-001-truncation.tap` | T-PC-001 result | Dec 7 |
-| `day2/boot.log` | QEMU boot log with `steled` starting | Dec 8 |
-| `day2/first-run.log` | `ls /pps`, `echo`, `cat`, `?wait,delta` session | Dec 8 |
-| `day2/pidin-nonroot.log` | `pidin` output showing `steled` with uid 450 | Dec 8 |
-| `conformance/<date>.tap` | full conformance suite on QEMU | Dec 8 onwards |
+| `day2/boot.log` | QEMU serial console of the guest boot (first 60 lines) | Dec 7 (done) |
+| `day2/first-run.log` (+ `first-run.sh`) | `ls /pps`, `echo`, `cat`, `?wait,delta` session | Dec 7 (done) |
+| `day2/pidin-nonroot.log` | `pidin` output showing `steled` with uid 450 and locked abilities | Dec 7 (done) |
+| `day2/demo-run.log` (+ `demo-run.sh`) | HVAC trio, media player, flood and gauge on the guest | Dec 7 (done) |
+| `target/conformance-2026-12-07.tap` | `tests/conformance/run.sh`: 40 tests (T-OBJ, T-WR, T-RD, T-WAIT, T-ION, T-PER-017, T-PER-018) | Dec 7 (done) |
+| `target/persist-2026-12-07.tap` | `tests/conformance/persist.sh`: orderly restart and `kill -9`, 9 checks | Dec 7 (done) |
+| `target/conformance-<date>.tap` (later runs) | the rest of the conformance suite (T-DELTA, T-ALL, T-NTF, T-OPT, T-FLT, T-QUAL) | planned |
 | `day3/mqtt-roundtrip.log` | `mosquitto_sub` and `mosquitto_pub` session with the bridge | Dec 9 |
 | `day3/replay.log` | record and replay session | Dec 9 |
 | `torture/pc-010-kill.log` | `kill -9` loop counts | Dec 10 |

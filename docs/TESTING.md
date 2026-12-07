@@ -1,6 +1,6 @@
 # Stele test plan
 
-Status: **Designed, partly implemented on the host.** Host tests exist for the unit, persistence, power-cut model, bridge, event, replay, simulator and inspector-server IDs (182 tests in the last fresh run, 3 skipped); no test that needs the QNX target (conformance, QEMU power-cut, priority, soak, security) exists or has run, and no fuzz campaign has run. This document defines every planned test, its ID, where it runs, and what counts as a pass. The IDs are referenced from [PRD.md](PRD.md) and [PPS-COMPAT.md](PPS-COMPAT.md).
+Status: **Designed; implemented on the host and, in part, on the QNX 8.0 target (2026-12-07).** Host: 182 tests, 179 pass, 0 fail, 3 skipped (T-PER-017 and T-PER-018 are target-only, T-BRG-032 is skipped). Target (QEMU x86_64, TCG): `tests/conformance/run.sh` 40 of 40 TAP lines pass (T-OBJ-001..012, T-WR-001..010, T-RD-001..005, T-WAIT-001..007, T-ION-001..005, T-PER-017, T-PER-018) and `tests/conformance/persist.sh` 9 of 9 (orderly restart, `kill -9`). Logs: `docs/evidence/target/`. Not written for the target: T-DELTA, T-ALL, T-NTF, T-OPT, T-FLT, T-QUAL, QEMU power-cut torture (D-68).
 
 Contents
 
