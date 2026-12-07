@@ -473,7 +473,7 @@ ffs_t *ffs_clone(const ffs_t *f, int mode, uint64_t seed)
             fbuf_set(out, s->dur.d, len);
             /* the unsynced tail may have partly reached the disk */
             if (mode == FFS_POWER_TORN && s->cur.len > s->dur.len &&
-                memcmp(s->cur.d, s->dur.d, s->dur.len) == 0) {
+                (s->dur.len == 0 || memcmp(s->cur.d, s->dur.d, s->dur.len) == 0)) {
                 size_t extra = (size_t)(rnd(&rs) % (s->cur.len - s->dur.len + 1));
                 fbuf_set(out, s->cur.d, s->dur.len + extra);
             }
