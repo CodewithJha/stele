@@ -10,7 +10,8 @@ It can be used in two ways:
   * as a module (tests/conformance/brg_target.py): Broker.log holds every packet the broker
     received or sent, Broker.retained holds the retained messages, hold_acks withholds PUBACKs,
     inject() delivers a message to the subscribers, stop() closes everything like a broker restart;
-  * from the command line: minibroker.py [-p PORT] prints each packet to stdout.
+  * from the command line: minibroker.py [-p PORT] prints each packet to stdout; a line
+    'pub TOPIC PAYLOAD' on stdin delivers a message to the subscribers.
 """
 import socket
 import struct
@@ -332,9 +333,14 @@ if __name__ == "__main__":
     if len(sys.argv) > 2 and sys.argv[1] == "-p":
         port = int(sys.argv[2])
     br = Broker(port, echo=True).start()
-    print("minibroker listening on port %d" % port, flush=True)
+    print("minibroker listening on port %d; stdin lines 'pub TOPIC PAYLOAD' inject a message" % port,
+          flush=True)
     try:
-        while True:
-            time.sleep(3600)
+        for line in sys.stdin:
+            parts = line.rstrip("\n").split(" ", 2)
+            if len(parts) == 3 and parts[0] == "pub":
+                print("inject to %d subscriber(s)" % br.inject(parts[1], parts[2]), flush=True)
+        time.sleep(1)       # end of stdin: stop
+        br.stop()
     except KeyboardInterrupt:
         br.stop()
