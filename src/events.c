@@ -634,6 +634,11 @@ int stele_ev_ocb_open(stele_ev_t *ev, stele_tree_t *t, stele_node_t *node, const
 
 void stele_ev_ocb_close(stele_ev_t *ev, stele_ocb_t *ocb)
 {
+    stele_ev_ocb_close_w(ev, ocb, NULL);
+}
+
+void stele_ev_ocb_close_w(stele_ev_t *ev, stele_ocb_t *ocb, stele_wakelist_t *wake)
+{
     ev_ocb_t *r = find_ocb(ev, ocb);
 
     if (r) {
@@ -646,7 +651,7 @@ void stele_ev_ocb_close(stele_ev_t *ev, stele_ocb_t *ocb)
     }
     if (ev->actor_ocb == ocb)
         ev->actor_ocb = NULL;
-    stele_ocb_close(ocb);
+    stele_ocb_close_w(ocb, wake);
 }
 
 int stele_ev_ocb_read(stele_ev_t *ev, stele_ocb_t *ocb, char *buf, size_t cap, size_t *len)

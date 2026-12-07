@@ -166,6 +166,8 @@ int stele_ocb_open(stele_tree_t *t, stele_node_t *node, stele_open_opts_t *opts,
         pp = &(*pp)->node_next;
     *pp = o;
     node->nsubs++;
+    if (o->kind == STELE_OCB_OBJ && o->opts.opens)
+        node->nopens_sub++;
     o->tree_next = t->ocbs;
     if (t->ocbs)
         t->ocbs->tree_prev = o;
@@ -202,7 +204,44 @@ int stele_ocb_open(stele_tree_t *t, stele_node_t *node, stele_open_opts_t *opts,
     return 0;
 }
 
+static void wake_if(stele_ocb_t *o, int was, uint64_t v1, stele_wakelist_t *w);
+
+/* Queues "%@name.r,w" for the object's ?opens OCBs, except skip. */
+static void notify_opens(stele_node_t *node, const stele_ocb_t *skip, stele_wakelist_t *w)
+{
+    char line[STELE_NAME_MAX + 32];
+    if (!node->nopens_sub)
+        return;
+    size_t n = (size_t)snprintf(line, sizeof line, "%%@%s.%u,%u\n", node->name,
+                                node->opens_r, node->opens_w);
+    for (stele_ocb_t *o = node->subs; o; o = o->node_next) {
+        if (o == skip || o->kind != STELE_OCB_OBJ || !o->opts.opens)
+            continue;
+        int was = readable_at(o, node->version);
+        dq_push(o, line, n, 0);
+        wake_if(o, was, node->version, w);
+    }
+}
+
+void stele_ocb_set_access(stele_ocb_t *o, int rd, int wr, stele_wakelist_t *wake)
+{
+    stele_node_t *node = o->node;
+    if (o->kind != STELE_OCB_OBJ || o->acc_r || o->acc_w || (!rd && !wr))
+        return;
+    o->acc_r = rd != 0;
+    o->acc_w = wr != 0;
+    node->opens_r += o->acc_r;
+    node->opens_w += o->acc_w;
+    /* The opener's own first read renders the new counts. */
+    notify_opens(node, o, wake);
+}
+
 void stele_ocb_close(stele_ocb_t *o)
+{
+    stele_ocb_close_w(o, NULL);
+}
+
+void stele_ocb_close_w(stele_ocb_t *o, stele_wakelist_t *wake)
 {
     stele_tree_t *t = o->tree;
     stele_node_t *node = o->node;
@@ -213,6 +252,13 @@ void stele_ocb_close(stele_ocb_t *o)
         }
     }
     node->nsubs--;
+    if (o->kind == STELE_OCB_OBJ && o->opts.opens)
+        node->nopens_sub--;
+    if (o->acc_r || o->acc_w) {
+        node->opens_r -= o->acc_r;
+        node->opens_w -= o->acc_w;
+        notify_opens(node, NULL, wake);
+    }
     if (o->tree_prev)
         o->tree_prev->tree_next = o->tree_next;
     else

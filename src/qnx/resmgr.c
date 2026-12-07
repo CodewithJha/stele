@@ -356,6 +356,9 @@ static int sr_open(resmgr_context_t *ctp, io_open_t *msg, void *handle, void *ex
         }
         core_open = 1;
         o->core->user = o;
+        if (kind == SR_OBJ)
+            stele_ocb_set_access(o->core, (ioflag & _IO_FLAG_RD) != 0,
+                                 (ioflag & _IO_FLAG_WR) != 0, &wake);
     }
     rc = iofunc_ocb_attach(ctp, msg, &o->hdr, o->attr, &io_funcs);
     if (rc != EOK)
@@ -389,7 +392,7 @@ static int sr_open(resmgr_context_t *ctp, io_open_t *msg, void *handle, void *ex
 out:
     if (rc && o) {
         if (core_open)
-            stele_ev_ocb_close(G.ev, o->core);
+            stele_ev_ocb_close_w(G.ev, o->core, &wake);
         if (o->group)
             sr_group_free(o->group);
         free(o->path);
@@ -688,9 +691,11 @@ static int sr_write(resmgr_context_t *ctp, io_write_t *msg, sr_ocb_t *o)
 static int sr_close_ocb(resmgr_context_t *ctp, void *reserved, sr_ocb_t *o)
 {
     sr_batch_t batch = {0};
+    stele_wakelist_t wake;
     iofunc_attr_t *attr = o->attr;
     int rc;
 
+    stele_wakelist_init(&wake);
     sr_lock();
     list_del(o);
     if (o->member)
@@ -699,12 +704,14 @@ static int sr_close_ocb(resmgr_context_t *ctp, void *reserved, sr_ocb_t *o)
     if (o->core) {
         actor(ctp, NULL);
         o->core->user = NULL;
-        stele_ev_ocb_close(G.ev, o->core);
+        stele_ev_ocb_close_w(G.ev, o->core, &wake);
         o->core = NULL;
     }
     if (o->group)
         sr_group_free(o->group);
     free(o->path);
+    sr_after_change(&batch, &wake);
+    stele_wakelist_free(&wake);
     sr_unlock();
     sr_batch_flush(&batch);
     rc = iofunc_close_ocb_default(ctp, reserved, &o->hdr);

@@ -429,9 +429,80 @@ static void unit_013(void)
     T_END();
 }
 
+/* T-OPT-001: ?opens maintains _opens::r,w; T-OPT-002: %@name.r,w on changes */
+static void opens_001_002(void)
+{
+    T_BEGIN("T-OPT-001", "?opens: _opens counts readers and writers, read-only, never persisted");
+    stele_tree_t *t = stele_tree_new(NULL);
+    stele_node_t *a = mk(t, "a");
+    th_write(t, a, "x::0\n");
+    stele_wakelist_t wl;
+    stele_wakelist_init(&wl);
+
+    stele_ocb_t *plain = open_ocb(t, a, "");
+    stele_ocb_set_access(plain, 1, 0, &wl);               /* O_RDONLY */
+    CHECK_STR(rd(plain), "@a\nx::0\n");                   /* no ?opens: no _opens */
+
+    stele_ocb_t *m = open_ocb(t, a, "opens");
+    stele_ocb_set_access(m, 1, 1, &wl);                    /* O_RDWR */
+    CHECK_STR(rd(m), "@a\nx::0\n_opens::2,1\n");
+    stele_ocb_t *wo = open_ocb(t, a, "");
+    stele_ocb_set_access(wo, 0, 1, &wl);                   /* O_WRONLY */
+    CHECK_EQ(a->opens_r, 2);
+    CHECK_EQ(a->opens_w, 2);
+    CHECK_EQ(th_write(t, a, "_opens::9,9\n"), EPERM);       /* read-only */
+    CHECK_EQ(th_write(t, a, "-_opens\n"), EPERM);
+    CHECK_EQ(a->opens_w, 2);
+    stele_ocb_close(wo);
+    CHECK_EQ(a->opens_w, 1);
+    stele_ocb_set_access(wo = open_ocb(t, a, ""), 0, 0, &wl);   /* no access recorded */
+    CHECK_EQ(a->opens_r, 2);
+    stele_ocb_close(wo);
+    stele_ocb_close(plain);
+    stele_ocb_close(m);
+    CHECK_EQ(a->opens_r, 0);
+    CHECK_EQ(a->opens_w, 0);
+    CHECK_EQ(a->nopens_sub, 0);
+    char full[256];
+    CHECK(stele_render_full(a, full, sizeof full) > 0);
+    CHECK(strstr(full, "_opens") == NULL);
+    T_END();
+
+    T_BEGIN("T-OPT-002", "?opens: %@name.r,w queued for the other ?opens descriptors on open and close");
+    stele_ocb_t *f1 = open_ocb(t, a, "opens");
+    stele_ocb_set_access(f1, 1, 0, &wl);
+    CHECK_STR(rd(f1), "@a\nx::0\n_opens::1,0\n");
+    CHECK(!stele_ocb_readable(f1));
+    stele_ocb_t *f2 = open_ocb(t, a, "opens,delta");
+    stele_ocb_set_access(f2, 0, 1, &wl);
+    CHECK(stele_ocb_readable(f1));
+    CHECK_STR(rd(f1), "%@a.1,1\n");
+    CHECK_STR(rd(f2), "@a\nx::0\n_opens::1,1\n");   /* the opener's own open is not announced */
+    CHECK(!stele_ocb_readable(f2));
+    stele_ocb_t *plain2 = open_ocb(t, a, "");
+    stele_ocb_set_access(plain2, 1, 1, &wl);
+    CHECK_STR(rd(f1), "%@a.2,2\n");
+    CHECK_STR(rd(f2), "%@a.2,2\n");
+    CHECK(!stele_ocb_readable(plain2) || strstr(rd(plain2), "%@") == NULL);
+    stele_ocb_close(plain2);
+    CHECK_STR(rd(f1), "%@a.1,1\n");
+    CHECK_STR(rd(f2), "%@a.1,1\n");
+    wl.n = 0;
+    stele_ocb_close(f2);
+    CHECK_STR(rd(f1), "%@a.1,0\n");
+    CHECK_EQ(th_write(t, a, "y::1\n"), 0);
+    CHECK_STR(rd(f1), "@a\nx::0\ny::1\n_opens::1,0\n");
+    stele_ocb_close_w(f1, &wl);
+    CHECK_EQ(a->opens_r, 0);
+    stele_wakelist_free(&wl);
+    stele_tree_free(t);
+    T_END();
+}
+
 int main(void)
 {
     TAP_START("delta");
+    opens_001_002();
     unit_007();
     unit_008();
     unit_009();

@@ -834,6 +834,45 @@ EOF
 
 # ---- T-OPT ----------------------------------------------------------------
 
+t_opt_001() {
+    printf 'a:n:1\n' > "$MNT/oo1" || return 1
+    "$PROBE" script > "$T/o" 2> /dev/null <<EOF
+open R r $MNT/oo1
+open W w $MNT/oo1
+open M rw $MNT/oo1?opens
+read M
+write M _opens::5,5\n
+close W
+read M
+read R
+EOF
+    # R is O_RDONLY, W is O_WRONLY, M is O_RDWR: 2 readers, 2 writers, then 2,1
+    printf '%s\n' '[M read]' '@oo1' 'a:n:1' '_opens::2,2' \
+        '[M write err=EPERM]' '[M read]' '%@oo1.2,1' '[R read]' '@oo1' 'a:n:1' '_opens::2,1' > "$T/exp"
+    cmp -s "$T/exp" "$T/o" || { WHY=$(cat "$T/o"); return 1; }
+}
+
+t_opt_002() {
+    printf 'a:n:1\n' > "$MNT/oo2" || return 1
+    "$PROBE" script > "$T/o" 2> /dev/null <<EOF
+open F r $MNT/oo2?opens
+read F
+open A rw $MNT/oo2
+read F
+open B w $MNT/oo2
+read F
+close A
+read F
+close B
+read F
+read F
+EOF
+    printf '%s\n' '[F read]' '@oo2' 'a:n:1' '_opens::1,0' \
+        '[F read]' '%@oo2.2,1' '[F read]' '%@oo2.2,2' \
+        '[F read]' '%@oo2.1,1' '[F read]' '%@oo2.1,0' '[F empty]' > "$T/exp"
+    cmp -s "$T/exp" "$T/o" || { WHY=$(cat "$T/o"); return 1; }
+}
+
 t_opt_003() {
     cat /dev/null > "$MNT/oc3" || return 1
     "$PROBE" script > "$T/o" 2> /dev/null <<EOF
@@ -1202,8 +1241,8 @@ t T-NTF-002 "a member makes <id>:<value> readable when it has data" t_ntf_002
 t T-NTF-003 "closing the member makes -<id>:<value> readable" t_ntf_003
 t T-NTF-004 "three members in one group are indicated independently" t_ntf_004
 t T-NTF-005 "an unknown group ID fails with EINVAL" t_ntf_005
-skip "T-OPT-001 ?opens maintains _opens::r,w" "?opens and _opens are not implemented in steled (D-66)"
-skip "T-OPT-002 %@name.r,w notifications on open and close" "?opens and _opens are not implemented in steled (D-66)"
+t T-OPT-001 "?opens maintains _opens::r,w" t_opt_001
+t T-OPT-002 "%@name.r,w notifications on open and close" t_opt_002
 t T-OPT-003 "comma-separated options combine" t_opt_003
 t T-OPT-004 "?reflect delivers the descriptor's own changes" t_opt_004
 t T-OPT-006 "?backlog sets the limit; values above 4096 KiB fail" t_opt_006

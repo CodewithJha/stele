@@ -1,6 +1,6 @@
 # Stele architecture
 
-Status: **Designed; implemented and run on QNX 8.0 in QEMU (2026-12-07), with gaps.** The portable core is built and tested on a Linux host. The QNX layer (`src/qnx/`: resource manager, notify, `main`) is built with `qcc` and ran on a QNX 8.0 x86_64 guest: 40 target conformance tests and 9 persistence checks passed (see [evidence/target/](evidence/target/)). Not implemented in the QNX layer: `?opens` and `_opens` (PPS-COMPAT C-35), the security policy file, the image with `steled` built in. Statements about QNX APIs that no log in `docs/evidence/` covers stay marked "to be verified against SDP 8.0".
+Status: **Designed; implemented and run on QNX 8.0 in QEMU (2026-12-07), with gaps.** The portable core is built and tested on a Linux host. The QNX layer (`src/qnx/`: resource manager, notify, `main`) is built with `qcc` and ran on a QNX 8.0 x86_64 guest: 40 target conformance tests and 9 persistence checks passed (see [evidence/target/](evidence/target/)). `?opens` and `_opens` (PPS-COMPAT C-35) are implemented as described in D-93. Statements about QNX APIs that no log in `docs/evidence/` covers stay marked "to be verified against SDP 8.0".
 
 Related documents: [PRD.md](PRD.md) (requirements), [PPS-COMPAT.md](PPS-COMPAT.md) (behaviour), [PERSISTENCE.md](PERSISTENCE.md) (on-disk formats), [BRIDGES.md](BRIDGES.md), [INSPECTOR-UI.md](INSPECTOR-UI.md), [SECURITY.md](../SECURITY.md).
 

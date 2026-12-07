@@ -125,6 +125,8 @@ int stele_line_parse(const char *s, size_t len, const stele_limits_t *lim,
             return ENAMETOOLONG;
         if (!stele_name_valid_attr(s + pos + 1, n))
             return EINVAL;
+        if (n == 6 && memcmp(s + pos + 1, "_opens", 6) == 0)
+            return EPERM;
         out->kind = STELE_LINE_DEL;
         out->name = s + pos + 1;
         out->name_len = n;
@@ -157,6 +159,8 @@ int stele_line_parse(const char *s, size_t len, const stele_limits_t *lim,
         return ENAMETOOLONG;
     if (!stele_name_valid_attr(p, nlen))
         return EINVAL;
+    if (nlen == 6 && memcmp(p, "_opens", 6) == 0)
+        return EPERM;   /* maintained by steled, D-19 */
     const char *e = c1 + 1;
     size_t erest = rest - nlen - 1;
     const char *c2 = erest ? memchr(e, ':', erest) : NULL;

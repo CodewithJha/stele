@@ -105,6 +105,7 @@ int stele_ev_ocb_open(stele_ev_t *ev, stele_tree_t *t, stele_node_t *node,
                       const char *opts_text, unsigned pid, unsigned tid, int prio,
                       stele_ocb_t **out);
 void stele_ev_ocb_close(stele_ev_t *ev, stele_ocb_t *ocb);
+void stele_ev_ocb_close_w(stele_ev_t *ev, stele_ocb_t *ocb, stele_wakelist_t *wake);
 /* stele_ocb_read() plus the wt event: an OCB opened with ?wait whose read
  * returns nothing enters Waiting, and the next wk or successful read ends it. */
 int stele_ev_ocb_read(stele_ev_t *ev, stele_ocb_t *ocb, char *buf, size_t cap, size_t *len);

@@ -44,6 +44,9 @@ struct stele_node {
     /* open control blocks attached to this node (delta.c) */
     stele_ocb_t *subs;
     size_t nsubs;
+    /* ?opens (PPS-COMPAT C-35): descriptors by access mode, and how many of
+     * the OCBs were opened with ?opens. Never persisted. */
+    unsigned opens_r, opens_w, nopens_sub;
 };
 
 /* OCBs that became readable during one call, highest client priority first. */

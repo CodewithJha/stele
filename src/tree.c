@@ -2,6 +2,7 @@
 
 #include <errno.h>
 #include <string.h>
+#include <stdio.h>
 #include <time.h>
 
 /* ---- wake lists ------------------------------------------------------- */
@@ -327,6 +328,11 @@ size_t stele_render_full(const stele_node_t *obj, char *buf, size_t cap)
     for (size_t i = 0; i < obj->nattrs; i++) {
         size_t room = o.pos <= cap ? cap - o.pos : 0;
         o.pos += stele_attr_render(&obj->attrs[i], buf ? buf + o.pos : NULL, buf ? room : 0);
+    }
+    if (obj->nopens_sub) {
+        char tmp[48];
+        int n = snprintf(tmp, sizeof tmp, "_opens::%u,%u\n", obj->opens_r, obj->opens_w);
+        stele_out_put(&o, tmp, (size_t)n);
     }
     return o.pos;
 }
