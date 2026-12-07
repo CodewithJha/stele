@@ -4,7 +4,9 @@
 # configuration error, for example a lock held by another instance).
 # Usage: stele-start.sh [steled arguments]   (run as root; steled drops to uid 450)
 
-STELED=${STELED:-/usr/sbin/steled}
+if [ -z "$STELED" ]; then
+    if [ -x /system/bin/steled ]; then STELED=/system/bin/steled; else STELED=/usr/sbin/steled; fi
+fi
 DELAY=${STELE_RESTART_DELAY:-0.2}
 LOG=${STELE_LOG:-/tmp/steled.log}
 

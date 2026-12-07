@@ -1,0 +1,19 @@
+# date: 2026-12-07 20:10:57 UTC (host clock)
+# host: Linux 6.12.113+ x86_64, QEMU 10.0.13 (Debian 1:10.0.13+ds-0+deb13u1)
+# SDP: QNX 8.0, qcc Toolchain:  12.2.0	Version:  gcc_ntox86_64
+# target: QNX 8.0.0 x86_64 under QEMU, TCG (no KVM). Image: build/image-secure (qnx/build-image.sh -s secure; policy = qnx/secpol/make-secure.sh --test-users of the policy generated in an open image)
+# stele base commit: 49e3477 plus the uncommitted work of this phase
+# command: RESTART=1 EXPECT_TYPE=stele_t sh /system/bin/stele-check.sh
+# guest reachable after about 6 s
+TAP version 13
+ok 1 - steled is running
+#   372757 steled             uid=       450 gid=       450 euid=       450 egid=       450
+ok 2 - T-SEC-001 steled runs with uid, gid, euid and egid 450
+ok 3 - T-SEC-002 steled holds only the expected abilities for non-root use (fork map_fixed pathspace pgrp prot_exec prot_write_and_exec public_channel rconstraint runstate_burst sigev_thread spawn untrusted_exec )
+ok 4 - ls /pps works
+ok 5 - write and read back an object
+ok 6 - steled runs as security type stele_t
+ok 7 - T-SEC-005 steled restarted after kill -9 (pid 372757, then 974869) and /pps answers
+1..7
+# boot log lines about steled:
+# ---> Starting steled
