@@ -1798,6 +1798,9 @@ size_t sb_bridge_pps_fds(const sb_bridge_t *b, int *fds, size_t cap)
 {
     size_t n = 0;
 
+    /* A full window means PPS is not read, so a readable descriptor must not wake poll(). */
+    if (b->mq == MQ_UP && b->ninfl >= SB_WINDOW)
+        return 0;
     for (size_t i = 0; i < b->ndirs && n < cap; i++) {
         int fd = b->pps.ops->fd(b->pps.ctx, b->dirs[i].h);
 
