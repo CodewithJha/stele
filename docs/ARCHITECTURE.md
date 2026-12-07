@@ -1,6 +1,6 @@
 # Stele architecture
 
-Status: **Designed**. The portable core described here (attr, tree, delta, opts, journal, event serialiser) is built and tested on a Linux host; the QNX layer (resource manager, notify, `main`) is not written and nothing described here has run on QNX. Statements about QNX APIs come from their public documentation and are marked "to be verified against SDP 8.0" where I have not confirmed them on 8.0.
+Status: **Designed; implemented and run on QNX 8.0 in QEMU (2026-12-07), with gaps.** The portable core is built and tested on a Linux host. The QNX layer (`src/qnx/`: resource manager, notify, `main`) is built with `qcc` and ran on a QNX 8.0 x86_64 guest: 40 target conformance tests and 9 persistence checks passed (see [evidence/target/](evidence/target/)). Not implemented in the QNX layer: `?opens` and `_opens` (PPS-COMPAT C-35), the security policy file, the image with `steled` built in. Statements about QNX APIs that no log in `docs/evidence/` covers stay marked "to be verified against SDP 8.0".
 
 Related documents: [PRD.md](PRD.md) (requirements), [PPS-COMPAT.md](PPS-COMPAT.md) (behaviour), [PERSISTENCE.md](PERSISTENCE.md) (on-disk formats), [BRIDGES.md](BRIDGES.md), [INSPECTOR-UI.md](INSPECTOR-UI.md), [SECURITY.md](../SECURITY.md).
 
@@ -494,9 +494,9 @@ Lifecycle:
 
 | ID | Question | Plan |
 |---|---|---|
-| A-1 | Does SDP 8.0 ship any `pps` binary or `libpps`? | Day 1 check, result in `docs/evidence/` |
-| A-2 | Which abilities does SDP 8.0 require for `resmgr_attach()` and channel creation as non-root? | Day 2 test with `procmgr_ability()` and `pidin` |
-| A-3 | Does 8.0's libc implement `poll()` through `ionotify()` for resource managers, as in 7.1? | `T-ION-004` on QEMU |
-| A-4 | What errno does a client see on a stale descriptor after the server dies? | Measured on QEMU, documented in PPS-COMPAT D-10 |
+| A-1 | Does SDP 8.0 ship any `pps` binary or `libpps`? | **Answered 2026-12-07: no.** The search found no `pps` binary, no `libpps` and no `pps.h` ([evidence/day1/sdp-check.log](evidence/day1/sdp-check.log)). Only the SDP files that were installed were searched. |
+| A-2 | Which abilities does SDP 8.0 require for `resmgr_attach()` and channel creation as non-root? | **Answered 2026-12-07:** `PROCMGR_AID_PATHSPACE` (attach a path name) and `PROCMGR_AID_PUBLIC_CHANNEL` (clients connect to the channel). `steled` allows these two for non-root, denies and locks the rest, then calls `setgid` and `setuid` to 450. Everything the conformance and persistence runs do works with only those two ([evidence/day2/pidin-nonroot.log](evidence/day2/pidin-nonroot.log)). Delivering a notification pulse needed no extra ability. |
+| A-3 | Does 8.0's libc implement `poll()` through `ionotify()` for resource managers, as in 7.1? | **Answered 2026-12-07: yes.** `poll()` and `select()` reach the resource manager as `_IO_NOTIFY` messages and `iofunc_notify()` serves them (T-ION-003, T-ION-004 pass). A client that calls `ionotify()` itself with a pulse must call `MsgRegisterEvent(&event, fd)` first; without it `MsgDeliverEvent()` in the server fails with `EPERM` and no pulse arrives (D-61). |
+| A-4 | What errno does a client see on a stale descriptor after the server dies? | **Observed 2026-12-07 with `sh`:** after `kill -9` of `steled`, `read` and `write` on an open descriptor failed with "bad file descriptor" (`EBADF`); a new `open()` of the old path failed with `ENOENT`. Observed once through the shell's error text, not with a probe that prints `errno`. |
 | A-5 | How does the kernel boost a server whose pool threads are all busy? | Read the 8.0 documentation; describe only what is documented |
-| A-6 | Does the `mkqnximage` QEMU image use user-mode or bridged networking? | Day 2 check |
+| A-6 | Does the `mkqnximage` QEMU image use user-mode or bridged networking? | **Answered 2026-12-07:** `mkqnximage --run` sets up a bridge and needs `brctl` and root, which this host does not have. The image itself uses a DHCP client on its virtio network card, so plain QEMU user-mode networking works: `qnx/run-qemu.sh` forwards host port 2222 to the guest's SSH port, and the guest reaches the host at 10.0.2.2 (D-60). |

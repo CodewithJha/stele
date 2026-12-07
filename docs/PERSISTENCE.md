@@ -1,6 +1,6 @@
 # Stele persistence
 
-Status: **Designed; the journal and recovery are implemented and tested on a Linux host** (unit, persistence and power-cut model tests; a fake file system injects the faults). Nothing was run on QNX or on a real power cut; the QNX-specific assumptions are listed in DECISIONS.md. This document specifies the on-disk formats, the write and recovery protocols, compaction, the fsync policy and the crash-safety invariants of `steled`. The tests that will check them are in [TESTING.md](TESTING.md) §5 and §6.
+Status: **Designed; the journal and recovery are implemented and tested on a Linux host, and ran on a QNX 8.0 guest under QEMU (2026-12-07).** On the guest, an orderly stop and a `kill -9` of `steled` both left the objects intact (9 of 9 checks in `docs/evidence/target/persist-2026-12-07.tap`). No power cut was run on QNX; durability of directory entries across a power cut is untested (D-58). `fsync()` on a directory needs a plain `O_RDONLY` descriptor on qnx6.
 
 Related: [ARCHITECTURE.md](ARCHITECTURE.md) §5 (write path) and §9 (crash safety), [PPS-COMPAT.md](PPS-COMPAT.md) C-51 to C-56.
 

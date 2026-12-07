@@ -12,7 +12,7 @@ PPS was how many QNX 7.x cockpit, infotainment and HMI systems shared state. Pub
 
 The consequence for a team moving to QNX 8.0 is that every PPS client must be rewritten before anything works, and the rewrite must happen all at once. There is no path where old and new code coexist.
 
-Notes made during the hackathon's project browsing suggested that other entries assume a `/pps` service on QNX 8.0; I have not recorded which entries or re-checked them, so treat this as an unverified impression. Whether SDP 8.0 ships any `pps` binary is to be verified against SDP 8.0 on Day 1.
+Notes made during the hackathon's project browsing suggested that other entries assume a `/pps` service on QNX 8.0; I have not recorded which entries or re-checked them, so treat this as an unverified impression. The Day 1 search of SDP 8.0 found no `pps` binary, no `libpps` and no `pps.h` (`docs/evidence/day1/sdp-check.log`).
 
 ## 2. Product statement
 
