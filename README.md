@@ -1,8 +1,12 @@
 # Stele
 
-**PPS, restored for QNX 8.0.** Stele is a clean-room, crash-safe, open-source resource manager that brings back the `/pps` file interface that QNX SDP 8.0 discontinued. A 7.1-era cockpit or HMI application that talks to `/pps` through `open()`, `read()` and `write()` should be able to run on QNX 8.0 without source changes. Built-in bridges then let the same data flow to MQTT and to QNX's new open-source POSIX Publish/Subscribe service (QPP), so teams can migrate on their own schedule.
+**PPS, restored for QNX 8.0.** Stele is a clean-room, open-source resource manager (in development; crash safety is designed and tested on the host only) that brings back the `/pps` file interface that QNX SDP 8.0 discontinued. The design goal is that a 7.1-era cockpit or HMI application that talks to `/pps` through `open()`, `read()` and `write()` can run on QNX 8.0 without source changes. That goal is not demonstrated yet: `steled` is not written and nothing has run on QNX. Built-in bridges then let the same data flow to MQTT and to QNX's new open-source POSIX Publish/Subscribe service (QPP), so teams can migrate on their own schedule.
 
-> **Status: Day 1 done on the host (2026-12-07).** The portable core (`attr`, `tree`, `delta`, `opts`, `journal`) is built and its host tests pass: at the end of Day 1 `make host test asan` ran 39 tests, 37 passed, 2 were skipped as target-only (T-PER-017, T-PER-018). Nothing has been built or run on QNX: the SDP checks, the `qcc` hello world and the QEMU boot are not done. Logs are in [docs/evidence/day1/](docs/evidence/day1/), choices and gaps in [docs/DECISIONS.md](docs/DECISIONS.md). The MQTT bridge `stele-bridge` is also built on the host (2026-12-07): `make host test asan` runs 126 tests (111 C, 15 Python) in each of the two builds, 123 pass, 3 are skipped (T-PER-017, T-PER-018 and the real-Mosquitto smoke test T-BRG-032 because Mosquitto is not installed); T-BRG-001 to T-BRG-011 pass against an in-process fake broker. The QPP mirror is not implemented, and the bridge has not run against a real broker or on QNX. Phase B is also done on the host: the INSPECTOR-UI event serialiser, the `stele-sim` simulator, `stele-replay` (record, replay, journal conversion) and the committed sample recording `tests/data/hvac-session.stelerec`; none of it has run on QNX. Everything else (`steled` and the QNX layer, the Inspector web UI, the demo apps) is still design only. Every feature below is marked **Planned**, **Designed** or **Stretch**. Commands in this README describe the intended workflow and are marked *(planned)*. Statements about QNX that I have not checked on SDP 8.0 are marked "to be verified against SDP 8.0".
+> **Status (2026-12-07): host parts built and tested, nothing run on QNX.** A fresh `make host test asan` ran 182 tests in each of the two builds (gcc): 179 passed, 0 failed, 3 skipped (T-PER-017 and T-PER-018 need the QNX target; T-BRG-032 needs a real Mosquitto broker, which is not installed). `make CC=clang host test` is also green. These are Stele's own tests on a Linux host; see [docs/BUILDING.md](docs/BUILDING.md) §4 and the clean-clone log [docs/evidence/day3/clean-clone-host.log](docs/evidence/day3/clean-clone-host.log).
+>
+> **Built on the host:** the portable core (`attr`, `tree`, `delta`, `opts`, `journal`, event serialiser), the MQTT bridge `stele-bridge` (tested against an in-process fake broker only), `stele-replay`, the `stele-sim` simulator, and the `stele-inspect` web inspector (browser tests exist in `make ui-test` but need Playwright, so they were skipped in this run). A codelab draft with its host steps run is in [codelab/](codelab/README.md).
+>
+> **Pending the QNX SDP (not started or not run):** `steled` and every QNX layer (`resmgr`, `notify`, `main`), the SDP checks (including whether 8.0 ships a `pps` binary), the `qcc` build, the QEMU boot, the demo apps, the security policy, the conformance and power-cut runs on QEMU, the bridge against a real broker, and the QPP mirror (stretch). Statements about what Stele does on QNX describe the design and are **Designed** or **Planned**. Commands marked *(planned)* have not been run. Statements about QNX that I have not checked on SDP 8.0 are marked "to be verified against SDP 8.0". Choices and gaps are in [docs/DECISIONS.md](docs/DECISIONS.md).
 
 Maintainer: Priyanshu Jha (<https://github.com/CodewithJha>)
 
@@ -12,9 +16,9 @@ Maintainer: Priyanshu Jha (<https://github.com/CodewithJha>)
 - [What Stele is](#what-stele-is)
 - [Features and status](#features-and-status)
 - [How it works in one paragraph](#how-it-works-in-one-paragraph)
-- [Quickstart (planned)](#quickstart-planned)
+- [Quickstart](#quickstart)
 - [Repository map](#repository-map)
-- [Evidence of QNX use (planned)](#evidence-of-qnx-use-planned)
+- [Evidence](#evidence)
 - [Hackathon entry](#hackathon-entry)
 - [Documentation](#documentation)
 - [Licence](#licence)
@@ -62,7 +66,7 @@ Moving from PPS to MQTT, DDS or QPP means rewriting every publisher and subscrib
 
 | Component | What it does | Runs on | Language | Status |
 |---|---|---|---|---|
-| `steled` | The resource manager mounted at `/pps`. Object tree, attribute merge, `?wait`, `?delta`, `.all`, `.notify`, filters, persistence through a checksummed write-ahead journal and snapshot | QNX 8.0 target (QEMU x86_64 first) | C11 | Designed |
+| `steled` | (Designed, not written.) The resource manager mounted at `/pps`. Object tree, attribute merge, `?wait`, `?delta`, `.all`, `.notify`, filters, persistence through a checksummed write-ahead journal and snapshot | QNX 8.0 target (QEMU x86_64 first) | C11 | Designed |
 | portable core (`src/attr.c`, `tree.c`, `delta.c`, `journal.c`, `opts.c`, `events.c`) | Everything that does not need QNX headers: parsing, object model, delta queues, journal, option parsing, the INSPECTOR-UI event serialiser. Unit-tested on a Linux host; `attr`, `journal` and `opts` also have fuzz targets | host and target | C11 | Implemented on the host; the QNX layer is not started |
 | `stele-bridge` | Mirrors PPS objects to MQTT 3.1.1 through its own small client, and optionally to QPP | QNX 8.0 target | C11 | MQTT: implemented on the host, fake-broker tested, not run on QNX or against a real broker. QPP: Stretch, not implemented |
 | `stele-replay` | Records a delta stream from `.all` into a `.stelerec` file and re-injects it into `/pps` with the original timing, for HMI testing | QNX 8.0 target | C11 | Host build implemented: record, replay, journal conversion tested against the in-process core; not run on QNX /pps |
@@ -93,8 +97,8 @@ Status words: **Designed** means a written design exists in `docs/` and nothing 
 | `stele-replay` record and re-inject | Host build implemented (T-RPL-001 to 005 host variants, T-RPL-006, T-RPL-020, T-INS-010); target run pending | [INSPECTOR-UI](docs/INSPECTOR-UI.md) §7 |
 | `stele-sim` host simulator with a committed sample recording | Implemented on the host (T-SIM-001 to 005, T-DAT-001) | [DECISIONS](docs/DECISIONS.md) D-40, D-41 |
 | `stele-inspect` host inspector | Implemented on the host (T-INS-003 to 009; browser tests via `make ui-test`); serial input and the rendering budget are not done | [INSPECTOR-UI](docs/INSPECTOR-UI.md), [DESIGN](docs/DESIGN.md) |
-| Conformance suite, parser fuzzing, power-cut and `kill -9` torture | Designed | [TESTING](docs/TESTING.md) |
-| Migration codelab | Designed (outline) | [CODELAB-OUTLINE](docs/CODELAB-OUTLINE.md) |
+| Conformance suite, parser fuzzing campaign, power-cut and `kill -9` torture | Designed. Host-side pieces exist: journal truncation and power-cut model tests (T-PC-001 to 007), libFuzzer targets that build; no fuzz campaign or QEMU run has been done | [TESTING](docs/TESTING.md) |
+| Migration codelab | Draft written; host steps run, target steps pending ([codelab/](codelab/README.md)) | [CODELAB-OUTLINE](docs/CODELAB-OUTLINE.md) |
 | `critical` publishers | Stretch | PPS-COMPAT C-31 |
 | `?crypt=` encryption domains, `?server` and `?flow` objects, `?cred`, `?hiwater`, binary compatibility with the QNX `libpps` encoder/decoder library | Not planned | PPS-COMPAT |
 
@@ -104,17 +108,17 @@ Stele does **not** claim byte-for-byte compatibility with the QNX PPS service. I
 
 `steled` attaches a pathname with `resmgr_attach()` and serves POSIX file calls as QNX messages through the `dispatch`/`iofunc` framework. Each `open()` gets an extended open control block (OCB) that holds the subscriber's mode, filter and delta queue. A `write()` is parsed, appended to the journal, merged into the object, and copied into the delta queue of every other OCB on that object. A `?wait` reader with nothing to read is simply not replied to: `steled` keeps the receive ID and calls `MsgReply()` when a change arrives, so no thread is parked per subscriber. Because QNX message passing carries the client's priority to the server thread, a high-priority subscriber or publisher is served at its own priority. Full details are in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
-## Quickstart (planned)
+## Quickstart
 
-None of these commands has been run yet. They describe the intended workflow. The full guide, including how to obtain the QNX SDP, is in [docs/BUILDING.md](docs/BUILDING.md).
+Only step 1 below (and the host tools in step 5) has been run. Steps 2 to 4 are *(planned)* and need `steled`, which is not written. The full guide, including how to obtain the QNX SDP, is in [docs/BUILDING.md](docs/BUILDING.md).
 
 **Prerequisites:** an x86-64 Linux host (Ubuntu 22.04 or 24.04 are the officially supported SDP 8.0 Linux hosts), QNX SDP 8.0 installed through QNX Software Center with a free QNX Everywhere non-commercial licence, QEMU, GNU make, a C compiler, Python 3.10 or newer, and optionally Mosquitto. This repository does not contain or redistribute any part of the QNX SDP.
 
 ```sh
-# 1. Host-only build and tests (no QNX needed)                       (planned)
+# 1. Host-only build and tests (no QNX needed)                       (run)
 git clone https://github.com/CodewithJha/stele.git
 cd stele
-make host test
+make host sim test
 
 # 2. Cross-compile for QNX 8.0 x86_64                                 (planned)
 source ~/qnx800/qnxsdp-env.sh
@@ -129,7 +133,7 @@ echo "temp_c:n:21.5" >> /pps/demo/hvac/status
 cat "/pps/demo/hvac/status?wait,delta" &
 echo "temp_c:n:22.0" >> /pps/demo/hvac/status
 
-# 5. On the host: watch everything live                               (planned)
+# 5. On the host: watch events live (run with a recording, see codelab/)
 python3 tools/stele-inspect/server.py --udp 0.0.0.0:5599 --http 127.0.0.1:8088
 # then open http://127.0.0.1:8088
 ```
@@ -146,18 +150,31 @@ The tree below is the planned layout. The **Exists** column shows what is in the
 | `CONTRIBUTING.md` | How to contribute, clean-room rule, commit style | yes |
 | `SECURITY.md` | Threat model and how to report a vulnerability | yes |
 | `src/` | Portable core: `attr.c`, `tree.c`, `delta.c`, `journal.c`, `opts.c`, `events.c`, `events_sink.c`. QNX layer: `resmgr.c`, `notify.c`, `main.c` | partly |
-| `include/stele/` | Public headers of the portable core | planned |
+| `include/stele/` | Public headers of the portable core | yes |
 | `qnx/` | `image.build` snippets, start-up script, `secpol/stele.secpol`, `mkqnximage` notes | planned |
 | `tools/stele-bridge/` | MQTT bridge (host build and tests done); QPP mirror not implemented | partly |
 | `tools/stele-replay/` | Record, replay and journal conversion (host build and tests done; target run pending) | partly |
 | `tools/stele-sim/` | Host simulator (build and tests done) | partly |
 | `tools/stele-inspect/` | Host inspector server, static web UI, `feed.py` | implemented on the host |
 | `demo/hvac/`, `demo/media/`, `demo/flood/` | 7.1-style sample applications and the priority demo | planned |
-| `tests/unit/`, `tests/conformance/`, `tests/fuzz/`, `tests/powercut/` | Test suites | planned |
+| `tests/` | Host test suites: `unit/`, `host/` (persistence and power-cut model), `bridge/`, `events/`, `replay/`, `sim/`, `py/`, `ui/`, `fuzz/` (libFuzzer targets, built by `make fuzz`, no campaign run yet) | yes |
+| `tests/conformance/`, `tests/powercut/` (QEMU) | Target test suites | planned |
+| `codelab/` | Codelab draft; host steps run, target steps pending | partly |
 | `docs/` | Design documents (listed below) | yes |
-| `docs/evidence/` | Raw logs from real runs on QNX 8.0, added as they are produced | index only |
+| `docs/evidence/` | Raw logs: host test runs (`day1/`, `day3/`), codelab host capture (`codelab/`), inspector screenshots (`ui/`). No log from QNX exists yet | host only |
 
-## Evidence of QNX use (planned)
+## Evidence
+
+### What exists today (Linux host only, no QNX)
+
+| Claim | Evidence |
+|---|---|
+| Core unit, persistence and power-cut model tests pass | [day1/host-tests.tap](docs/evidence/day1/host-tests.tap), [day1/pc-001-truncation.tap](docs/evidence/day1/pc-001-truncation.tap) (Day 1 runs), and the fresh run in [day3/clean-clone-host.log](docs/evidence/day3/clean-clone-host.log) |
+| A fresh clone builds and passes `make host sim test` following BUILDING §4 | [day3/clean-clone-host.log](docs/evidence/day3/clean-clone-host.log) |
+| Simulator, replay, bridge dry run, inspector feed and simulated crash recovery behave as the codelab shows | [codelab/host-steps.log](docs/evidence/codelab/host-steps.log) |
+| Inspector screens render | screenshots in [ui/](docs/evidence/ui/README.md), checked by eye; `make ui-test` was not run in the last session (Playwright missing) |
+
+### Evidence of QNX use (planned)
 
 The hackathon rules ask entrants to point reviewers at the files, functions and output that prove the QNX connection. This table will be filled with real line references and log files as the code lands. Today it lists where each piece is planned to live.
 
