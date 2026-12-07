@@ -1,6 +1,6 @@
 # Stele test plan
 
-Status: **Designed; implemented on the host and, in part, on the QNX 8.0 target (2026-12-07).** Host: 182 tests, 179 pass, 0 fail, 3 skipped (T-PER-017 and T-PER-018 are target-only, T-BRG-032 is skipped). Target (QEMU x86_64, TCG): `tests/conformance/run.sh` 40 of 40 TAP lines pass (T-OBJ-001..012, T-WR-001..010, T-RD-001..005, T-WAIT-001..007, T-ION-001..005, T-PER-017, T-PER-018) and `tests/conformance/persist.sh` 9 of 9 (orderly restart, `kill -9`). Logs: `docs/evidence/target/`. Later the same day: the rest of the conformance suite ran on the target (83 TAP lines, 81 pass, 2 skipped, D-72) and reduced torture ran (D-74): T-PC-010 334 cycles, T-PC-020 34 QEMU process kills and T-PC-021 33, 0 corrupt objects. The planned 500 and 200 cycle counts were not reached.
+Status: **Designed; implemented on the host and, in part, on the QNX 8.0 target (2026-12-07).** Host: 182 tests, 179 pass, 0 fail, 3 skipped (T-PER-017 and T-PER-018 are target-only, T-BRG-032 is skipped). Target (QEMU x86_64, TCG): `tests/conformance/run.sh` 40 of 40 TAP lines pass (T-OBJ-001..012, T-WR-001..010, T-RD-001..005, T-WAIT-001..007, T-ION-001..005, T-PER-017, T-PER-018) and `tests/conformance/persist.sh` 9 of 9 (orderly restart, `kill -9`). Logs: `docs/evidence/target/`. Day 4 (same date): the full runner on the final guest gives 84 TAP lines, 82 pass, 0 fail, 2 skipped ([evidence](evidence/target/conformance-day4.tap), includes the new T-OBJ-013); T-LIM-001 to T-LIM-010 pass 10 of 10, T-SEC-001 to T-SEC-009 pass, T-RPL-001 to T-RPL-005 pass 5 of 5 and T-BRG-001 to T-BRG-008 pass 8 of 8 on the guest (see §9). Earlier the same day: the rest of the conformance suite ran on the target (83 TAP lines, 81 pass, 2 skipped, D-72) and reduced torture ran (D-74): T-PC-010 334 cycles, T-PC-020 34 QEMU process kills and T-PC-021 33, 0 corrupt objects. The planned 500 and 200 cycle counts were not reached.
 
 Contents
 
@@ -93,6 +93,7 @@ The conformance suite runs on the QNX 8.0 guest against a fresh `steled` with a 
 | T-OBJ-010 | `stat` reports size and modification time as specified | C-16 |
 | T-OBJ-011 | attribute order is ignored by the checker (sorted comparison), documenting that order is not guaranteed | C-12 |
 | T-OBJ-012 | names starting with `.` are rejected | C-03 |
+| T-OBJ-013 | (Stele) `open(O_CREAT\|O_EXCL)` creates a missing object and fails with `EEXIST` on an existing one (D-80) | C-11 |
 | T-WR-001 | `echo >>` adds and replaces attributes, keeps others | C-07 |
 | T-WR-002 | a multi-line `write()` is applied as one unit | C-10 |
 | T-WR-003 | a write with one invalid line changes nothing and fails with `EINVAL` | C-10 |
@@ -279,6 +280,10 @@ This test measures how Stele's own programs behave. It is not a benchmark of QNX
 | T-SEC-003 | `qnx/secpol/stele.secpol` compiles with `secpolcompile`; `steled` starts under `stele_t` |
 | T-SEC-004 | mode bits are enforced: a `0640` object owned by another user cannot be written by a third user |
 | T-SEC-005 | the boot script starts `steled` and restarts it after `kill -9` |
+| T-SEC-006 | (Stele) a non-root user cannot attach a path (`resmgr_attach` fails with `EPERM`) |
+| T-SEC-007 | (Stele) under the policy, root outside `stele_t` cannot attach a path |
+| T-SEC-008 | (Stele) `/var/stele` is `drwx------` owned by 450:450 and another user cannot list it |
+| T-SEC-009 | (Stele) another user cannot signal `steled` |
 | T-BRG-001 | a change publishes a retained message on the state topic |
 | T-BRG-002 | QoS 0 publishing |
 | T-BRG-003 | QoS 1 publishing with PUBACK and a 16-message window |
@@ -298,9 +303,13 @@ This test measures how Stele's own programs behave. It is not a benchmark of QNX
 
 Host status (2026-12-07): T-BRG-001 to T-BRG-011 are implemented in `tests/bridge/` and pass against an in-process fake broker with a virtual clock (`tests/support/fakebroker.c`). The QPP tests T-BRG-020 to T-BRG-024 are not implemented. Stele added T-BRG-012 to T-BRG-019, T-BRG-030 and T-BRG-031 for behaviour the table does not cover, and T-BRG-032 (real Mosquitto), which is skipped when Mosquitto is not installed; see [DECISIONS.md](DECISIONS.md) D-30.
 
+Target status (2026-12-07, Day 4): T-LIM-001 to T-LIM-010 run with `tests/conformance/lim.sh` (10 of 10, [lim-day4.tap](evidence/target/lim-day4.tap)). T-SEC-001, T-SEC-002 and T-SEC-005 run with `qnx/stele-check.sh` on baked images; T-SEC-003, T-SEC-004 and T-SEC-006 to T-SEC-009 run with `tests/conformance/sec.sh`. Without a policy: [boot-check-nopolicy.tap](evidence/image/boot-check-nopolicy.tap) and [sec-nopolicy.tap](evidence/secpol/sec-nopolicy.tap). With the compiled policy loaded (`secure` image, D-77): [boot-check-secure.tap](evidence/image/boot-check-secure.tap), [sec-secure.tap](evidence/secpol/sec-secure.tap) (7 of 7), [secpol dump](evidence/secpol/secpol-dump-secure.log). T-SEC-002 lists the unprivileged default abilities under a policy (D-78). T-BRG-001 to T-BRG-008 run on the guest with `tests/conformance/brg_target.py` against `tests/support/minibroker.py`, a test broker written for this purpose, **not Mosquitto** (8 of 8, [brg-day4.tap](evidence/bridge/brg-day4.tap), packet log beside it; D-85, D-86). T-BRG-009 to T-BRG-019 and T-BRG-032 were not run on the target.
+
 Host status (2026-12-07): T-INS-001 and T-INS-002 are implemented in `tests/events/test_events.c` and `tests/py/test_events_schema.py` (an independent schema written from INSPECTOR-UI.md, Python standard library only). Stele added T-INS-020 to T-INS-023 for the tree hook, the sinks and spec parser, cutting and splitting, and the OCB life cycle. T-INS-003, 004 and 005 (and the server half of 010) are Python tests in `tests/py/test_inspect_server.py`, which `make test` runs. T-INS-006 to 009 are headless-browser tests in `tests/ui/test_inspector_ui.py`, run by `make ui-test` (separate from `make test`; they print TAP SKIP when Playwright or Chrome is missing). Stele added server tests for the page, modules, fonts and file replay. T-INS-010 is implemented in `tests/replay/test_replay.c` and `tests/py/test_sample_data.py`.
 
 Host status (2026-12-07): T-RPL-006 is implemented as specified (host). T-RPL-001 to T-RPL-005 are implemented as host variants against the in-process core (`tests/replay/test_replay.c`); the QEMU runs remain to be done. Journal conversion is covered by the Stele-added T-RPL-020 (host). See [DECISIONS.md](DECISIONS.md) D-39. Stele also added T-SIM-001 to T-SIM-005 for the `stele-sim` host simulator and T-DAT-001 for the committed sample recording `tests/data/hvac-session.stelerec`.
+
+Target status (2026-12-07, Day 4): T-RPL-001 to T-RPL-005 run against a real `/pps` on the guest with `tests/conformance/rpl.sh` (5 of 5, [rpl-day4.tap](evidence/target/rpl-day4.tap)): record with `stele-replay -r`, replay at `-s 1`, `-s 4` and `-s 0`, `--remap`, and `-n`. The directory a replay writes into has to exist (D-84).
 
 `T-RPL-*` and `T-INS-*` are listed in [INSPECTOR-UI.md](INSPECTOR-UI.md) §10.
 

@@ -27,11 +27,18 @@ This folder will hold raw output from real runs of Stele on QNX SDP 8.0 (QEMU x8
 | `target/powercut-always-2026-12-07.log`, `target/powercut-group50-2026-12-07.log` (and `-run1`) | T-PC-020 and T-PC-021 by killing the QEMU process: 18 and 17 cycles, plus 16 and 16 in run 1 (ended by the vmdk descriptor problem, D-75) | Dec 7 (done) |
 | `target/torture-verifier-negative-2026-12-07.log` | the verifier reporting a fake acknowledged write as lost | Dec 7 (done) |
 | `target/udp-events-2026-12-07.sse`, `target/udp-events-restart-2026-12-07.sse` | raw `/api/events` output of the host inspector fed by the guest over UDP | Dec 7 (done) |
+| `target/conformance-day4.tap` | the full runner on the final guest: 84 lines, 82 pass, 0 fail, 2 skip | Dec 7 (done) |
+| `target/lim-day4.tap` | `tests/conformance/lim.sh`: T-LIM-001 to 010, 10 of 10 | Dec 7 (done) |
+| `target/rpl-day4.tap` | `tests/conformance/rpl.sh`: T-RPL-001 to 005 against a real `/pps` | Dec 7 (done) |
+| `bridge/brg-day4.tap`, `bridge/brg-day4-packets.log` | `tests/conformance/brg_target.py --long`: T-BRG-001 to 008 on the guest against `tests/support/minibroker.py` (a test broker, **not Mosquitto**), and the broker's packet log | Dec 7 (done) |
+| `secpol/` | `secpolcompile.log` (compile and the negative check), `generated-open.secpol` (rules from `secpolgenerate` in an open image), `secure-image.secpol` (the policy of the secure image), `secpol-dump-secure.log` (`secpol` dumps and `pidin -f an_` on the guest), `sec-nopolicy.tap` and `sec-secure.tap` (T-SEC-003/004/006 to 009) | Dec 7 (done) |
+| `image/boot-check-nopolicy.tap`, `image/boot-check-secure.tap` | `qnx/check-image.sh`: steled running from boot, uid 450, abilities, restart after `kill -9`, security type | Dec 7 (done) |
+| `codelab/step1-boot.log` to `step8-inbound.log` (+ `target-steps.sh`, `step7-broker-full.log`) | codelab target steps with real output; step 9 (QPP) not run | Dec 7 (done) |
+| `day4/` | final `make host test asan` and `make CC=clang host test` counts and the `make qnx` build | Dec 7 (done) |
 | `ui/board-guest.png` | the Board fed by the real guest (live pill, no simulator banner) | Dec 7 (done) |
-| `day3/mqtt-roundtrip.log` | `mosquitto_sub` and `mosquitto_pub` session with the bridge | Dec 9 |
-| `day3/replay.log` | record and replay session | Dec 9 |
+| `day3/mqtt-roundtrip.log` | `mosquitto_sub` and `mosquitto_pub` session with the bridge | not done: Mosquitto is not installed; see `bridge/` and `codelab/step7-mqtt.log` for the test broker run |
+| `day3/replay.log` | record and replay session | see `target/rpl-day4.tap` |
 | `fuzz/summary.txt` | per target: hours, executions, corpus size, crashes found and fixed | Dec 10 |
 | `prio/prio-001.log` | priority demo counts with run conditions | Dec 10 |
 | `soak/soak-001.log` | soak observations | Dec 11 |
-| `codelab/` | outputs of every codelab checkpoint | Dec 10 |
 | `dry-run.md` | clean-clone dry run notes | Dec 13 |

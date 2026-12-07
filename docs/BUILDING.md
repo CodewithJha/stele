@@ -1,6 +1,6 @@
 # Building and running Stele
 
-Status: **Host and QNX parts run (2026-12-07).** Sections 4 and 9 (host) and sections 5, 6, 7.1, 7.2 and 10 (cross-build, QEMU, `steled`, restart script, SDP checks) were followed on this host and on a QNX 8.0 x86_64 guest under QEMU (TCG, no KVM access). The logs are in [evidence/](evidence/README.md). Not run: `make image` (it does not exist; Path B), the security policy (§8), the bridge on the guest (§7.3), the AArch64 target (only a build check ran). Anything about QNX tools that no log covers is marked "to be verified against SDP 8.0".
+Status: **Host and QNX parts run (2026-12-07).** Sections 4 and 9 (host) and sections 5, 6, 7.1, 7.2 and 10 (cross-build, QEMU, `steled`, restart script, SDP checks) were followed on this host and on a QNX 8.0 x86_64 guest under QEMU (TCG, no KVM access). The logs are in [evidence/](evidence/README.md). Day 4 added Path B (`qnx/build-image.sh`, §6.3), the security policy (§8) and the bridge on the guest (§7.3, against a test broker, not Mosquitto). Not run: the AArch64 target (only a build check ran), a real Mosquitto broker. Anything about QNX tools that no log covers is marked "to be verified against SDP 8.0".
 
 Target of record for the hackathon: **QNX SDP 8.0, QEMU x86_64 guest built with `mkqnximage`, toolchain `qcc` (GCC-based) from the SDP.**
 
@@ -166,17 +166,26 @@ scp -i ~/.ssh/stele_vm_key -P 2222 build/qnx-x86_64/bin/steled build/qnx-x86_64/
 ssh -i ~/.ssh/stele_vm_key -p 2222 root@127.0.0.1 chmod +x /tmp/steled /tmp/ppsprobe /tmp/stele-start.sh
 ```
 
-### 6.3 Path B: image with Stele built in (planned)
+### 6.3 Path B: image with Stele built in
 
-`make image` will wrap `mkqnximage` and add:
+Run on 2026-12-07 (D-88). `qnx/build-image.sh` runs `make qnx`, then `mkqnximage` with snippet files, and writes the image to `build/image` (not committed). See [qnx/README.md](../qnx/README.md) for options.
 
-- the binaries under `/usr/sbin` (`steled`) and `/usr/bin` (`stele-bridge`, `stele-replay`, demo apps);
-- `qnx/stele-start.sh`, run from the image's start-up script;
-- a `stele` user and group with ID 450, and `/var/stele` owned by them with mode `0700`;
-- `/etc/stele/bridge.conf` from `qnx/bridge.conf`;
-- the compiled security policy (§8), if enabled.
+```sh
+source ~/qnx800/qnxsdp-env.sh
+qnx/build-image.sh -d build/image
+qnx/check-image.sh build/image 2222 ~/.ssh/stele_vm_key
+```
 
-The mechanism (`mkqnximage` snippet directories or a custom `image.build` passed to `mkifs`) is to be verified against SDP 8.0 on Day 2. The planned files are `qnx/image.build` and `qnx/mkqnximage/` snippets.
+The image contains:
+
+- the binaries (`steled`, `stele-bridge`, `stele-replay`, `stele-sim`, `ppsprobe`, `torture`, the demo apps) in `/system/bin`, and `qnx/stele-start.sh` and `qnx/stele-check.sh` next to them;
+- the test scripts (`run.sh`, `persist.sh`, `killtorture.sh`, `sec.sh`, `lim.sh`, `rpl.sh`) in `/system/share/stele/tests`;
+- `/var/stele` with owner and group 450 and mode `0700`;
+- a line at the end of the boot script that starts `stele-start.sh -m /pps -p /var/stele -S group:50 -n image` (as `-U 450:450`, or in type `stele_t` under a policy) and waits for `/pps`.
+
+Not in the image: a `/etc/stele/bridge.conf` (the bridge is started by hand), a `stele` entry in the user database (the ID 450 is used as a number).
+
+Boot check of the image without a policy, run once for real: [evidence/image/boot-check-nopolicy.tap](evidence/image/boot-check-nopolicy.tap): `steled` was running from boot as uid and gid 450, `ls /pps` worked, a value written and read back, and after `kill -9` the boot script started it again. The image boots to `ssh` in about 25 s under TCG.
 
 ### 6.4 Networking
 
@@ -211,7 +220,7 @@ Stop with `slay -s TERM steled` (orderly: snapshot written, journal emptied). Op
 
 ### 7.2 Start at boot with restart
 
-`qnx/stele-start.sh` runs `steled -D` in a loop. If `steled` exits with a status other than 0 or 2, or is killed, it writes a line to `/tmp/steled.log` (`STELE_LOG`) and starts it again after 0.2 s (`STELE_RESTART_DELAY`). Exit status 0 (orderly `SIGTERM`) and 2 (configuration error) end the loop. Run as root: `STELED=/tmp/steled sh /tmp/stele-start.sh -m /pps -p /var/stele &`. `tests/conformance/persist.sh` exercises it ([evidence/target/persist-2026-12-07.tap](evidence/target/persist-2026-12-07.tap)). Putting it into the image's start-up script (Path B) and QNX's System Launch and Monitor (`slm`) are not done.
+`qnx/stele-start.sh` runs `steled -D` in a loop. If `steled` exits with a status other than 0 or 2, or is killed, it writes a line to `/tmp/steled.log` (`STELE_LOG`) and starts it again after 0.2 s (`STELE_RESTART_DELAY`). Exit status 0 (orderly `SIGTERM`) and 2 (configuration error) end the loop. Run as root: `STELED=/tmp/steled sh /tmp/stele-start.sh -m /pps -p /var/stele &`. `tests/conformance/persist.sh` exercises it ([evidence/target/persist-2026-12-07.tap](evidence/target/persist-2026-12-07.tap)). Path B puts it into the image's boot script (§6.3, checked by `qnx/check-image.sh` with a `kill -9`, T-SEC-005). QNX's System Launch and Monitor (`slm`) is not used.
 
 ### 7.2a Target tests
 
@@ -227,25 +236,118 @@ The torture runs: `BUDGET=900 sh /tmp/killtorture.sh` on the guest (T-PC-010, ne
 
 ### 7.3 The bridge
 
+Mosquitto is not installed on the development host. The bridge was run on the guest against `tests/support/minibroker.py`, a small MQTT 3.1.1 test broker (D-86). **It is not Mosquitto.** With a real broker the commands would be:
+
 ```sh
 # Host
-mosquitto -c demo/mosquitto.conf        # listener 1883 on all interfaces, anonymous, lab use only
+mosquitto -c demo/mosquitto.conf        # demo/mosquitto.conf does not exist yet: "listener 1883" and "allow_anonymous true"
 mosquitto_sub -h 127.0.0.1 -t 'stele/qemu1/state/#' -v
 
 # Guest
 stele-bridge -c /etc/stele/bridge.conf -D -v
 ```
 
-## 8. Security policy
-
-`qnx/secpol/stele.secpol` (planned) defines the types `stele_t` and `stele_bridge_t` and the abilities each may use (see [SECURITY.md](../SECURITY.md) §4). The intended workflow:
+As run (T-BRG-001 to T-BRG-008, [evidence/bridge/](evidence/bridge/)):
 
 ```sh
-# Host or guest, with the SDP tools
-secpolcompile -o stele.secpol.bin qnx/secpol/stele.secpol
+python3 tests/conformance/brg_target.py --long --key ~/.ssh/stele_vm_key --log OUT.log   # host; guest on port 2222
 ```
 
-How a compiled policy is loaded at boot on 8.0 (and whether `mkqnximage` has an option for it), and how a process is started in a given type, are to be verified against SDP 8.0 on Day 4. Until then, `steled` drops privileges itself with `procmgr_ability()` and `-U`, which works without a policy.
+An inbound path must not be inside an exported directory (D-87), and `-e` does nothing in the bridge yet (D-85).
+
+### 7.4 Replay, limits and security tests on the guest
+
+```sh
+# Guest, as root, image from qnx/build-image.sh
+sh /system/share/stele/tests/rpl.sh     # T-RPL-001 to 005, own steled on /pps-rpl, about 15 s
+sh /system/share/stele/tests/lim.sh     # T-LIM-001 to 010, own steled on /pps-lim
+POLICY=yes sh /system/share/stele/tests/sec.sh   # T-SEC-003, 004, 006 to 009 (POLICY=no on an image without policy)
+```
+
+## 9. Host tools
+
+All commands here are run from the repository root after `make host sim`. They need only Python 3 (standard library) and the built binaries. They were run on the host; none has been run against a QNX target.
+
+```sh
+# Simulator: scripted HVAC, media or flood scenario; writes events and a recording (not QNX, see D-40)
+build/host/bin/stele-sim hvac --seed 7 --duration 12 --events file:/tmp/ev.jsonl --record /tmp/hvac.stelerec
+
+# Replay: print what a recording would write (dry run), or write it into a /pps mount
+build/host/bin/stele-replay -n -s 0 tests/data/hvac-session.stelerec
+build/host/bin/stele-replay -s 1 -m /pps tests/data/hvac-session.stelerec     # target only, not run
+
+# Bridge dry run: reads objects under the configured mount and prints what it would publish
+build/host/bin/stele-bridge -c bridge.conf -n -D -v      # bridge.conf: see BRIDGES.md section 5; qnx/bridge.conf does not exist yet
+
+# Inspector (Python standard library only)
+python3 tools/stele-inspect/server.py --udp 0.0.0.0:5599 --http 127.0.0.1:8088 --label qemu-x86_64
+# open http://127.0.0.1:8088
+# Replay a recording in the inspector instead of listening: server.py --replay FILE [--speed N] [--loop]
+# Send a recording over UDP to a running inspector:        python3 tools/stele-inspect/feed.py FILE
+
+# If the host firewall blocks UDP from the guest (Ubuntu with ufw enabled; not tested here)
+sudo ufw allow 5599/udp
+```
+
+`stele-sim`, `stele-replay -n`, `stele-bridge -n`, `server.py` and `feed.py` were run (the codelab capture is [evidence/codelab/host-steps.log](evidence/codelab/host-steps.log)). The `stele-bridge` dry run needs a mount directory with object files and an empty `.all?delta` file in it, as the codelab shows; there is no `/pps` on a plain host. The inspector's `--serial` option is refused ("not implemented in this build"). The browser tests need `make ui-test` with Playwright, which was not installed on the machine used for this guide, so that target only printed its 4 skips here.
+
+## 10. Day 1 checks
+
+These checks confirm the project's premise and the toolchain. The script is [evidence/day1/sdp-check.sh](evidence/day1/sdp-check.sh) and its raw output is [evidence/day1/sdp-check.log](evidence/day1/sdp-check.log) (run 2026-12-07).
+
+```sh
+source ~/qnx800/qnxsdp-env.sh
+qcc -V 2>&1 | head
+find "$QNX_TARGET" -iname '*pps*' | sort
+find "$QNX_TARGET" -path '*include*' -name 'pps.h'
+```
+
+Result: SDP 8.0 has no `pps` service binary, no `libpps` and no `pps.h`. The only matches for `*pps*` were `tpm2_changepps` (an unrelated TPM tool) and a migration document. `qcc` builds a hello world for `x86_64` (an ELF for QNX). The stock QEMU image boots (§6.1). Gate G0 is met. The README's premise stands.
+
+## 11. Troubleshooting
+
+Entries marked *(observed)* were seen during the 2026-12-07 runs; the others are **unverified**: likely problems and first things to try.
+
+| Symptom | Likely cause | First thing to try |
+|---|---|---|
+| QSC sign-in fails | myQNX credentials, network, or a QSC issue | sign in on the website first; ask on the QNX forums or Discord |
+| SDP 8.0 not offered in QSC | licence not yet active | wait up to an hour after the QNX Everywhere request |
+| `qcc: command not found` | environment not loaded | `source ~/qnx800/qnxsdp-env.sh` in the same shell |
+| `mkqnximage --run`: `Cannot find brctl` *(observed)* | it wants a bridge and root | use `qnx/run-qemu.sh` (§6.1) |
+| SSH as root is refused although the key is installed *(observed)* | the image was built with `--users=stele`, which gave root no login | rebuild with `--users=root:qnxuser` |
+| `fsync` on a directory fails with `EINVAL` *(observed)* | the directory was opened with `O_DIRECTORY` | open with `O_RDONLY` (fixed in `src/journal.c`, D-58) |
+| `ionotify()` pulse never arrives *(observed)* | the client did not call `MsgRegisterEvent(&event, fd)` | register the event first (D-61) |
+| `qcc` cannot find a variant | wrong `QNX_ARCH` or target not installed | `qcc -V`; install the target in QSC |
+| QEMU: `Could not access KVM kernel module` | no KVM or no permission | check `/dev/kvm`; join the `kvm` group; or use TCG |
+| Guest very slow | TCG emulation | enable nested virtualisation or use a bare-metal host |
+| `steled: resmgr_attach: Operation not permitted` | started without the pathname ability | start as root (it drops privileges itself) or with the security policy type |
+| `steled: /var/stele: locked by pid N` | another `steled` running on the same directory | stop it, or use a different `-p` |
+| `steled` refuses to start: `snapshot invalid` | damaged persistence files | inspect `/var/stele`; start with `-R` to quarantine them and start empty |
+| No events in the inspector | wrong host address, firewall, or `-e` missing | check `steled -e`; check the guest's route to the host; allow UDP 5599 |
+| Bridge stays in `backoff` | broker not reachable from the guest | Mosquitto 2.x listens on loopback by default; use the demo config |
+| `python3: SyntaxError` in the inspector | Python older than 3.10 | install Python 3.10 or newer |
+
+## 12. Clean-clone dry run
+
+On Dec 13, the whole guide is followed from a fresh clone in a new directory, on a host where the SDP is installed but nothing from earlier sessions is reused. Every step that needs a correction is fixed in this file the same day. The checklist:
+
+1. `git clone` into a new directory; no files copied from the working tree.
+2. §4 host build and tests pass.
+3. §5 cross-build succeeds for `x86_64`.
+4. §6 image builds and boots; §7 manual start works; `cat` output matches.
+5. Conformance suite runs on the guest and its log is saved to `docs/evidence/`.
+6. Inspector shows live events; bridge publishes to Mosquitto.
+7. Time taken and any deviations noted in `docs/evidence/dry-run.md`.## 8. Security policy
+
+`qnx/secpol/stele.secpol` defines the types `stele_t` and `stele_bridge_t`, the pathname rules for `/pps` and the connections `steled` needs (see [SECURITY.md](../SECURITY.md) §4). It was compiled, loaded into a rebuilt image and tested on 2026-12-07 (D-77, D-78, D-79):
+
+```sh
+secpolcompile -o /tmp/stele.bin qnx/secpol/stele.secpol     # host; without -o it only validates; exit 0
+```
+
+Loading: `mkqnximage --secpol=open|secure --policy=PATH` builds an image whose start-up script loads the policy (`secpolpush`) and starts services in a type with `on -T <type>`. A stock guest has no policy and cannot load one at run time. The recipe is in [qnx/README.md](../qnx/README.md). On the guest: `secpol -Q` shows the policy ID and `secpol -v` validates it; `secpol -f capability -t stele_t` dumps what the type may do; `pidin -f an_` shows the type of every process (`steled` is `stele_t`).
+
+Results: [evidence/secpol/](evidence/secpol/): compile log, the dump from the guest, `sec-secure.tap` (7 of 7: policy loaded, `steled` in `stele_t`, mode bits, a non-root user and root outside `stele_t` cannot attach a path, `/var/stele` not listable, `steled` cannot be killed by another user), [image/boot-check-secure.tap](evidence/image/boot-check-secure.tap) (7 of 7). Limits: under a policy every type keeps a set of unprivileged default abilities (`fork`, `spawn`, `map_fixed` and others); deny rules did not remove them (D-78). The policy for the bridge type was not exercised with a running bridge.
 
 ## 9. Host tools
 

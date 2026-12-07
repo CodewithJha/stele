@@ -1,6 +1,6 @@
 # Security policy
 
-Status: No release exists. The code runs on a Linux host and `steled` has run on a QNX 8.0 guest under QEMU, but the security design below is mostly planned: only the non-root start (uid 450, two abilities, docs/evidence/day2/pidin-nonroot.log) was run; the `secpol` policy was not. This document states how to report vulnerabilities and describes the security design, so that it can be reviewed.
+Status: No release exists. The code runs on a Linux host and `steled` has run on a QNX 8.0 guest under QEMU, and the security design below was run in part: the non-root start (uid 450, docs/evidence/day2/pidin-nonroot.log), the `secpol` policy in a rebuilt image and the tests T-SEC-001 to T-SEC-009 (docs/evidence/secpol/), with the gaps listed in section 4. TLS, the bridge under its policy type and the fuzz campaign are not done. This document states how to report vulnerabilities and describes the security design, so that it can be reviewed.
 
 ## 1. Supported versions
 
@@ -65,18 +65,9 @@ Maintainer: Priyanshu Jha (<https://github.com/CodewithJha>)
 
 `steled` starts with the abilities needed to attach `/pps`, then uses `procmgr_ability()` to deny and lock everything else, and switches to the `stele` user (uid and gid 450). The exact ability list is in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) §8.
 
-The planned security policy `qnx/secpol/stele.secpol` defines two types. The sketch below shows intent only. Its syntax and ability names are to be verified against the SDP 8.0 security policy documentation and `secpolcompile` before the file is written.
+The security policy [qnx/secpol/stele.secpol](qnx/secpol/stele.secpol) defines `stele_t` (`steled`) and `stele_bridge_t` (`stele-bridge`). `stele_t` may attach `/pps` and its subtree, use the pathname and public-channel abilities, and connect to the system logger and the disk driver. `stele_bridge_t` may connect to `stele_t`. It compiles with `secpolcompile`, loads in a `secure` image and `steled` runs as `stele_t` with uid 450 (BUILDING §8, D-77). Tested on 2026-12-07 on a QNX 8.0 guest under QEMU: a non-root user and a root process outside `stele_t` cannot attach a path, mode bits are enforced, `/var/stele` is not listable by others, and another user cannot signal `steled` ([docs/evidence/secpol/](docs/evidence/secpol/)).
 
-```text
-# Planned policy outline, not yet valid secpol syntax
-type stele_t;            # steled
-type stele_bridge_t;     # stele-bridge
-
-# steled may attach its pathname and nothing else
-allow stele_t self:ability { pathspace };
-
-# stele-bridge has no process-manager abilities
-```
+Known gap (D-78): under a policy the SDP gives every type a default set of unprivileged abilities, and the `-ability` deny rules did not remove them. `steled` therefore holds `fork`, `spawn`, `map_fixed` and similar abilities that it does not need. None of the privileged abilities is present. The bridge type was not run with a live bridge under the policy.
 
 ## 5. Development practices
 
