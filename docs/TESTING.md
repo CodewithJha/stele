@@ -1,6 +1,6 @@
 # Stele test plan
 
-Status: **Designed; implemented on the host and, in part, on the QNX 8.0 target (2026-12-07).** Host: 182 tests, 179 pass, 0 fail, 3 skipped (T-PER-017 and T-PER-018 are target-only, T-BRG-032 is skipped). Target (QEMU x86_64, TCG): `tests/conformance/run.sh` 40 of 40 TAP lines pass (T-OBJ-001..012, T-WR-001..010, T-RD-001..005, T-WAIT-001..007, T-ION-001..005, T-PER-017, T-PER-018) and `tests/conformance/persist.sh` 9 of 9 (orderly restart, `kill -9`). Logs: `docs/evidence/target/`. Not written for the target: T-DELTA, T-ALL, T-NTF, T-OPT, T-FLT, T-QUAL, QEMU power-cut torture (D-68).
+Status: **Designed; implemented on the host and, in part, on the QNX 8.0 target (2026-12-07).** Host: 182 tests, 179 pass, 0 fail, 3 skipped (T-PER-017 and T-PER-018 are target-only, T-BRG-032 is skipped). Target (QEMU x86_64, TCG): `tests/conformance/run.sh` 40 of 40 TAP lines pass (T-OBJ-001..012, T-WR-001..010, T-RD-001..005, T-WAIT-001..007, T-ION-001..005, T-PER-017, T-PER-018) and `tests/conformance/persist.sh` 9 of 9 (orderly restart, `kill -9`). Logs: `docs/evidence/target/`. Later the same day: the rest of the conformance suite ran on the target (83 TAP lines, 81 pass, 2 skipped, D-72) and reduced torture ran (D-74): T-PC-010 334 cycles, T-PC-020 34 QEMU process kills and T-PC-021 33, 0 corrupt objects. The planned 500 and 200 cycle counts were not reached.
 
 Contents
 
@@ -222,6 +222,8 @@ The target torture uses two planned programs on the guest:
 | T-PC-010 | `kill -9` under load | on the guest, a loop starts `steled`, starts `torture-writer`, waits a random 0.5 to 5 s, sends `SIGKILL` to `steled`, restarts it, runs `torture-verify`; 500 cycles | every object's `sum` matches its `seq`; every object's `seq` is at least the last `ACK` seen for it; 0 corrupt objects |
 | T-PC-020 | power cut, `-S always` | host script `tests/powercut/qemu_torture.py` starts QEMU with a QMP control socket, waits for `ACK` lines on the serial console, sends `system_reset` after a random 2 to 20 s, waits for boot, runs `torture-verify` over SSH; 200 cycles | as T-PC-010 |
 | T-PC-021 | power cut, `-S group:50` | as T-PC-020 | every `sum` matches; per object, `seq` never goes backwards relative to the previous cycle's verified value; the recovered state is a prefix (no object is newer than one that was written later and acknowledged earlier) |
+
+Status (2026-12-07, QNX 8.0 x86_64 under QEMU TCG, counts in D-74): T-PC-010 ran 238 + 96 cycles (200 951 + 70 075 ACKs), 0 failures. T-PC-020 ran 16 + 18 cycles and T-PC-021 16 + 17 cycles with `tests/powercut/qemu_torture.py`, 0 corrupt, lost or backwards objects. The implemented programs are `tests/conformance/torture.c` and `killtorture.sh`; the power cut is `SIGKILL` of the QEMU process, the oracle is kept on the host (D-73). Fewer cycles than the plan above. Not run: 500 and 200 cycles, KVM, a real power cut.
 
 Notes:
 

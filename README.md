@@ -8,7 +8,7 @@
 >
 > **Built on the host only:** the MQTT bridge `stele-bridge` (fake-broker tested), `stele-replay`, the `stele-sim` simulator and the `stele-inspect` web inspector. They build with `qcc` (`make qnx`) but have not been run on the guest. A codelab draft with its host steps run is in [codelab/](codelab/README.md).
 >
-> **Not done or not run:** `?opens` and the `_opens` object (PPS-COMPAT C-35, T-OPT-001 and T-OPT-002) are not implemented in `steled`; the conformance tests T-DELTA, T-ALL, T-NTF, T-OPT, T-FLT and T-QUAL have not been written for the target; the security policy and image with `steled` built in (`make image`); QEMU power-cut runs and the 500-cycle `kill -9` torture (T-PC-010; only a 3-step manual version ran); the bridge against a real broker; the QPP mirror (stretch); fuzz campaigns; a 7.1 application run unchanged. Statements about what Stele does on QNX that are not backed by a file in `docs/evidence/` are **Designed** or **Planned**. Choices and gaps are in [docs/DECISIONS.md](docs/DECISIONS.md).
+> **Not done or not run:** `?opens` and the `_opens` object (PPS-COMPAT C-35, T-OPT-001 and T-OPT-002) are not implemented in `steled`; the security policy and image with `steled` built in (`make image`); the full torture counts of TESTING §6.2 (T-PC-010 ran 334 cycles instead of 500, T-PC-020 and T-PC-021 ran 34 and 33 QEMU process kills instead of 200 each, see D-74; no real power cut, no KVM run); the UDP stream on a real network (it ran once over QEMU user networking, D-76); the bridge against a real broker; the QPP mirror (stretch); fuzz campaigns; a 7.1 application run unchanged. Statements about what Stele does on QNX that are not backed by a file in `docs/evidence/` are **Designed** or **Planned**. Choices and gaps are in [docs/DECISIONS.md](docs/DECISIONS.md).
 
 Maintainer: Priyanshu Jha (<https://github.com/CodewithJha>)
 
@@ -95,11 +95,11 @@ Status words: **Designed** means a written design exists in `docs/` and nothing 
 | Boot image and start-up script for the QEMU target, restart on death | Planned | [BUILDING](docs/BUILDING.md) |
 | MQTT 3.1.1 bridge (own minimal client, QoS 0 and 1, retained state, reconnect with backoff) | Implemented on the host (T-BRG-001 to 011 pass against a fake broker); not run on QNX or against a real broker | [BRIDGES](docs/BRIDGES.md) |
 | QPP mirror | Stretch, not implemented | BRIDGES §4 |
-| Event stream (INSPECTOR-UI §3): serialiser, UDP/file/stdout sinks, `,novalues`, 1 200-byte limit with splitting | Implemented on the host (T-INS-001, T-INS-002, T-INS-020 to 023); the hook-up in steled is not started | [INSPECTOR-UI](docs/INSPECTOR-UI.md) §3 |
+| Event stream (INSPECTOR-UI §3): serialiser, UDP/file/stdout sinks, `,novalues`, 1 200-byte limit with splitting | Implemented on the host (T-INS-001, T-INS-002, T-INS-020 to 023); `steled -e udp:` ran on the QNX guest and the host inspector received and parsed `hello`, `obj`, `w`, `j` and others ([target/udp-events-2026-12-07.sse](docs/evidence/target/udp-events-2026-12-07.sse), [ui/board-guest.png](docs/evidence/ui/board-guest.png), D-76) | [INSPECTOR-UI](docs/INSPECTOR-UI.md) §3 |
 | `stele-replay` record and re-inject | Host build implemented (T-RPL-001 to 005 host variants, T-RPL-006, T-RPL-020, T-INS-010); target run pending | [INSPECTOR-UI](docs/INSPECTOR-UI.md) §7 |
 | `stele-sim` host simulator with a committed sample recording | Implemented on the host (T-SIM-001 to 005, T-DAT-001) | [DECISIONS](docs/DECISIONS.md) D-40, D-41 |
 | `stele-inspect` host inspector | Implemented on the host (T-INS-003 to 009; browser tests via `make ui-test`); serial input and the rendering budget are not done | [INSPECTOR-UI](docs/INSPECTOR-UI.md), [DESIGN](docs/DESIGN.md) |
-| Conformance suite, parser fuzzing campaign, power-cut and `kill -9` torture | Designed. Host-side pieces exist: journal truncation and power-cut model tests (T-PC-001 to 007), libFuzzer targets that build; no fuzz campaign or QEMU run has been done | [TESTING](docs/TESTING.md) |
+| Conformance suite, parser fuzzing campaign, power-cut and `kill -9` torture | Target conformance: 81 of 83 pass, 2 skipped (D-72). Torture on QNX 8.0 in QEMU (TCG), counts from the test logs: T-PC-010 `kill -9` 334 cycles, 0 corrupt, 0 lost acknowledged writes; T-PC-020 (`-S always`) 34 QEMU process kills, 2 112 object checks, 0 corrupt or lost; T-PC-021 (`-S group:50`) 33 kills, 2 048 object checks, 0 corrupt or backwards (D-74, [logs](docs/evidence/target/)). Fewer cycles than planned, process kill instead of a real power cut. Host: journal truncation and power-cut model tests (T-PC-001 to 007), libFuzzer targets that build; no fuzz campaign has been run | [TESTING](docs/TESTING.md) |
 | Migration codelab | Draft written; host steps run, target steps pending ([codelab/](codelab/README.md)) | [CODELAB-OUTLINE](docs/CODELAB-OUTLINE.md) |
 | `critical` publishers | Stretch | PPS-COMPAT C-31 |
 | `?crypt=` encryption domains, `?server` and `?flow` objects, `?cred`, `?hiwater`, binary compatibility with the QNX `libpps` encoder/decoder library | Not planned | PPS-COMPAT |
@@ -161,7 +161,7 @@ The tree below is the planned layout. The **Exists** column shows what is in the
 | `demo/hvac/`, `demo/media/`, `demo/flood/` | 7.1-style sample applications and the priority demo | planned |
 | `tests/` | Host test suites: `unit/`, `host/` (persistence and power-cut model), `bridge/`, `events/`, `replay/`, `sim/`, `py/`, `ui/`, `fuzz/` (libFuzzer targets, built by `make fuzz`, no campaign run yet) | yes |
 | `tests/conformance/` | Target suites: `run.sh` (TAP conformance runner), `persist.sh` (orderly restart and `kill -9`), `ppsprobe.c` (C helper) | yes |
-| `tests/powercut/` (QEMU) | Power-cut torture | planned |
+| `tests/powercut/` (QEMU) | `qemu_torture.py`: T-PC-020 and T-PC-021 on the QNX guest (needs QEMU and the guest image, not part of `make test`) | yes |
 | `src/qnx/`, `qnx/`, `demo/` | `steled` resource manager; `run-qemu.sh`, `stele-start.sh`; demo apps | yes |
 | `codelab/` | Codelab draft; host steps run, target steps pending | partly |
 | `docs/` | Design documents (listed below) | yes |

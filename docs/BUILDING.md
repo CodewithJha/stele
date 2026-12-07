@@ -180,7 +180,7 @@ The mechanism (`mkqnximage` snippet directories or a custom `image.build` passed
 
 ### 6.4 Networking
 
-With `qnx/run-qemu.sh` the guest uses QEMU user-mode networking: the host is `10.0.2.2` from the guest, and the guest's SSH port is forwarded to `127.0.0.1:<port>` on the host. Stele's examples (`steled -e udp:10.0.2.2:5599`, `bridge.conf`) assume this. The UDP event stream to the host has not been run yet (the runs used `-e file:`); with a bridged or TAP network, use the host's address on that network instead.
+With `qnx/run-qemu.sh` the guest uses QEMU user-mode networking: the host is `10.0.2.2` from the guest, and the guest's SSH port is forwarded to `127.0.0.1:<port>` on the host. Stele's examples (`steled -e udp:10.0.2.2:5599`, `bridge.conf`) assume this. The UDP event stream to the host ran once this way on 2026-12-07 (D-76): `steled -e udp:10.0.2.2:5599` on the guest, `python3 tools/stele-inspect/server.py --udp 0.0.0.0:5599` on the host; with a bridged or TAP network, use the host's address on that network instead.
 
 ## 7. Running Stele on the target
 
@@ -222,6 +222,8 @@ cd /tmp && sh persist.sh > persist.tap      # orderly restart and kill -9, 9 che
 ```
 
 The runner starts its own `steled` on `/pps-test`, so a running `steled` on `/pps` is not disturbed. It takes about 75 s under TCG.
+
+The torture runs: `BUDGET=900 sh /tmp/killtorture.sh` on the guest (T-PC-010, needs `/tmp/steled` and `/tmp/torture`), and on the host `python3 tests/powercut/qemu_torture.py --vm ~/stele-vm --port 2222 --sync always --budget 600 --log OUT.log` (T-PC-020; `--sync group:50` for T-PC-021). The script boots, kills and reboots the guest from the same disk and needs `/tmp/stele_vm_key`. `qnx/run-qemu.sh` opens the disk as raw (D-75).
 
 ### 7.3 The bridge
 

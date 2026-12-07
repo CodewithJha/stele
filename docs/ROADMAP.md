@@ -1,6 +1,6 @@
 # Stele roadmap
 
-Status: **In progress; host work and the Day 2 QNX work are done (2026-12-07).** All dates and times are IST (UTC+5:30). Gates G0 and G1 are met and the G2 core tests pass on a QNX 8.0 x86_64 guest under QEMU (TCG): 40 of 40 target conformance tests and 9 of 9 persistence checks ([evidence](evidence/README.md)). Not done: the target tests listed in DECISIONS D-68, the `secpol` policy, a baked image, power-cut torture on QNX, the 7.1 comparison. The schedule below is the original plan.
+Status: **In progress; host work and the Day 2 QNX work are done (2026-12-07).** All dates and times are IST (UTC+5:30). Gates G0 and G1 are met and the G2 core tests pass on a QNX 8.0 x86_64 guest under QEMU (TCG): 40 of 40 target conformance tests and 9 of 9 persistence checks ([evidence](evidence/README.md)). All target conformance tests are written (81 of 83 pass, 2 skipped, D-72). Torture ran on QNX in reduced form (D-74): T-PC-010 334 cycles, T-PC-020 34 and T-PC-021 33 QEMU kills, 0 corrupt objects; the UDP event stream reached the host inspector (D-76). Not done: the `secpol` policy, a baked image, the full 500 and 200 cycle counts, a real power cut, the 7.1 comparison. The schedule below is the original plan.
 
 Key dates:
 
@@ -108,7 +108,7 @@ Exit criteria: an HVAC change made on the target appears on the Board and in `mo
 | 8 to 10 | 17:00 to 19:00 | Codelab draft from [CODELAB-OUTLINE.md](CODELAB-OUTLINE.md) with real outputs (**partly done 2026-12-07**: [codelab/stele-codelab.md](../codelab/stele-codelab.md) has its host steps run; the target steps are placeholders until the QNX run); first novelty re-search; final category decision | codelab draft; category chosen |
 | 10 to 12 | 19:00 to 21:00 | Clean-up, README evidence map with line references, optional `aarch64le` build check; start the overnight soak T-SOAK-001 | release candidate |
 
-**Day 4 status (2026-12-07):** only the codelab draft, with host steps run, exists. Nothing else on this day is done: no secpol, no fuzz campaign, no torture on QEMU, no priority demo, no soak. The `make fuzz` targets build, and a 5-second `make fuzz-run T=attr` ran as a check of the doc command only.
+**Day 4 status (2026-12-07):** only the codelab draft, with host steps run, exists. Done later the same day: reduced `kill -9` and QEMU kill torture on the QNX guest (D-74). Not done: no secpol, no fuzz campaign, no full-count torture, no priority demo, no soak. The `make fuzz` targets build, and a 5-second `make fuzz-run T=attr` ran as a check of the doc command only.
 
 Exit criteria: NFR-01 to NFR-05 have numbers (or honest partial numbers); every PPS-COMPAT row has a status that matches the tests; the codelab draft is complete.
 

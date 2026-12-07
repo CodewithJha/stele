@@ -2,7 +2,7 @@
 
 Screenshots of `stele-inspect` taken from a headless Chrome 156. Each is a 1440 x 900 viewport; the `-mobile` twin is 390 x 844. They show the dark theme, the default. `board-light.png` shows the light theme (Settings, Theme, Light).
 
-Everything on screen comes from `stele-sim` (the host simulator, `hello.mode` is `"sim"`, so the page shows its simulation banner) or from a recording in `tests/data`. There is no QNX target behind any of these pictures. The numbers are the simulator's, not measurements of Stele on a target.
+Exception: `board-guest.png` was fed by a real QNX 8.0 guest (QEMU, TCG) running `steled -e udp:10.0.2.2:5599`; it was taken with `tests/ui/screenshot_guest.py` and the inspector label `qemu-x86_64` (D-76). Every other picture below comes from `stele-sim` (the host simulator, `hello.mode` is `"sim"`, so the page shows its simulation banner) or from a recording in `tests/data`. There is no QNX target behind any of these pictures. The numbers are the simulator's, not measurements of Stele on a target.
 
 ## How they were made
 
