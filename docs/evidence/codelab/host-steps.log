@@ -1,0 +1,100 @@
+# Stele codelab, host steps. Raw capture.
+# date:   2026-12-07 15:35:24 +0000
+# host:   Linux 6.12.113+ x86_64, Debian GNU/Linux 13 (trixie), gcc 14, Python 3.13.5
+# target: Linux host only (no QNX, no QEMU)
+# commit: 72db511
+# Everything below is the simulator, replay and bridge on a Linux host. None of it ran on QNX.
+
+$ build/host/bin/stele-sim hvac --seed 7 --duration 12 --events file:/tmp/stele-codelab/events.jsonl --record /tmp/stele-codelab/mine.stelerec
+stele-sim: Stele host simulator (mode sim): in-process tree, virtual clock.
+stele-sim: this is not QNX, there is no real /pps and no real-time scheduling.
+stele-sim: scenario=hvac seed=7 loops=1 duration=12.0s writes=63 reads=25
+stele-sim: events: 132 sent, 0 split, 0 cut, 0 too big, 0 send errors
+[exit 0]
+
+$ wc -l /tmp/stele-codelab/events.jsonl /tmp/stele-codelab/mine.stelerec
+  132 /tmp/stele-codelab/events.jsonl
+  133 /tmp/stele-codelab/mine.stelerec
+  265 total
+[exit 0]
+
+$ cmp /tmp/stele-codelab/mine.stelerec tests/data/hvac-session.stelerec && echo identical
+identical
+[exit 0]
+
+$ grep '"k":"w"' /tmp/stele-codelab/events.jsonl | head -2 | cut -c1-210
+{"v":1,"src":"sim1","seq":5,"t":1796810400.000,"k":"w","p":"/pps/demo/hvac/control","cseq":0,"a":[["setpoint_c","n","22.0",""],["fan","n","1",""],["mode","","auto",""]],"d":[],"ocb":0,"pid":4102,"prio":11,"np":
+{"v":1,"src":"sim1","seq":7,"t":1796810400.000,"k":"w","p":"/pps/demo/hvac/status","cseq":0,"a":[["temp_c","n","21.5",""],["setpoint_c","n","22.0",""],["fan","n","1",""],["mode","","auto",""],["ac","b","false",
+[exit 0]
+
+$ build/host/bin/stele-replay -n -s 0 /tmp/stele-codelab/mine.stelerec | head -8
+create dir /pps/demo
+create dir /pps/demo/hvac
+create obj /pps/demo/hvac/control
+write /pps/demo/hvac/control setpoint_c:n:22.0 fan:n:1 mode::auto
+create obj /pps/demo/hvac/status
+write /pps/demo/hvac/status temp_c:n:21.5 setpoint_c:n:22.0 fan:n:1 mode::auto ac:b:false
+create obj /pps/demo/hvac/zone2
+write /pps/demo/hvac/zone2 temp_c:n:20.8
+[exit 0]
+
+$ build/host/bin/stele-replay -n -s 0 /tmp/stele-codelab/mine.stelerec | tail -1
+stele-replay: applied 68, ignored 64, skipped 0 (cut or redacted), late 0 (>10 ms)
+[exit 0]
+
+$ cat /tmp/stele-codelab/pps/demo/hvac/status
+@status
+temp_c:n:21.5
+setpoint_c:n:22.0
+fan:n:1
+mode::auto
+[exit 0]
+
+$ timeout 2 build/host/bin/stele-bridge -c /tmp/stele-codelab/bridge.conf -n -D -v 2>&1 | grep 'would publish'
+stele-bridge: would publish stele/qemu1/state/demo/hvac/status/temp_c retain=1 qos=1 bytes=4 payload=21.5
+stele-bridge: would publish stele/qemu1/state/demo/hvac/status/setpoint_c retain=1 qos=1 bytes=4 payload=22.0
+stele-bridge: would publish stele/qemu1/state/demo/hvac/status/fan retain=1 qos=1 bytes=1 payload=1
+stele-bridge: would publish stele/qemu1/state/demo/hvac/status/mode retain=1 qos=1 bytes=4 payload=auto
+[exit 0]
+
+$ build/host/bin/stele-sim hvac --seed 7 --duration 20 --persist /tmp/stele-codelab/state --crash --events file:/tmp/stele-codelab/crash.jsonl
+stele-sim: Stele host simulator (mode sim): in-process tree, virtual clock.
+stele-sim: this is not QNX, there is no real /pps and no real-time scheduling.
+stele-sim: scenario=hvac seed=7 loops=1 duration=20.0s writes=103 reads=42
+stele-sim: persistence: 41 j, 2 cp, 2 rc (clean=0), 0 errors
+stele-sim: events: 258 sent, 0 split, 0 cut, 0 too big, 0 send errors
+[exit 0]
+
+$ ls /tmp/stele-codelab/state
+LOCK
+journal
+meta
+snapshot
+[exit 0]
+
+$ grep -o '"k":"rc"[^}]*' /tmp/stele-codelab/crash.jsonl | cut -c1-120
+"k":"rc","boot":1,"gen":0,"replayed":0,"torn":0,"result":"ok","quarantine":null,"clean":true
+"k":"rc","boot":2,"gen":1,"replayed":58,"torn":0,"result":"ok","quarantine":null,"clean":false
+[exit 0]
+
+$ python3 tools/stele-inspect/server.py --udp 127.0.0.1:15599 --http 127.0.0.1:18088 > /tmp/stele-codelab/inspect.log 2>&1 & echo started; sleep 1
+started
+[exit 0]
+
+$ python3 tools/stele-inspect/feed.py --to 127.0.0.1:15599 tests/data/hvac-session.stelerec
+feed: sent 132 events, left out 0
+[exit 0]
+
+$ sleep 1; curl -s http://127.0.0.1:18088/api/status | cut -c1-140
+{"received":132,"malformed":0,"last_event_age":1.017,"lost":{"sim1":0},"lost_total":0,"buffer":{"size":132,"capacity":50000,"first":1,"last"
+[exit 0]
+
+$ grep -rnoE '"/pps[^"]*"' /tmp/stele-codelab/myapp.c
+3:"/pps/demo/hvac/status?wait,delta"
+4:"/pps/media/.all?deltadir,f=title"
+[exit 0]
+
+$ grep -rnoE '[?][a-z]+([=,][a-z0-9=,]+)*' /tmp/stele-codelab/myapp.c
+3:?wait,delta
+4:?deltadir,f=title
+[exit 0]
