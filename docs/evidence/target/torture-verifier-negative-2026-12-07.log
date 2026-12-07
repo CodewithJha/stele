@@ -1,0 +1,5 @@
+# negative check: a fake ACK above anything written must be reported as BACK
+o63 1096 sum ok (no ACKs)
+verify: objects=64 present=64 absent=0 bad=0 back=1 nonprefix=0
+# positive: the real ACK log of the run above
+verify: objects=64 present=64 absent=0 bad=0 back=0 nonprefix=0

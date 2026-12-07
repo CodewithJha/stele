@@ -1,0 +1,19 @@
+# T-PC-021 power cut, steled -S group:50, QEMU SIGKILL, vm=/tmp/pc-b, 2026-12-07 19:18:25 UTC
+cycle 1: boot 12 s, verify: present=64 absent=0 bad=0 back=0 nonprefix=0 | wrote for 4.0 s, 3825 ACKs received, then QEMU killed
+cycle 2: boot 12 s, verify: present=64 absent=0 bad=0 back=0 nonprefix=0 | wrote for 18.2 s, 20947 ACKs received, then QEMU killed
+cycle 3: boot 12 s, verify: present=64 absent=0 bad=0 back=0 nonprefix=0 | wrote for 4.8 s, 5160 ACKs received, then QEMU killed
+cycle 4: boot 11 s, verify: present=64 absent=0 bad=0 back=0 nonprefix=0 | wrote for 8.6 s, 9996 ACKs received, then QEMU killed
+cycle 5: boot 12 s, verify: present=64 absent=0 bad=0 back=0 nonprefix=0 | wrote for 2.5 s, 2582 ACKs received, then QEMU killed
+cycle 6: boot 12 s, verify: present=64 absent=0 bad=0 back=0 nonprefix=0 | wrote for 18.6 s, 21840 ACKs received, then QEMU killed
+cycle 7: boot 11 s, verify: present=64 absent=0 bad=0 back=0 nonprefix=0 | wrote for 19.0 s, 24175 ACKs received, then QEMU killed
+cycle 8: boot 12 s, verify: present=64 absent=0 bad=0 back=0 nonprefix=0 | wrote for 19.9 s, 24981 ACKs received, then QEMU killed
+cycle 9: boot 11 s, verify: present=64 absent=0 bad=0 back=0 nonprefix=0 | wrote for 12.3 s, 15297 ACKs received, then QEMU killed
+cycle 10: boot 12 s, verify: present=64 absent=0 bad=0 back=0 nonprefix=0 | wrote for 17.4 s, 21422 ACKs received, then QEMU killed
+cycle 11: boot 12 s, verify: present=64 absent=0 bad=0 back=0 nonprefix=0 | wrote for 18.0 s, 22412 ACKs received, then QEMU killed
+cycle 12: boot 11 s, verify: present=64 absent=0 bad=0 back=0 nonprefix=0 | wrote for 12.5 s, 15438 ACKs received, then QEMU killed
+cycle 13: boot 12 s, verify: present=64 absent=0 bad=0 back=0 nonprefix=0 | wrote for 15.5 s, 19407 ACKs received, then QEMU killed
+cycle 14: boot 12 s, verify: present=64 absent=0 bad=0 back=0 nonprefix=0 | wrote for 13.2 s, 16246 ACKs received, then QEMU killed
+cycle 15: boot 12 s, verify: present=64 absent=0 bad=0 back=0 nonprefix=0 | wrote for 17.0 s, 21911 ACKs received, then QEMU killed
+cycle 16: boot 11 s, verify: present=64 absent=0 bad=0 back=0 nonprefix=0 | wrote for 8.9 s, 11551 ACKs received, then QEMU killed
+cycle 17: boot 12 s, verify: present=64 absent=0 bad=0 back=0 nonprefix=0 | wrote for 9.4 s, 11701 ACKs received, then QEMU killed
+T-PC-021 done: cycles=17 acks_received=268891 objects_verified=1088 corrupt_or_lost=0 failed_cycles=0 budget=420s

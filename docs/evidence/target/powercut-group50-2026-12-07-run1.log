@@ -1,0 +1,18 @@
+# T-PC-021 power cut, steled -S group:50, QEMU SIGKILL, vm=/tmp/pc-b, 2026-12-07 19:05:45 UTC
+# NOTE: run 1 ended after 16 cycles because the guest no longer found its file systems at boot 17: QEMU had rewritten the vmdk descriptor on every open until it overflowed (D-75). Not a Stele failure. Run 2 (same disk, raw format) is the file without -run1.
+cycle 1: boot 20 s, verify: present=0 absent=64 bad=0 back=0 nonprefix=0 | wrote for 7.9 s, 7932 ACKs received, then QEMU killed
+cycle 2: boot 19 s, verify: present=64 absent=0 bad=0 back=0 nonprefix=0 | wrote for 15.4 s, 17717 ACKs received, then QEMU killed
+cycle 3: boot 11 s, verify: present=64 absent=0 bad=0 back=0 nonprefix=0 | wrote for 4.5 s, 5276 ACKs received, then QEMU killed
+cycle 4: boot 11 s, verify: present=64 absent=0 bad=0 back=0 nonprefix=0 | wrote for 18.5 s, 23262 ACKs received, then QEMU killed
+cycle 5: boot 20 s, verify: present=64 absent=0 bad=0 back=0 nonprefix=0 | wrote for 15.6 s, 17378 ACKs received, then QEMU killed
+cycle 6: boot 12 s, verify: present=64 absent=0 bad=0 back=0 nonprefix=0 | wrote for 4.5 s, 4985 ACKs received, then QEMU killed
+cycle 7: boot 12 s, verify: present=64 absent=0 bad=0 back=0 nonprefix=0 | wrote for 14.4 s, 18237 ACKs received, then QEMU killed
+cycle 8: boot 12 s, verify: present=64 absent=0 bad=0 back=0 nonprefix=0 | wrote for 14.9 s, 18410 ACKs received, then QEMU killed
+cycle 9: boot 12 s, verify: present=64 absent=0 bad=0 back=0 nonprefix=0 | wrote for 9.7 s, 8493 ACKs received, then QEMU killed
+cycle 10: boot 12 s, verify: present=64 absent=0 bad=0 back=0 nonprefix=0 | wrote for 6.1 s, 7080 ACKs received, then QEMU killed
+cycle 11: boot 11 s, verify: present=64 absent=0 bad=0 back=0 nonprefix=0 | wrote for 9.2 s, 11050 ACKs received, then QEMU killed
+cycle 12: boot 11 s, verify: present=64 absent=0 bad=0 back=0 nonprefix=0 | wrote for 5.4 s, 6669 ACKs received, then QEMU killed
+cycle 13: boot 12 s, verify: present=64 absent=0 bad=0 back=0 nonprefix=0 | wrote for 15.2 s, 19011 ACKs received, then QEMU killed
+cycle 14: boot 12 s, verify: present=64 absent=0 bad=0 back=0 nonprefix=0 | wrote for 19.7 s, 23672 ACKs received, then QEMU killed
+cycle 15: boot 11 s, verify: present=64 absent=0 bad=0 back=0 nonprefix=0 | wrote for 14.5 s, 17720 ACKs received, then QEMU killed
+cycle 16: boot 12 s, verify: present=64 absent=0 bad=0 back=0 nonprefix=0 | wrote for 17.1 s, 21565 ACKs received, then QEMU killed
