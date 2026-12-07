@@ -1,0 +1,32 @@
+# date: 2026-12-07 16:32:07 UTC
+# host: Linux 6.12.113+ x86_64
+# stele commit: c35bda9
+# QNX_HOST=/home/box/qnx800/host/linux/x86_64
+# QNX_TARGET=/home/box/qnx800/target/qnx
+$ which qcc mkqnximage
+/home/box/qnx800/host/linux/x86_64/usr/bin/qcc
+/home/box/qnx800/host/common/bin/mkqnximage
+$ qcc -V 2>&1 | head
+cc: targets available in /home/box/qnx800/host/linux/x86_64/etc/qcc:
+	12.2.0,gcc_ntox86_64_cxx
+	12.2.0,gcc_ntoaarch64le_gpp
+	12.2.0,gcc_ntox86_64_gpp
+	12.2.0,gcc_ntox86_64	(default)
+	12.2.0,gcc_ntoaarch64le_cxx
+	12.2.0,gcc_ntoaarch64le
+$ find $QNX_TARGET -iname '*pps*' | sort
+/home/box/qnx800/target/qnx/aarch64le/usr/bin/tpm2_changepps
+/home/box/qnx800/target/qnx/aarch64le/usr/bin/tpm2_changepps.sym
+/home/box/qnx800/target/qnx/usr/help/eclipse/plugins/com.qnx.doc.qnxsdp.migration/topic/c_apps.html
+/home/box/qnx800/target/qnx/x86_64/usr/bin/tpm2_changepps
+/home/box/qnx800/target/qnx/x86_64/usr/bin/tpm2_changepps.sym
+$ ls usr/sbin usr/bin (x86_64) | grep -i pps
+tpm2_changepps
+tpm2_changepps.sym
+$ find $QNX_TARGET -path '*include*' -name 'pps.h'
+(end of find: empty output above means no pps.h)
+$ find $QNX_TARGET -iname 'libpps*' -o -iname 'pps' -type f
+(empty output above means none)
+$ qcc -Vgcc_ntox86_64 hello.c -o hello
+/tmp/tmp.6tp9neyUbt/hello: ELF 64-bit LSB pie executable, x86-64, version 1 (SYSV), dynamically linked, interpreter /usr/lib/ldqnx-64.so.2, BuildID[md5/uuid]=2c0dfa635aa1599c8ed3b887f3b37f6f, with debug_info, not stripped
+exit=0
