@@ -1,6 +1,6 @@
 # Stele roadmap
 
-Status: **Planned**. This is the schedule from the start of building to submission. All dates and times are IST (UTC+5:30). Nothing has been built yet; this file will be updated at the end of each day with what actually happened.
+Status: **In progress, host work only (2026-12-07).** This is the schedule from the start of building to submission. All dates and times are IST (UTC+5:30). The host parts of Days 1 and 3 and a codelab draft exist; nothing has been built or run on QNX. The "Day N status" and "Progress note" paragraphs record what actually happened; the tables remain the plan.
 
 Key dates:
 
@@ -70,7 +70,7 @@ Each build day is planned as 12 working hours, hour 0 to hour 12, starting at 09
 
 Exit criteria: `make host test asan` green; T-PC-001 passes on a 1 000-record journal; the result of the "is there a `pps` binary in 8.0" check is recorded; gate G0 (§4) status known.
 
-**Day 1 status (2026-12-07):** host part done. `make host test asan` was green at the end of Day 1 with 39 tests (37 pass, 2 target-only skips); after the host work listed in the progress note below it runs 126 tests (123 pass, 3 skips: T-PER-017, T-PER-018, T-BRG-032) with gcc, and `make CC=clang host test` is green. T-PC-001 passes on a 1 000-record journal (offsets 40 to end checked against an independent model). **Not done:** the SDP checks of BUILDING.md §10, the `pps` binary check, the `qcc` hello world and the QEMU boot, so G0 status is unknown. See [DECISIONS.md](DECISIONS.md).
+**Day 1 status (2026-12-07):** host part done. `make host test asan` was green at the end of Day 1 with 39 tests (37 pass, 2 target-only skips); after the host work listed in the progress note below a fresh run (2026-12-07, after the host work below, including the Python tests) is 182 tests (179 pass, 0 fail, 3 skips: T-PER-017, T-PER-018, T-BRG-032) in `make host test asan` with gcc, and `make CC=clang host test` is green. T-PC-001 passes on a 1 000-record journal (offsets 40 to end checked against an independent model). **Not done:** the SDP checks of BUILDING.md §10, the `pps` binary check, the `qcc` hello world and the QEMU boot, so G0 status is unknown. See [DECISIONS.md](DECISIONS.md).
 
 ### Day 2, Tue Dec 8: QNX resource-manager layer and QEMU
 
@@ -105,8 +105,10 @@ Exit criteria: an HVAC change made on the target appears on the Board and in `mo
 | 0 to 3 | 09:00 to 12:00 | `qnx/secpol/stele.secpol`, ability check, T-SEC tests; limits suite T-LIM | non-root and ability evidence |
 | 3 to 6 | 12:00 to 15:00 | Start the fuzz campaign (T-FZ, background); `kill -9` loop T-PC-010; QEMU power-cut harness T-PC-020 and T-PC-021 (background); priority demo T-PRIO-001 | first torture counts |
 | 6 to 8 | 15:00 to 17:00 | Update [PPS-COMPAT.md](PPS-COMPAT.md) from the test results; fix or document every failing row; edge cases | matrix matches reality |
-| 8 to 10 | 17:00 to 19:00 | Codelab draft from [CODELAB-OUTLINE.md](CODELAB-OUTLINE.md) with real outputs; first novelty re-search; final category decision | codelab draft; category chosen |
+| 8 to 10 | 17:00 to 19:00 | Codelab draft from [CODELAB-OUTLINE.md](CODELAB-OUTLINE.md) with real outputs (**partly done 2026-12-07**: [codelab/stele-codelab.md](../codelab/stele-codelab.md) has its host steps run; the target steps are placeholders until the QNX run); first novelty re-search; final category decision | codelab draft; category chosen |
 | 10 to 12 | 19:00 to 21:00 | Clean-up, README evidence map with line references, optional `aarch64le` build check; start the overnight soak T-SOAK-001 | release candidate |
+
+**Day 4 status (2026-12-07):** only the codelab draft, with host steps run, exists. Nothing else on this day is done: no secpol, no fuzz campaign, no torture on QEMU, no priority demo, no soak. The `make fuzz` targets build, and a 5-second `make fuzz-run T=attr` ran as a check of the doc command only.
 
 Exit criteria: NFR-01 to NFR-05 have numbers (or honest partial numbers); every PPS-COMPAT row has a status that matches the tests; the codelab draft is complete.
 
@@ -116,7 +118,7 @@ Exit criteria: NFR-01 to NFR-05 have numbers (or honest partial numbers); every 
 |---|---|---|
 | Fri Dec 11 | Collect soak results. Record the video following the storyboard below in the QEMU guest and the host browser; edit with `ffmpeg`; no music, or original or royalty-free audio only; no QNX or third-party logos. Upload to YouTube as public | video under 3:00 is public on YouTube |
 | Sat Dec 12 | Write the Devpost description (problem, what it does, how it uses QNX, evidence pointers, what is not done); open the codelab pull request to `qnx/codelabs`; second novelty search on Devpost and GitHub | Devpost draft saved; PR URL recorded |
-| Sun Dec 13 | Clean-clone dry run following [BUILDING.md](BUILDING.md) §12; fix every problem found | dry-run log in `docs/evidence/` |
+| Sun Dec 13 | Clean-clone dry run following [BUILDING.md](BUILDING.md) §12; fix every problem found | dry-run log in `docs/evidence/` (the host-only part of it was done early on 2026-12-07: [evidence/day3/clean-clone-host.log](evidence/day3/clean-clone-host.log); the QNX part is pending) |
 | Mon Dec 14 | Final read of the README and Devpost text; submit by the evening | submission confirmation |
 | Tue Dec 15 | Spare. Only fixes to text if something is wrong; no new features | - |
 

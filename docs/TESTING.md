@@ -1,6 +1,6 @@
 # Stele test plan
 
-Status: **Designed**. No test exists or has been run yet. This document defines every planned test, its ID, where it runs, and what counts as a pass. The IDs are referenced from [PRD.md](PRD.md) and [PPS-COMPAT.md](PPS-COMPAT.md).
+Status: **Designed, partly implemented on the host.** Host tests exist for the unit, persistence, power-cut model, bridge, event, replay, simulator and inspector-server IDs (182 tests in the last fresh run, 3 skipped); no test that needs the QNX target (conformance, QEMU power-cut, priority, soak, security) exists or has run, and no fuzz campaign has run. This document defines every planned test, its ID, where it runs, and what counts as a pass. The IDs are referenced from [PRD.md](PRD.md) and [PPS-COMPAT.md](PPS-COMPAT.md).
 
 Contents
 

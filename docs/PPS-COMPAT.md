@@ -1,6 +1,6 @@
 # PPS compatibility matrix
 
-Status: **Designed**. No row in this document has been verified on QNX 8.0 yet, because nothing has been built. The "Stele status" column states the intended behaviour. The "Verified" column will change from `no` to a link to a log in [evidence/](evidence/README.md) as tests pass.
+Status: **Designed**. No row in this document has been verified on QNX 8.0, because `steled` is not written and nothing has run on QNX. The portable core (parser, tree, delta queues, options, journal) has host unit tests, but a host test is not a verification against 7.1 or 8.0 behaviour, so every "Verified" cell stays `no`. The "Stele status" column states the intended behaviour. The "Verified" column will change from `no` to a link to a log in [evidence/](evidence/README.md) as tests pass.
 
 Stele is not byte-for-byte compatible with the QNX PPS service and does not claim to be. It implements a documented subset of the behaviour described in the public QNX SDP 7.1 PPS Developer's Guide (<https://www.qnx.com/developers/docs/7.1/com.qnx.doc.pps.developer/>). Stele was written from that documentation only. Where the documentation does not pin a behaviour down, Stele makes a choice, and the choice is listed under [Known deviations and open questions](#known-deviations-and-open-questions).
 

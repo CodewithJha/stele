@@ -1,6 +1,6 @@
 # Codelab outline: move a 7.1 PPS HMI app to QNX 8.0 with Stele, then to QPP or MQTT
 
-Status: **Designed (outline only)**. The codelab has not been written or tested. This outline fixes its audience, structure, timing, checkpoints and sample apps so that the full text can be written on Day 4 (Dec 10) and submitted as a pull request to <https://github.com/qnx/codelabs> on Dec 12. Every command below is planned and has not been run.
+Status: **Outline; a draft exists ([codelab/](../codelab/README.md)).** The draft has its host steps run and its target steps as pending placeholders; it has not been run on QNX. This outline fixes its audience, structure, timing, checkpoints and sample apps so that the full text can be written on Day 4 (Dec 10) and submitted as a pull request to <https://github.com/qnx/codelabs> on Dec 12. Every command below is planned and has not been run.
 
 The codelab is also an entry for the hackathon's Best Codelab/Tutorial bonus. It teaches a task for QNX 8.0: running and then migrating PPS-based software.
 

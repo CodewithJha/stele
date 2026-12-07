@@ -1,6 +1,6 @@
 # Stele architecture
 
-Status: **Designed**. Nothing described here has been built or run. Statements about QNX APIs come from their public documentation and are marked "to be verified against SDP 8.0" where I have not confirmed them on 8.0.
+Status: **Designed**. The portable core described here (attr, tree, delta, opts, journal, event serialiser) is built and tested on a Linux host; the QNX layer (resource manager, notify, `main`) is not written and nothing described here has run on QNX. Statements about QNX APIs come from their public documentation and are marked "to be verified against SDP 8.0" where I have not confirmed them on 8.0.
 
 Related documents: [PRD.md](PRD.md) (requirements), [PPS-COMPAT.md](PPS-COMPAT.md) (behaviour), [PERSISTENCE.md](PERSISTENCE.md) (on-disk formats), [BRIDGES.md](BRIDGES.md), [INSPECTOR-UI.md](INSPECTOR-UI.md), [SECURITY.md](../SECURITY.md).
 

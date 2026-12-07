@@ -1,6 +1,6 @@
 # Stele product requirements
 
-Status: **Designed**. This document states what Stele must do and how success is judged. Nothing here has been built. Requirement IDs (`US-xx`, `FR-xx`, `NFR-xx`) are referenced from [TESTING.md](TESTING.md) and [ROADMAP.md](ROADMAP.md).
+Status: **Designed**. This document states what Stele must do and how success is judged. The requirement tables are targets, not results. As of 2026-12-07 the host-side pieces of some requirements are built and tested on a Linux host (see the README status); nothing has been built or run on QNX, so no QNX-dependent requirement (for example NFR-01 to NFR-03, NFR-06, NFR-08, NFR-09) has been met. Requirement IDs (`US-xx`, `FR-xx`, `NFR-xx`) are referenced from [TESTING.md](TESTING.md) and [ROADMAP.md](ROADMAP.md).
 
 Owner: Priyanshu Jha. Written Dec 7, 2026 (IST).
 
@@ -12,7 +12,7 @@ PPS was how many QNX 7.x cockpit, infotainment and HMI systems shared state. Pub
 
 The consequence for a team moving to QNX 8.0 is that every PPS client must be rewritten before anything works, and the rewrite must happen all at once. There is no path where old and new code coexist.
 
-Two public entries in this hackathon already assume a `/pps` service on QNX 8.0 (an inspector for PPS traffic and a vehicle gateway that writes `/pps/vehicle/*`). That suggests the expectation that PPS still exists is common. Whether SDP 8.0 ships any `pps` binary is to be verified against SDP 8.0 on Day 1.
+Notes made during the hackathon's project browsing suggested that other entries assume a `/pps` service on QNX 8.0; I have not recorded which entries or re-checked them, so treat this as an unverified impression. Whether SDP 8.0 ships any `pps` binary is to be verified against SDP 8.0 on Day 1.
 
 ## 2. Product statement
 

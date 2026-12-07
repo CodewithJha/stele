@@ -1,6 +1,6 @@
 # Evidence
 
-This folder will hold raw output from real runs of Stele on QNX SDP 8.0 (QEMU x86_64) and on the Linux host. **Only the Day 1 host test logs exist so far (`day1/host-tests.tap`, `day1/pc-001-truncation.tap`); nothing has been run on QNX yet.** Every claim in the README, the Devpost text and the video that says something works must point to a file here.
+This folder will hold raw output from real runs of Stele on QNX SDP 8.0 (QEMU x86_64) and on the Linux host. **Only host logs exist so far: `day1/host-tests.tap`, `day1/pc-001-truncation.tap`, `day3/clean-clone-host.log`, `codelab/host-steps.log` and the screenshots in `ui/`. Nothing has been run on QNX yet.** Every claim in the README, the Devpost text and the video that says something works must point to a file here.
 
 ## Rules
 

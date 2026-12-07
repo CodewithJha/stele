@@ -1,6 +1,6 @@
 # Stele persistence
 
-Status: **Designed**. Nothing here has been built or tested. This document specifies the on-disk formats, the write and recovery protocols, compaction, the fsync policy and the crash-safety invariants of `steled`. The tests that will check them are in [TESTING.md](TESTING.md) §5 and §6.
+Status: **Designed; the journal and recovery are implemented and tested on a Linux host** (unit, persistence and power-cut model tests; a fake file system injects the faults). Nothing was run on QNX or on a real power cut; the QNX-specific assumptions are listed in DECISIONS.md. This document specifies the on-disk formats, the write and recovery protocols, compaction, the fsync policy and the crash-safety invariants of `steled`. The tests that will check them are in [TESTING.md](TESTING.md) §5 and §6.
 
 Related: [ARCHITECTURE.md](ARCHITECTURE.md) §5 (write path) and §9 (crash safety), [PPS-COMPAT.md](PPS-COMPAT.md) C-51 to C-56.
 
