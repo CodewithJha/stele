@@ -124,7 +124,7 @@ export class StreamScreen {
     for (const b of this.chipsEl.querySelectorAll('.chip[data-chip]')) {
       const id = b.dataset.chip;
       const el = b.querySelector('.chip-count');
-      if (el && this.counts[id] != null) el.textContent = fmtInt(this.counts[id]);
+      if (el) el.textContent = fmtInt(this.counts[id] || 0);
     }
   }
 

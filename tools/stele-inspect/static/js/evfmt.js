@@ -76,7 +76,7 @@ export function summaryText(ev, redact = false) {
     case 'journal_error': return ev.op + ' failed: ' + ev.text + ' (errno ' + ev.errno + ')';
     case 'br': return ev.link + ' ' + ev.state + (ev.broker ? ' ' + ev.broker : '') + ', published ' + fmtInt(ev.published) + ', acked ' + fmtInt(ev.acked);
     case 'map': return ev.p + ' ' + ev.attr + ' -> ' + ev.topic;
-    case 'gap': return fmtInt(ev.to - ev.from + 1) + ' events lost (seq ' + ev.from + '-' + ev.to + ')';
+    case 'gap': return fmtInt(ev.to - ev.from + 1) + (ev.to === ev.from ? ' event' : ' events') + ' lost (seq ' + ev.from + '-' + ev.to + ')';
     case 'bad': return 'malformed event: ' + ev.raw;
     default: return ev.k;
   }
