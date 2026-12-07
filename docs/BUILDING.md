@@ -1,6 +1,6 @@
 # Building and running Stele
 
-Status: **Planned**. No step in this guide has been run yet: the source code, `Makefile` and image snippets do not exist yet, and the QNX SDP has not been installed on my development host at the time of writing. Each command is the intended workflow. Anything about QNX tools that I have not checked on SDP 8.0 is marked "to be verified against SDP 8.0". The guide will be corrected after the clean-clone dry run on Dec 13, and logs of real runs will go into [docs/evidence/](evidence/README.md).
+Status: **Host parts run, target parts planned.** Section 4 (host build and tests) and section 9 (host tools) were followed on a Linux host and work; the clean-clone log is [evidence/day3/clean-clone-host.log](evidence/day3/clean-clone-host.log). Sections 5 to 8 and 10 (cross-build, QEMU, `steled`, security policy, SDP checks) have **not** been run: the QNX SDP is not installed on my development host, and `make qnx`, `make image`, `qnx/` and `steled` do not exist yet. Anything about QNX tools that I have not checked on SDP 8.0 is marked "to be verified against SDP 8.0". Logs of real runs go into [docs/evidence/](evidence/README.md).
 
 Target of record for the hackathon: **QNX SDP 8.0, QEMU x86_64 guest built with `mkqnximage`, toolchain `qcc` (GCC-based) from the SDP.**
 
@@ -89,27 +89,33 @@ If the host is itself a virtual machine, KVM needs nested virtualisation enabled
 
 ## 4. Host build and tests
 
-The portable core has no QNX dependency, so this part works on any Linux host without the SDP.
+The portable core and the host tools have no QNX dependency, so this part works on any Linux host without the SDP. Checked on Debian 13 with gcc 14 and clang, Python 3.13 (see the clean-clone log).
 
 ```sh
 git clone https://github.com/CodewithJha/stele.git
 cd stele
 
-make host            # builds build/host/libstelecore.a, stele-bridge, stele-replay and the host test binaries
+make host            # builds build/host/libstelecore.a, stele-bridge, stele-replay and the test binaries
 make sim             # builds build/host/bin/stele-sim and build/host/bin/stele-replay
-make test            # unit tests and host-side persistence tests (see docs/TESTING.md);
-                     # also runs the Python schema checks in tests/py/ when python3 exists
-make asan            # same tests with AddressSanitizer and UndefinedBehaviorSanitizer
-make ui-test         # headless-browser tests of the inspector (needs Playwright and Chrome; prints TAP SKIP otherwise)
-make fuzz            # builds the libFuzzer targets in build/fuzz/ (needs clang)
-make fuzz-run T=attr SECONDS=600    # runs one fuzz target for 10 minutes
+make test            # builds if needed, then runs every C test (TAP) and the Python tests in tests/py/
+make asan            # same tests with AddressSanitizer and UndefinedBehaviorSanitizer (about 10 minutes)
+make CC=clang host test   # same with clang
+make ui-test         # headless-browser tests of the inspector; needs the Python package playwright and Chrome,
+                     # otherwise prints 4 TAP SKIP lines and exits 0
+make fuzz            # builds the libFuzzer targets in build/fuzz/ (needs clang with libFuzzer; says so and skips otherwise)
+make fuzz-run T=attr SECONDS=600    # runs one fuzz target for 10 minutes (target names: the fuzz_*.c files in tests/fuzz/)
+make clean           # removes build/
 ```
 
-Compiler flags for every C file: `-std=c11 -Wall -Wextra -Werror -O2`, plus `-g` for test builds. The core must also compile without warnings with both gcc and clang (NFR-10 in [PRD.md](PRD.md)).
+`make test` and `make asan` print one count line per test program and a `TOTAL tests run ...` line. On the last fresh run (gcc) the total was 182 tests, 179 passed, 0 failed, 3 skipped: T-PER-017 and T-PER-018 need the QNX target, and T-BRG-032 needs a real Mosquitto broker. Without Mosquitto installed it is skipped.
 
-Build outputs go to `build/`, which will be listed in a `.gitignore` when the build files are added.
+Compiler flags for every C file: `-std=c11 -Wall -Wextra -Werror -O2`, plus `-g` for test builds. The core compiles without warnings with gcc and with clang (NFR-10 in [PRD.md](PRD.md)); `make CC=clang host test` was run.
+
+Build outputs go to `build/`, which `.gitignore` lists (together with `__pycache__/` and `*.pyc`).
 
 ## 5. Cross-building for QNX 8.0
+
+**Not run.** The `qnx` and `image` make targets, `qnx/` and `steled` do not exist yet; this section is the intended workflow.
 
 ```sh
 source ~/qnx800/qnxsdp-env.sh
@@ -218,15 +224,30 @@ How a compiled policy is loaded at boot on 8.0 (and whether `mkqnximage` has an 
 
 ## 9. Host tools
 
+All commands here are run from the repository root after `make host sim`. They need only Python 3 (standard library) and the built binaries. They were run on the host; none has been run against a QNX target.
+
 ```sh
+# Simulator: scripted HVAC, media or flood scenario; writes events and a recording (not QNX, see D-40)
+build/host/bin/stele-sim hvac --seed 7 --duration 12 --events file:/tmp/ev.jsonl --record /tmp/hvac.stelerec
+
+# Replay: print what a recording would write (dry run), or write it into a /pps mount
+build/host/bin/stele-replay -n -s 0 tests/data/hvac-session.stelerec
+build/host/bin/stele-replay -s 1 -m /pps tests/data/hvac-session.stelerec     # target only, not run
+
+# Bridge dry run: reads objects under the configured mount and prints what it would publish
+build/host/bin/stele-bridge -c bridge.conf -n -D -v      # bridge.conf: see BRIDGES.md section 5; qnx/bridge.conf does not exist yet
+
 # Inspector (Python standard library only)
 python3 tools/stele-inspect/server.py --udp 0.0.0.0:5599 --http 127.0.0.1:8088 --label qemu-x86_64
 # open http://127.0.0.1:8088
-# Replay a recording instead: server.py --replay FILE; or send one over UDP: python3 tools/stele-inspect/feed.py FILE
+# Replay a recording in the inspector instead of listening: server.py --replay FILE [--speed N] [--loop]
+# Send a recording over UDP to a running inspector:        python3 tools/stele-inspect/feed.py FILE
 
-# If the host firewall blocks UDP from the guest (Ubuntu with ufw enabled)
+# If the host firewall blocks UDP from the guest (Ubuntu with ufw enabled; not tested here)
 sudo ufw allow 5599/udp
 ```
+
+`stele-sim`, `stele-replay -n`, `stele-bridge -n`, `server.py` and `feed.py` were run (the codelab capture is [evidence/codelab/host-steps.log](evidence/codelab/host-steps.log)). The `stele-bridge` dry run needs a mount directory with object files and an empty `.all?delta` file in it, as the codelab shows; there is no `/pps` on a plain host. The inspector's `--serial` option is refused ("not implemented in this build"). The browser tests need `make ui-test` with Playwright, which was not installed on the machine used for this guide, so that target only printed its 4 skips here.
 
 ## 10. Day 1 checks
 
