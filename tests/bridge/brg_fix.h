@@ -10,7 +10,9 @@
 
 #include "../support/fakebroker.h"
 #include "../support/helpers.h"
+#ifndef BRG_FIX_NO_TAP
 #include "../tap.h"
+#endif
 #include "bridge.h"
 #include "config.h"
 #include "pps_mem.h"
@@ -33,7 +35,7 @@ typedef struct env {
     int drylines;
 } env_t;
 
-static void env_event(void *u, const sb_event_t *ev)
+static inline void env_event(void *u, const sb_event_t *ev)
 {
     env_t *e = u;
     if (ev->kind == SB_EV_BR) {
@@ -49,7 +51,7 @@ static void env_event(void *u, const sb_event_t *ev)
     }
 }
 
-static void env_log(void *u, int level, const char *msg)
+static inline void env_log(void *u, int level, const char *msg)
 {
     env_t *e = u;
     size_t n = strlen(e->logbuf);
@@ -58,19 +60,19 @@ static void env_log(void *u, int level, const char *msg)
     snprintf(e->logbuf + n, sizeof e->logbuf - n, "%s\n", msg);
 }
 
-static stele_node_t *env_obj(env_t *e, const char *p)
+static inline stele_node_t *env_obj(env_t *e, const char *p)
 {
     stele_node_t *n = NULL;
     stele_tree_create(e->tree, p, 0644, 0, 0, 0, NULL, &n);
     return n;
 }
 
-static stele_node_t *env_find(env_t *e, const char *p)
+static inline stele_node_t *env_find(env_t *e, const char *p)
 {
     return stele_tree_lookup(e->tree, p);
 }
 
-static void env_dirs(env_t *e)
+static inline void env_dirs(env_t *e)
 {
     stele_tree_mkdir(e->tree, "demo", 0755, 0, 0, NULL, NULL);
     stele_tree_mkdir(e->tree, "demo/hvac", 0755, 0, 0, NULL, NULL);
@@ -82,7 +84,7 @@ static const char *const env_cfg_default =
     "[export]\npath = /pps/demo/hvac/**\n"
     "[mqtt]\nbroker = 10.0.0.1:1883\nkeepalive = 30\n";
 
-static void env_init(env_t *e, const char *cfgtext, int dry)
+static inline void env_init(env_t *e, const char *cfgtext, int dry)
 {
     memset(e, 0, sizeof *e);
     e->tree = stele_tree_new(NULL);
@@ -101,7 +103,7 @@ static void env_init(env_t *e, const char *cfgtext, int dry)
     }
 }
 
-static void env_start(env_t *e, int dry, const char *pw)
+static inline void env_start(env_t *e, int dry, const char *pw)
 {
     sb_bridge_opts_t o;
     memset(&o, 0, sizeof o);
@@ -122,7 +124,7 @@ static void env_start(env_t *e, int dry, const char *pw)
     }
 }
 
-static void env_free(env_t *e)
+static inline void env_free(env_t *e)
 {
     if (e->br)
         sb_bridge_free(e->br);
@@ -133,7 +135,7 @@ static void env_free(env_t *e)
 
 /* Advances the virtual clock by ms, in steps of at most 50 ms, running the
  * bridge at every step. */
-static void env_run(env_t *e, uint64_t ms)
+static inline void env_run(env_t *e, uint64_t ms)
 {
     uint64_t end = e->fb.now_ms + ms;
     sb_bridge_step(e->br);
@@ -144,7 +146,7 @@ static void env_run(env_t *e, uint64_t ms)
     }
 }
 
-static sb_bridge_stats_t env_stats(env_t *e)
+static inline sb_bridge_stats_t env_stats(env_t *e)
 {
     sb_bridge_stats_t s;
     sb_bridge_stats(e->br, &s);
