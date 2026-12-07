@@ -100,6 +100,7 @@ make sim             # builds build/host/bin/stele-sim and build/host/bin/stele-
 make test            # unit tests and host-side persistence tests (see docs/TESTING.md);
                      # also runs the Python schema checks in tests/py/ when python3 exists
 make asan            # same tests with AddressSanitizer and UndefinedBehaviorSanitizer
+make ui-test         # headless-browser tests of the inspector (needs Playwright and Chrome; prints TAP SKIP otherwise)
 make fuzz            # builds the libFuzzer targets in build/fuzz/ (needs clang)
 make fuzz-run T=attr SECONDS=600    # runs one fuzz target for 10 minutes
 ```
@@ -221,6 +222,7 @@ How a compiled policy is loaded at boot on 8.0 (and whether `mkqnximage` has an 
 # Inspector (Python standard library only)
 python3 tools/stele-inspect/server.py --udp 0.0.0.0:5599 --http 127.0.0.1:8088 --label qemu-x86_64
 # open http://127.0.0.1:8088
+# Replay a recording instead: server.py --replay FILE; or send one over UDP: python3 tools/stele-inspect/feed.py FILE
 
 # If the host firewall blocks UDP from the guest (Ubuntu with ufw enabled)
 sudo ufw allow 5599/udp
