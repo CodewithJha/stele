@@ -379,6 +379,41 @@ def main():
         rl = f.read().splitlines()
     tap.ok(len(rl) == 21 and not S.check_recording(rl), "--record appends a valid .stelerec file")
     os.unlink(rec_path)
+
+    # ---- the page and its files --------------------------------------------
+    import re
+    httpd, insp, port = start_http(label="my target")
+    try:
+        c = http.client.HTTPConnection("127.0.0.1", port, timeout=5)
+        c.request("GET", "/")
+        r = c.getresponse()
+        page = r.read().decode()
+        tap.ok(r.status == 200 and "__STELE_TOKEN__" not in page and insp.token in page and "my%20target" in page,
+               "the index page carries the settings token and the label")
+        refs = re.findall(r'(?:src|href)="(/static/[^"]+)"', page)
+        refs += re.findall(r"from '(\./[^']+)'", open(os.path.join(ROOT, "tools", "stele-inspect", "static", "js", "app.js")).read())
+        refs = [x if x.startswith("/static/") else "/static/js/" + x[2:] for x in refs]
+        bad = []
+        for ref in refs:
+            c.request("GET", ref)
+            rr = c.getresponse()
+            rr.read()
+            if rr.status != 200:
+                bad.append("%s -> %d" % (ref, rr.status))
+        tap.ok(len(refs) >= 12 and not bad, "every stylesheet, script and module the page loads is served", bad)
+        css = open(os.path.join(ROOT, "tools", "stele-inspect", "static", "css", "tokens.css")).read()
+        fonts = re.findall(r'url\("\.\./fonts/([^"]+)"\)', css)
+        bad = []
+        for f_ in fonts:
+            c.request("GET", "/static/fonts/" + f_)
+            rr = c.getresponse()
+            body = rr.read()
+            if rr.status != 200 or not body.startswith(b"wOF2"):
+                bad.append(f_)
+        tap.ok(len(fonts) == 4 and not bad, "the four self-hosted fonts are served as woff2", bad)
+        c.close()
+    finally:
+        stop_http(httpd)
     return tap.finish()
 
 
