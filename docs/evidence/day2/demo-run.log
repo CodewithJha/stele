@@ -1,0 +1,108 @@
+# date: 2026-12-07 17:21:46 UTC
+# host: Linux 6.12.113+ x86_64, QEMU 10.0.13; target QNX 8.0.0 x86_64, TCG; stele commit ac93977
+# command: sh /tmp/demo-run.sh (docs/evidence/day2/demo-run.sh)
+# Mon Dec  7 17:21:56 UTC 2026 on QNX 8.0.0 x86pc
+$ demo-hvac-hvac-sim 9 &      (climate unit, 9 s)
+$ demo-hvac-hvac-panel 9 &    (text display, 9 s)
+$ demo-hvac-hvac-ctl 18 2 cool
+--- panel output (every change the display saw)
+--- status change
+@status
+--- status change
+@status
+temp_c:n:24.0
+setpoint_c:n:21.0
+fan:n:1
+mode::auto
+ac:b:true
+--- status change
+@status
+temp_c:n:23.5
+setpoint_c:n:21.0
+fan:n:1
+mode::auto
+ac:b:true
+--- status change
+@status
+temp_c:n:23.0
+setpoint_c:n:21.0
+fan:n:1
+mode::auto
+ac:b:true
+--- status change
+@status
+temp_c:n:22.5
+setpoint_c:n:21.0
+fan:n:1
+mode::auto
+ac:b:true
+--- status change
+@status
+temp_c:n:21.5
+setpoint_c:n:18.0
+fan:n:2
+mode::cool
+ac:b:true
+--- status change
+@status
+temp_c:n:20.5
+setpoint_c:n:18.0
+fan:n:2
+mode::cool
+ac:b:true
+--- status change
+@status
+temp_c:n:19.5
+setpoint_c:n:18.0
+fan:n:2
+mode::cool
+ac:b:true
+--- status change
+@status
+temp_c:n:18.5
+setpoint_c:n:18.0
+fan:n:2
+mode::cool
+ac:b:true
+--- status change
+@status
+temp_c:n:18.0
+setpoint_c:n:18.0
+fan:n:2
+mode::cool
+ac:b:false
+$ cat /pps/demo/hvac/status
+@status
+temp_c:n:18.0
+setpoint_c:n:18.0
+fan:n:2
+mode::cool
+ac:b:false
+$ cat /pps/demo/hvac/control
+@control
+setpoint_c:n:18
+fan:n:2
+mode::cool
+$ cat /pps/demo/hvac/zone2
+@zone2
+temp_c:n:19.4
+setpoint_c:n:17.0
+$ demo-media-media-player 3
+$ cat /pps/demo/media/PlayCurrent
+@PlayCurrent
+title::Quiet Harbor
+artist::Stele Demo Band
+duration:n:214
+time:n:2
+$ priority demo: gauge subscriber and publisher at 21, flood at 5 (counts only)
+gauge sub: saw 100 updates, last value 100 of 100
+flood: wrote 20000, failed 0
+$ ls -la /pps/demo
+total 0
+drwxr-xr-x  2 root root 0 2026-12-07 17:22 .
+drwxr-xr-x  2 root root 0 2026-12-07 17:22 ..
+-rwxr-xr-x  1 root root 0 2026-12-07 17:22 .all
+drwxr-xr-x  2 root root 0 2026-12-07 17:22 flood
+drwxr-xr-x  2 root root 0 2026-12-07 17:22 gauge
+drwxr-xr-x  2 root root 0 2026-12-07 17:22 hvac
+drwxr-xr-x  2 root root 0 2026-12-07 17:22 media

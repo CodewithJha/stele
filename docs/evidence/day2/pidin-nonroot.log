@@ -1,0 +1,106 @@
+# date: 2026-12-07 17:17:58 UTC (host clock; the guest clock is UTC and was set by the QEMU image)
+# host: Linux 6.12.113+ x86_64, QEMU 10.0.13 (Debian 1:10.0.13+ds-0+deb13u1)
+# SDP: 	12.2.0,gcc_ntox86_64_cxx ; qcc Toolchain:  12.2.0	Version:  gcc_ntox86_64
+# target: QNX 8.0.0 x86_64 under QEMU, TCG (no KVM access on this host), image from mkqnximage --type=qemu --arch=x86_64
+# stele commit: bf08e1f (source tree clean at this commit apart from untracked docs/evidence files)
+# command: pidin -p steled -F ... on the guest after: steled -m /pps -p /var/stele
+$ id steled owner: ls -l /var/stele
+total 0
+-rw-------  1 450 450  9 2026-12-07 17:18 LOCK
+-rw-------  1 450 450 40 2026-12-07 17:18 journal
+-rw-------  1 450 450 15 2026-12-07 17:18 meta
+-rw-------  1 450 450 72 2026-12-07 17:18 snapshot
+$ pidin -p steled -F "%a %N uid=%U gid=%V euid=%W egid=%X threads=%T"
+     pid name               uid=       uid gid=       gid euid=      euid egid=      egid threads=nT
+31047701 steled             uid=       450 gid=       450 euid=       450 egid=       450 threads= 5
+$ pidin -p steled -F "%a %28n %k"   (columns: R root may use, N non-root may use, L locked)
+     pid name                         
+31047701 tmp/steled                   
+           spawn_setuid  R-L-
+           spawn_setgid  R-L-
+                 setuid  R-L-
+                 setgid  R-L-
+                  getid  R-L-
+              pathspace  RNL-
+                 reboot  R-L-
+                cpumode  R-L-
+               runstate  R-L-
+                confset  R-L-
+              rsrcdbmgr  R-L-
+                session  R-L-
+                  umask  R-L-
+                  event  R-L-
+                 rlimit  R-L-
+                mem_add  R-L-
+               mem_phys  R-L-
+            mem_special  R-L-
+             mem_global  R-L-
+               mem_peer  R-L-
+               mem_lock  R-L-
+                  spawn  R-L-
+                   fork  R-L-
+              prot_exec  R-L-
+                   wait  R-L-
+              msg_queue  R-L-
+               clockset  R-L-
+                 dumper  R-L-
+              interrupt  R-L-
+           kpipe_create  R-L-
+                     io  R-L-
+                  trace  R-L-
+               priority  R-L-
+             connection  R-L-
+               schedule  R-L-
+                 signal  R-L-
+                  timer  R-L-
+                   pgrp  R-L-
+              map_fixed  R-L-
+             path_trust  R-L-
+                   swap  R-L-
+            rconstraint  R-L-
+           child_newapp  R-L-
+         public_channel  RNL-
+               aps_root  R-L-
+            able_create  R-L-
+         runstate_burst  R-L-
+default_timer_tolerance  R-L-
+         xprocess_query  R-L-
+                 chroot  R-L-
+                  power  R-L-
+    prot_write_and_exec  R-L-
+                srandom  R-L-
+                    hyp  R-L-
+            rlimit_peer  R-L-
+        channel_connect  R-L-
+             mac_policy  R-L-
+              settypeid  R-L-
+              able_priv  R-L-
+          xprocess_able  R-L-
+         xprocess_debug  R-L-
+      xprocess_mem_read  R-L-
+  high_resolution_timer  R-L-
+         untrusted_exec  R-L-
+         server_monitor  R-L-
+           sigev_thread  R-L-
+                privreg  R-L-
+               mountifs  R-L-
+       container_create  R-L-
+      container_destroy  R-L-
+        container_query  R-L-
+         setcontainerid  R-L-
+           iofunc/chown  R-L-
+            iofunc/read  R-L-
+             iofunc/dup  R-L-
+            iofunc/exec  --L-
+          vfs/mount-blk  R-L-
+            vfs/pregrow  R-L-
+            vfs/relearn  R-L-
+        vfs/stats-clear  R-L-
+         vfs/fs-control  R-L-
+       network/privport  R-L-
+      network/rawsocket  R-L-
+      network/reuseport  R-L-
+          network/ipsec  R-L-
+          network/admin  R-L-
+       network/jailroot  R-L-
+                    eol  D-L-
