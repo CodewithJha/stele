@@ -1,0 +1,146 @@
+/* stele-inspect tokens. Values from savee.com and cosmos.so CSS unless noted in docs/DESIGN.md. */
+@font-face { font-family: "Inter"; src: url("../fonts/InterVariable.woff2") format("woff2"); font-weight: 100 900; font-style: normal; font-display: swap; }
+@font-face { font-family: "Inter Fallback"; src: local("Arial"); ascent-override: 89.79%; descent-override: 22.36%; line-gap-override: 0%; size-adjust: 107.89%; }
+@font-face { font-family: "Albert Sans"; src: url("../fonts/AlbertSans-Variable.woff2") format("woff2"); font-weight: 100 900; font-style: normal; font-display: swap; }
+@font-face { font-family: "DM Mono"; src: url("../fonts/DMMono-Regular.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "DM Mono"; src: url("../fonts/DMMono-Medium.woff2") format("woff2"); font-weight: 500; font-style: normal; font-display: swap; }
+
+:root {
+  color-scheme: dark;
+  /* type */
+  --font-ui: "Inter", "Inter Fallback", system-ui, sans-serif;
+  --font-display: "Albert Sans", "Inter", "Inter Fallback", sans-serif;
+  --font-mono: "DM Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --font-features: "liga" 1, "calt" 1, "cv01" 1, "ss07" 1;
+  --type-caption: 400 12px/1.17 var(--font-ui);      --track-caption: -0.02em;
+  --type-xs: 400 13px/calc(19 / 13) var(--font-ui);  --track-xs: 0.13px;
+  --type-sm: 400 14px/calc(20 / 14) var(--font-ui);  --track-sm: -0.28px;
+  --type-base: 500 16px/calc(22 / 16) var(--font-ui);--track-base: -0.16px;
+  --type-xl: 500 18px/calc(24 / 18) var(--font-ui);  --track-xl: -0.27px;
+  --type-2xl: 500 21px/calc(27 / 21) var(--font-ui); --track-2xl: -0.63px;
+  --type-heading: 400 20px/1.15 var(--font-display); --track-heading: -0.02em;
+  --type-heading-lg: 300 26px/1.15 var(--font-display); --track-heading-lg: -0.02em;
+  --type-display: 300 32px/1.1 var(--font-display);  --track-display: -0.03em;
+  --type-display-lg: 300 48px/1 var(--font-display); --track-display-lg: -0.03em;
+  --type-mono: 400 13px/1.5 var(--font-mono);
+  --type-mono-sm: 400 11px/1.45 var(--font-mono);
+
+  /* spacing (4 px base) */
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-5: 20px;
+  --space-6: 24px; --space-8: 32px; --space-10: 40px; --space-12: 48px; --space-16: 64px;
+  --header-height: 56px; --header-outer-height: 92px; --header-pad-x: 32px;
+  --page-margin: 28px;
+
+  /* radius */
+  --radius-element: 3px; --radius-sm: 6px; --radius-xl: 12px; --radius-2xl: 16px;
+  --radius-3xl: 24px; --radius-4xl: 32px; --radius-pill: 9999px;
+
+  /* shadow */
+  --shadow-small: 0 1px 8px 0 #0000000d;
+  --shadow-medium: 0 2px 12px 0 #00000005, 0 4px 16px 0 #0000001a;
+  --shadow-large: 0 6px 44px 0 #00000026, 0 4px 8px 0 #00000008;
+  --shadow-lift: 0 20px 25px -5px #0000001a, 0 8px 10px -6px #0000001a;
+  --shadow-lift-dark: 0 24px 80px #0000008c;
+  --shadow-icon: 0 3px 12px 0 rgba(0, 0, 0, .05);
+
+  /* motion */
+  --ease-out: cubic-bezier(.25, .25, 0, 1);
+  --ease-out-expo: cubic-bezier(.16, 1, .3, 1);
+  --ease-out-quint: cubic-bezier(.22, 1, .36, 1);
+  --ease-in-out: cubic-bezier(.3, 0, 0, 1);
+  --ease-standard: cubic-bezier(.4, 0, .2, 1);
+  --ease-drawer: cubic-bezier(.32, .72, 0, 1);
+  --ease-pop: cubic-bezier(.34, 1.56, .64, 1);
+  --dur-instant: 75ms; --dur-fast: 150ms; --dur-over: 180ms; --dur-enter: 200ms;
+  --dur-over-long: 300ms; --dur-slide: 350ms; --dur-zoom: 400ms; --dur-flash: 450ms;
+  --dur-reveal: 700ms; --stagger: 60ms; --stagger-cap: 300ms;
+
+  /* z-index */
+  --z-base: 0; --z-elevated: 100; --z-sticky: 200; --z-overlay: 300; --z-popover: 400;
+  --z-modal: 500; --z-tooltip: 600; --z-toast: 650; --z-drag: 700; --z-max: 9999;
+
+  /* colour: dark (default) */
+  --bg-page: #141414;
+  --bg-card: #212020;
+  --bg-elevation: #323131;
+  --bg-light-elevation: #212020;
+  --bg-toast: #242424;
+  --bg-hover-subtle: #181818;
+  --bg-hover-secondary: #3e3d3d;
+  --bg-scrim: rgb(13 13 13 / .4);
+  --text-primary: #ffffff;
+  --text-secondary: #aeabab;
+  --text-tertiary: #918f8f;
+  --text-quaternary: #434242;
+  --text-disabled: #3a3838;
+  --text-inverted: #0d0d0d;
+  --border-primary: #f7f5f31f;
+  --border-hover: #f8f5f233;
+  --border-active: #ffffff;
+  --border-input: #918f8f;
+  --button-primary: #ffffff;
+  --button-primary-hover: #e8e6e4;
+  --button-secondary: #323131;
+  --accent: #1437ff;
+  --accent-hover: #1434e8;
+  --change: #3384fc;
+  --success: #00af5d;
+  --warning: #cf9200;
+  --critical: #ef7759;
+  --selection-bg: #ffffff;
+  --selection-fg: #0d0d0d;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg-page: #f7f5f3;
+  --bg-card: #ffffff;
+  --bg-elevation: #f2f1f0;
+  --bg-light-elevation: #fcfbfa;
+  --bg-toast: #ffffff;
+  --bg-hover-subtle: #f9f8f8;
+  --bg-hover-secondary: #e8e6e4;
+  --bg-scrim: rgb(13 13 13 / .4);
+  --text-primary: #0d0d0d;
+  --text-secondary: #6e6a69;
+  --text-tertiary: #9a9796;
+  --text-quaternary: #d0cdcd;
+  --text-disabled: #d0cdcd;
+  --text-inverted: #ffffff;
+  --border-primary: #0d0d0d1f;
+  --border-hover: #5c57542e;
+  --border-active: #0d0d0d;
+  --border-input: #6e6a69;
+  --button-primary: #0d0d0d;
+  --button-primary-hover: #232323;
+  --button-secondary: #f2f1f0;
+  --accent: #0700ff;
+  --accent-hover: #1f18fe;
+  --change: #0700ff;
+  --success: #007a3b;
+  --warning: #956400;
+  --critical: #bd3c1f;
+  --selection-bg: #0d0d0d;
+  --selection-fg: #ffffff;
+}
+
+@media (min-width: 1600px) { :root { --page-margin: 32px; } }
+@media (max-width: 1024px) { :root { --page-margin: 20px; } }
+@media (max-width: 599px)  { :root { --page-margin: 16px; --header-pad-x: 16px; } }
+
+html, body {
+  background: var(--bg-page);
+  color: var(--text-primary);
+  font: var(--type-sm);
+  letter-spacing: var(--track-sm);
+  font-feature-settings: var(--font-features);
+  font-optical-sizing: auto;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-synthesis: none;
+}
+::selection { background: var(--selection-bg); color: var(--selection-fg); }
+.num { font-variant-numeric: tabular-nums; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; }
+}

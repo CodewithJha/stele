@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#141414">
+<meta name="stele-token" content="__STELE_TOKEN__">
+<meta name="stele-label" content="__STELE_LABEL__">
+<title>stele inspector</title>
+<link rel="icon" href="data:,">
+<link rel="preload" href="/static/fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/static/css/tokens.css">
+<link rel="stylesheet" href="/static/css/base.css">
+<link rel="stylesheet" href="/static/css/screens.css">
+<script type="module" src="/static/js/app.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<div id="shell">
+  <header class="topnav" id="topnav">
+    <div class="topnav-inner">
+      <a class="wordmark" href="#/board" aria-label="stele, Board">stele</a>
+      <nav class="tabs-wrap" aria-label="Screens">
+        <div class="tabs" id="tabs" role="tablist" aria-label="Screens"></div>
+        <button class="pill-btn tabs-menu-btn" id="tabs-menu" type="button" aria-haspopup="menu" aria-expanded="false"></button>
+      </nav>
+      <div class="topnav-right">
+        <label class="search" id="search-wrap">
+          <span class="search-icon" id="search-icon"></span>
+          <input id="search" type="search" autocomplete="off" spellcheck="false" placeholder="Filter objects, attributes, values" aria-label="Filter objects, attributes and values">
+          <kbd class="keycap" aria-hidden="true">/</kbd>
+        </label>
+        <button class="icon-btn search-toggle" id="search-toggle" type="button" aria-label="Search"></button>
+        <div class="conn-pill" id="conn-pill" role="status"></div>
+        <button class="icon-btn" id="pause-btn" type="button" aria-pressed="false" aria-label="Pause live updates" data-tip="Pause live updates (p)"></button>
+        <a class="icon-btn" id="settings-btn" href="#/settings" aria-label="Settings" data-tip="Settings"></a>
+      </div>
+    </div>
+  </header>
+  <div class="banners" id="banners"></div>
+  <main id="main" tabindex="-1"><div id="screen" class="screen"></div></main>
+  <nav class="bottom-bar" id="bottom-bar" aria-label="Screens"></nav>
+</div>
+<div id="drawer-root"></div>
+<div id="popover-root"></div>
+<div id="tooltip" class="tooltip" role="tooltip" hidden></div>
+<div id="toasts" class="toasts"></div>
+<div id="announcer" class="sr-only" aria-live="polite"></div>
+</body>
+</html>
