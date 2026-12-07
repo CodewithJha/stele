@@ -326,6 +326,9 @@ static int sr_open(resmgr_context_t *ctp, io_open_t *msg, void *handle, void *ex
     IOFUNC_NOTIFY_INIT(o->notify);
     iofunc_attr_init(o->attr, S_IFREG | 0644, NULL, NULL);
     attr_fill(o->attr, node, kind);
+    /* O_EXCL was checked above against the tree. iofunc_open() would fail it with EEXIST for
+     * the object that was just created, because the attribute it sees is always "existing". */
+    msg->connect.ioflag &= ~(unsigned)O_EXCL;
     rc = iofunc_open(ctp, msg, o->attr, NULL, NULL);
     if (rc != EOK)
         goto out;
@@ -646,6 +649,14 @@ static int sr_write(resmgr_context_t *ctp, io_write_t *msg, sr_ocb_t *o)
     free(buf);
     if (rc) {
         stele_wbatch_free(&wb);
+        if (rc == EFBIG) {
+            /* the size of the whole write was checked above, so this is the value limit */
+            sr_lock();
+            actor(ctp, o);
+            stele_node_path(o->core->node, path, sizeof path);
+            note_limit(ctp, "value", path, o, rc);
+            sr_unlock();
+        }
         return rc;
     }
     stele_wakelist_init(&wake);
