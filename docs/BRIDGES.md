@@ -1,6 +1,6 @@
 # Stele bridges
 
-Status: MQTT bridge **implemented on the host** (2026-12-07): packet codec, bridge logic, command line, tested against an in-process fake broker and a loopback TCP peer; not run against a real broker or on QNX. QPP mirror (§4) **not implemented** (stretch). Where the code differs from this text, see [DECISIONS](DECISIONS.md) D-19 to D-34.
+Status: MQTT bridge **implemented on the host** (2026-12-07): packet codec, bridge logic, command line, tested against an in-process fake broker and a loopback TCP peer. On a QNX 8.0 guest T-BRG-001 to 008, 033 and 034 pass against a test broker written for this project (10 of 10, [brg-final.tap](evidence/bridge/brg-final.tap)); it has not run against a real Mosquitto broker. Phase H: `-e` sends the `br` and `map` events (D-91) and one directory can hold exported and inbound objects through `object =` (D-92). QPP mirror (§4) **not implemented** (stretch). Where the code differs from this text, see [DECISIONS](DECISIONS.md) D-19 to D-34.
 
 `stele-bridge` is the migration half of Stele. Existing 7.1-style programs keep writing to `/pps`. The bridge copies the same state to MQTT, and optionally to QNX's POSIX Publish/Subscribe service (QPP), so new code can consume it the new way. Old and new code can then coexist while a team moves one program at a time.
 

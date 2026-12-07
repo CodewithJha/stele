@@ -1,6 +1,6 @@
 # Stele inspector and replay
 
-Status: **Built on the host** (server, all screens, Replay screen, light theme); the serial transport is not implemented, the rendering budget of section 8 is not measured, and nothing was run against a QNX target. This document specifies what `stele-inspect` and `stele-replay` do: the event stream from the target, the host server, the browser data model, the behaviour of each screen, and the recording format. How the inspector looks (tokens, components, layouts, motion, accessibility) is specified in [DESIGN.md](DESIGN.md), which is the source of truth for every visual decision. This document does not repeat those values.
+Status: **Built on the host** (server, all screens, Replay screen, light theme); the serial transport is not implemented, the rendering budget of section 8 is not measured, and the guest feeds the inspector over UDP (D-76); `stele-bridge -e` sends its `br` and `map` events too (D-91, T-BRG-033 on the guest). This document specifies what `stele-inspect` and `stele-replay` do: the event stream from the target, the host server, the browser data model, the behaviour of each screen, and the recording format. How the inspector looks (tokens, components, layouts, motion, accessibility) is specified in [DESIGN.md](DESIGN.md), which is the source of truth for every visual decision. This document does not repeat those values.
 
 Related: [ARCHITECTURE.md](ARCHITECTURE.md) §11, [PERSISTENCE.md](PERSISTENCE.md) §13, [BRIDGES.md](BRIDGES.md) §8.
 

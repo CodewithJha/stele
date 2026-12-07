@@ -1,6 +1,6 @@
 # Stele roadmap
 
-Status: **In progress; host work and the Day 2 QNX work are done (2026-12-07).** All dates and times are IST (UTC+5:30). Gates G0 and G1 are met and the G2 core tests pass on a QNX 8.0 x86_64 guest under QEMU (TCG): 40 of 40 target conformance tests and 9 of 9 persistence checks ([evidence](evidence/README.md)). All target conformance tests are written (81 of 83 pass, 2 skipped, D-72). Torture ran on QNX in reduced form (D-74): T-PC-010 334 cycles, T-PC-020 34 and T-PC-021 33 QEMU kills, 0 corrupt objects; the UDP event stream reached the host inspector (D-76). Day 4 (2026-12-07): the `secpol` policy compiles and runs in a rebuilt image (D-77), a baked image exists (`qnx/build-image.sh`, D-88), T-LIM, T-SEC, T-RPL and T-BRG-001 to 008 ran on the target (84-line conformance run: 82 pass, 0 fail, 2 skipped), and the codelab target steps ran. Not done: the full 500 and 200 cycle counts, a real power cut, the fuzz campaign, the priority demo and soak, the QPP mirror, a run against real Mosquitto, the 7.1 comparison. The schedule below is the original plan.
+Status: **In progress; host work and the Day 2 QNX work are done (2026-12-07).** All dates and times are IST (UTC+5:30). Gates G0 and G1 are met and the G2 core tests pass on a QNX 8.0 x86_64 guest under QEMU (TCG): 40 of 40 target conformance tests and 9 of 9 persistence checks ([evidence](evidence/README.md)). All target conformance tests are written (84 of 84 pass in the final run, Phase H, D-72, D-93). Torture ran on QNX in reduced form (D-74): T-PC-010 334 cycles, T-PC-020 34 and T-PC-021 33 QEMU kills, 0 corrupt objects; the UDP event stream reached the host inspector (D-76). Day 4 (2026-12-07): the `secpol` policy compiles and runs in a rebuilt image (D-77), a baked image exists (`qnx/build-image.sh`, D-88), T-LIM, T-SEC, T-RPL and T-BRG-001 to 008 ran on the target, and the codelab target steps ran. Phase H (2026-12-07) closed D-84, D-85, D-87 and `?opens` (D-90 to D-93): the final 84-line conformance run has 84 pass, 0 fail, 0 skipped. Not done: the full 500 and 200 cycle counts, a real power cut, the fuzz campaign, the priority demo and soak, the QPP mirror, a run against real Mosquitto, the 7.1 comparison. The schedule below is the original plan.
 
 Key dates:
 
@@ -82,7 +82,7 @@ Exit criteria: `make host test asan` green; T-PC-001 passes on a 1 000-record jo
 | 8 to 10 | 17:00 to 19:00 | `main.c`: options, thread pool, persist thread, signal thread, event emitter (`hello`, `obj`, `w`, `cr`, `rm`, `tr`, `open`, `close`, `wt`, `wk`, `sync`, `j`); `procmgr_ability()` and `-U`; `qnx/stele-start.sh` restart loop | `steled` runs as uid 450; events reach the host |
 | 10 to 12 | 19:00 to 21:00 | Conformance suite v1 on QEMU; first evidence logs (boot, `ls /pps`, `echo`/`cat`, `?wait`, `pidin` showing non-root); update the README evidence map | logs in `docs/evidence/day2/` |
 
-Exit criteria (met 2026-12-07, with `?opens`/`_opens` left out, D-66): T-OBJ, T-WR, T-RD and T-WAIT tests pass on QEMU x86_64; `steled` is non-root; persistence survives an orderly restart and a `kill -9` (manual check); evidence committed.
+Exit criteria (met 2026-12-07; `?opens`/`_opens` were left out then and came in with D-93): T-OBJ, T-WR, T-RD and T-WAIT tests pass on QEMU x86_64; `steled` is non-root; persistence survives an orderly restart and a `kill -9` (manual check); evidence committed.
 
 ### Day 3, Wed Dec 9: bridges, inspector, replay
 
@@ -108,7 +108,9 @@ Exit criteria: an HVAC change made on the target appears on the Board and in `mo
 | 8 to 10 | 17:00 to 19:00 | Codelab draft from [CODELAB-OUTLINE.md](CODELAB-OUTLINE.md) with real outputs (**partly done 2026-12-07**: [codelab/stele-codelab.md](../codelab/stele-codelab.md) has its host steps run; the target steps ran on the guest later, see the Day 4 status); first novelty re-search; final category decision | codelab draft; category chosen |
 | 10 to 12 | 19:00 to 21:00 | Clean-up, README evidence map with line references, optional `aarch64le` build check; start the overnight soak T-SOAK-001 | release candidate |
 
-**Day 4 status (2026-12-07):** done: `qnx/secpol/stele.secpol` with T-SEC tests (compiled, loaded in a `secure` image, `steled` runs as `stele_t`; the policy cannot remove the SDP's default unprivileged abilities, D-78); the T-LIM suite on the target (10 of 10), which found two `steled` bugs that are fixed (D-80, D-81); `qnx/build-image.sh`, `qnx/check-image.sh` and a boot check (D-88); `stele-replay` T-RPL-001 to 005 and `stele-bridge` T-BRG-001 to 008 on the guest (the broker is a test fixture, not Mosquitto, D-86); the codelab target steps with real output (step 9, QPP, not implemented); a full conformance run on the final guest (84 lines, 82 pass, 2 skipped); PPS-COMPAT rows C-26, C-57 and C-58 verified. Done earlier: reduced `kill -9` and QEMU kill torture (D-74). Not done: fuzz campaign, full-count torture, priority demo, soak, QPP mirror, any run against Mosquitto, `-e` events from the real bridge (D-85).
+**Day 4 status (2026-12-07):** done: `qnx/secpol/stele.secpol` with T-SEC tests (compiled, loaded in a `secure` image, `steled` runs as `stele_t`; the policy cannot remove the SDP's default unprivileged abilities, D-78); the T-LIM suite on the target (10 of 10), which found two `steled` bugs that are fixed (D-80, D-81); `qnx/build-image.sh`, `qnx/check-image.sh` and a boot check (D-88); `stele-replay` T-RPL-001 to 005 and `stele-bridge` T-BRG-001 to 008 on the guest (the broker is a test fixture, not Mosquitto, D-86); the codelab target steps with real output (step 9, QPP, not implemented); a full conformance run on the final guest (84 lines, 82 pass, 2 skipped; Phase H reran it with 84 pass, see below); PPS-COMPAT rows C-26, C-57 and C-58 verified. Done earlier: reduced `kill -9` and QEMU kill torture (D-74). Not done: fuzz campaign, full-count torture, priority demo, soak, QPP mirror, any run against Mosquitto.
+
+**Phase H status (2026-12-07):** done: the replay creates missing target directories (D-90, T-RPL-007); `stele-bridge -e` sends `br` and `map` events (D-91, T-BRG-033, UDP from the guest to the host); object-level export for directories with exported and inbound objects (D-92, T-BRG-034); `?opens`, `_opens` and `%@name.r,w` (D-93, T-OPT-001, T-OPT-002). Target reruns on the final build: conformance 84 of 84 ([conformance-final.tap](evidence/target/conformance-final.tap)), T-LIM 10 of 10, T-RPL 6 of 6, T-BRG 10 of 10 ([brg-final.tap](evidence/bridge/brg-final.tap)). Still not done: the items listed in D-94.
 
 Exit criteria: NFR-01 to NFR-05 have numbers (or honest partial numbers); every PPS-COMPAT row has a status that matches the tests; the codelab draft is complete.
 
@@ -174,7 +176,7 @@ If time runs short, features are cut in this order (first line is cut first). Cu
 | 6 | Inspector Subscribers screen | subscriber counts on Board tiles |
 | 7 | MQTT inbound writes | outbound state only |
 | 8 | `.notify` groups | `.all` |
-| 9 | `?opens` and `[i]` item sets | the rest of the option set |
+| 9 | `?opens` (done, D-93) and `[i]` item sets | the rest of the option set |
 | 10 | `?f=` filters | unfiltered delta |
 | 11 | Soak length | whatever duration fits, reported honestly |
 

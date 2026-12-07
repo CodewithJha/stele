@@ -1,0 +1,290 @@
+# broker on port 18830, bridge on the guest at 10.0.2.2:18830
+# change visible on the broker after 0.39 s (includes the ssh round trip)
+# retained topics: ['stele/brg/state/brg/out/status/mode', 'stele/brg/state/brg/out/status/temp_c', 'stele/brg/status']
+## T-BRG-001: broker packets
+{"t": 3.007112907973351, "dir": "in", "type": "CONNECT", "client": "stele-brg", "proto": "MQTT", "level": 4, "flags": 46, "keepalive": 30}
+{"t": 3.007198848994449, "dir": "out", "type": "CONNACK", "client": "stele-brg", "rc": 0}
+{"t": 3.0129467679944355, "dir": "in", "type": "PUBLISH", "client": "stele-brg", "topic": "stele/brg/status", "payload": "online", "qos": 0, "retain": true, "pid": 0, "dup": false}
+{"t": 3.0129777989932336, "dir": "in", "type": "SUBSCRIBE", "client": "stele-brg", "topic": "stele/brg/set/#", "qos": 1, "pid": 27286}
+{"t": 3.013031932990998, "dir": "out", "type": "SUBACK", "client": "stele-brg", "pid": 27286, "granted": [1]}
+{"t": 3.0439957339840475, "dir": "in", "type": "PUBLISH", "client": "stele-brg", "topic": "stele/brg/state/brg/out/status/temp_c", "payload": "22.0", "qos": 1, "retain": true, "pid": 27287, "dup": false}
+{"t": 3.0440715619770344, "dir": "out", "type": "PUBACK", "client": "stele-brg", "pid": 27287}
+{"t": 3.044090689974837, "dir": "in", "type": "PUBLISH", "client": "stele-brg", "topic": "stele/brg/state/brg/out/status/mode", "payload": "auto", "qos": 1, "retain": true, "pid": 27288, "dup": false}
+{"t": 3.044098114973167, "dir": "out", "type": "PUBACK", "client": "stele-brg", "pid": 27288}
+{"t": 4.412839357974008, "dir": "in", "type": "PUBLISH", "client": "stele-brg", "topic": "stele/brg/state/brg/out/status/temp_c", "payload": "23.5", "qos": 1, "retain": true, "pid": 27289, "dup": false}
+{"t": 4.41292436097865, "dir": "out", "type": "PUBACK", "client": "stele-brg", "pid": 27289}
+## T-BRG-001: bridge log
+stele-bridge: PPS available
+stele-bridge: br state=connecting published=0 acked=0 inflight=0 inbound=0 rejected=0 reconnects=0 purges=0
+stele-bridge: br state=connecting published=0 acked=0 inflight=0 inbound=0 rejected=0 reconnects=0 purges=0
+stele-bridge: connected to 10.0.2.2:18830 as stele-brg
+stele-bridge: br state=connected published=0 acked=0 inflight=0 inbound=0 rejected=0 reconnects=0 purges=0
+stele-bridge: resync of 1 objects
+stele-bridge: br state=connected published=2 acked=2 inflight=0 inbound=0 rejected=0 reconnects=0 purges=0
+
+ok 1 - T-BRG-001 a change publishes a retained message on the state topic
+## T-BRG-002: broker packets
+{"t": 2.4966110149980523, "dir": "in", "type": "CONNECT", "client": "stele-brg", "proto": "MQTT", "level": 4, "flags": 46, "keepalive": 30}
+{"t": 2.4967187359870877, "dir": "out", "type": "CONNACK", "client": "stele-brg", "rc": 0}
+{"t": 2.50360636098776, "dir": "in", "type": "PUBLISH", "client": "stele-brg", "topic": "stele/brg/status", "payload": "online", "qos": 0, "retain": true, "pid": 0, "dup": false}
+{"t": 2.503641783987405, "dir": "in", "type": "SUBSCRIBE", "client": "stele-brg", "topic": "stele/brg/set/#", "qos": 1, "pid": 4327}
+{"t": 2.5036915939999744, "dir": "out", "type": "SUBACK", "client": "stele-brg", "pid": 4327, "granted": [1]}
+{"t": 2.5292192570050247, "dir": "in", "type": "PUBLISH", "client": "stele-brg", "topic": "stele/brg/state/brg/out/status/temp_c", "payload": "22.0", "qos": 0, "retain": true, "pid": 0, "dup": false}
+{"t": 2.52924098999938, "dir": "in", "type": "PUBLISH", "client": "stele-brg", "topic": "stele/brg/state/brg/out/status/mode", "payload": "auto", "qos": 0, "retain": true, "pid": 0, "dup": false}
+{"t": 3.9048900440102443, "dir": "in", "type": "PUBLISH", "client": "stele-brg", "topic": "stele/brg/state/brg/out/status/temp_c", "payload": "24.0", "qos": 0, "retain": true, "pid": 0, "dup": false}
+## T-BRG-002: bridge log
+stele-bridge: PPS available
+stele-bridge: br state=connecting published=0 acked=0 inflight=0 inbound=0 rejected=0 reconnects=0 purges=0
+stele-bridge: br state=connecting published=0 acked=0 inflight=0 inbound=0 rejected=0 reconnects=0 purges=0
+stele-bridge: connected to 10.0.2.2:18830 as stele-brg
+stele-bridge: br state=connected published=0 acked=0 inflight=0 inbound=0 rejected=0 reconnects=0 purges=0
+stele-bridge: resync of 1 objects
+stele-bridge: br state=connected published=2 acked=0 inflight=0 inbound=0 rejected=0 reconnects=0 purges=0
+
+ok 2 - T-BRG-002 QoS 0 publishing
+# bridge reports inflight=16 with the window full
+## T-BRG-003: broker packets
+{"t": 2.7533579290029593, "dir": "in", "type": "CONNECT", "client": "stele-brg", "proto": "MQTT", "level": 4, "flags": 46, "keepalive": 30}
+{"t": 2.75342102398281, "dir": "out", "type": "CONNACK", "client": "stele-brg", "rc": 0}
+{"t": 2.761520150001161, "dir": "in", "type": "PUBLISH", "client": "stele-brg", "topic": "stele/brg/status", "payload": "online", "qos": 0, "retain": true, "pid": 0, "dup": false}
+{"t": 2.761540943, "dir": "in", "type": "SUBSCRIBE", "client": "stele-brg", "topic": "stele/brg/set/#", "qos": 1, "pid": 26961}
+{"t": 2.7615795739984605, "dir": "out", "type": "SUBACK", "client": "stele-brg", "pid": 26961, "granted": [1]}
+{"t": 2.7960608069843147, "dir": "in", "type": "PUBLISH", "client": "stele-brg", "topic": "stele/brg/state/brg/out/status/temp_c", "payload": "22.0", "qos": 1, "retain": true, "pid": 26962, "dup": false}
+{"t": 2.796133349009324, "dir": "out", "type": "PUBACK", "client": "stele-brg", "pid": 26962}
+{"t": 4.838056492008036, "dir": "in", "type": "PUBLISH", "client": "stele-brg", "topic": "stele/brg/state/brg/out/big/a00", "payload": "v0", "qos": 1, "retain": true, "pid": 26963, "dup": false}
+{"t": 4.838084374991013, "dir": "in", "type": "PUBLISH", "client": "stele-brg", "topic": "stele/brg/state/brg/out/big/a01", "payload": "v1", "qos": 1, "retain": true, "pid": 26964, "dup": false}
+{"t": 4.838091771991458, "dir": "in", "type": "PUBLISH", "client": "stele-brg", "topic": "stele/brg/state/brg/out/big/a02", "payload": "v2", "qos": 1, "retain": true, "pid": 26965, "dup": false}
+{"t": 4.838096600986319, "dir": "in", "type": "PUBLISH", "client": "stele-brg", "topic": "stele/brg/state/brg/out/big/a03", "payload": "v3", "qos": 1, "retain": true, "pid": 26966, "dup": false}
+{"t": 4.838102192006772, "dir": "in", "type": "PUBLISH", "client": "stele-brg", "topic": "stele/brg/state/brg/out/big/a04", "payload": "v4", "qos": 1, "retain": true, "pid": 26967, "dup": false}
+{"t": 4.838107271993067, "dir": "in", "type": "PUBLISH", "client": "stele-brg", "topic": "stele/brg/state/brg/out/big/a05", "payload": "v5", "qos": 1, "retain": true, "pid": 26968, "dup": false}
+{"t": 4.838112759985961, "dir": "in", "type": "PUBLISH", "client": "stele-brg", "topic": "stele/brg/state/brg/out/big/a06", "payload": "v6", "qos": 1, "retain": true, "pid": 26969, "dup": false}
+{"t": 4.838116912986152, "dir": "in", "type": "PUBLISH", "client": "stele-brg", "topic": "stele/brg/state/brg/out/big/a07", "payload": "v7", "qos": 1, "retain": true, "pid": 26970, "dup": false}
+{"t": 4.838121295004385, "dir": "in", "type": "PUBLISH", "client": "stele-brg", "topic": "stele/brg/state/brg/out/big/a08", "payload": "v8", "qos": 1, "retain": true, "pid": 26971, "dup": false}
+{"t": 4.838130568008637, "dir": "in", "type": "PUBLISH", "client": "stele-brg", "topic": "stele/brg/state/brg/out/big/a09", "payload": "v9", "qos": 1, "retain": true, "pid": 26972, "dup": false}
+{"t": 4.83813525000005, "dir": "in", "type": "PUBLISH", "client": "stele-brg", "topic": "stele/brg/state/brg/out/big/a10", "payload": "v10", "qos": 1, "retain": true, "pid": 26973, "dup": false}
+{"t": 4.8381391529983375, "dir": "in", "type": "PUBLISH", "client": "stele-brg", "topic": "stele/brg/state/brg/out/big/a11", "payload": "v11", "qos": 1, "retain": true, "pid": 26974, "dup": false}
+{"t": 4.838143002009019, "dir": "in", "type": "PUBLISH", "client": "stele-brg", "topic": "stele/brg/state/brg/out/big/a12", "payload": "v12", "qos": 1, "retain": true, "pid": 26975, "dup": false}
+{"t": 4.838147603994003, "dir": "in", "type": "PUBLISH", "client": "stele-brg", "topic": "stele/brg/state/brg/out/big/a13", "payload": "v13", "qos": 1, "retain": true, "pid": 26976, "dup": false}
+{"t": 4.838151379983174, "dir": "in", "type": "PUBLISH", "client": "stele-brg", "topic": "stele/brg/state/brg/out/big/a14", "payload": "v14", "qos": 1, "retain": true, "pid": 26977, "dup": false}
+{"t": 4.838156902987976, "dir": "in", "type": "PUBLISH", "client": "stele-brg", "topic": "stele/brg/state/brg/out/big/a15", "payload": "v15", "qos": 1, "retain": true, "pid": 26978, "dup": false}
+{"t": 9.345557066990295, "dir": "out", "type": "PUBACK", "client": "stele-brg", "pid": 26963}
+{"t": 9.345577166008297, "dir": "out", "type": "PUBACK", "client": "stele-brg", "pid": 26964}
+{"t": 9.34558746300172, "dir": "out", "type": "PUBACK", "client": "stele-brg", "pid": 26965}
+{"t": 9.345596230996307, "dir": "out", "type": "PUBACK", "client": "stele-brg", "pid": 26966}
+{"t": 9.34560466799303, "dir": "out", "type": "PUBACK", "client": "stele-brg", "pid": 26967}
+{"t": 9.345612311008153, "dir": "out", "type": "PUBACK", "client": "stele-brg", "pid": 26968}
+{"t": 9.345620706008049, "dir": "out", "type": "PUBACK", "client": "stele-brg", "pid": 26969}
+{"t": 9.345628837996628, "dir": "out", "type": "PUBACK", "client": "stele-brg", "pid": 26970}
+{"t": 9.345636965997983, "dir": "out", "type": "PUBACK", "client": "stele-brg", "pid": 26971}
+{"t": 9.345645847002743, "dir": "out", "type": "PUBACK", "client": "stele-brg", "pid": 26972}
+{"t": 9.34565498700249, "dir": "out", "type": "PUBACK", "client": "stele-brg", "pid": 26973}
+{"t": 9.345663921994856, "dir": "out", "type": "PUBACK", "client": "stele-brg", "pid": 26974}
+{"t": 9.345671963994391, "dir": "out", "type": "PUBACK", "client": "stele-brg", "pid": 26975}
+{"t": 9.345680022990564, "dir": "out", "type": "PUBACK", "client": "stele-brg", "pid": 26976}
+{"t": 9.345687772991369, "dir": "out", "type": "PUBACK", "client": "stele-brg", "pid": 26977}
+{"t": 9.345696258009411, "dir": "out", "type": "PUBACK", "client": "stele-brg", "pid": 26978}
+{"t": 9.350873282004613, "dir": "in", "type": "PUBLISH", "client": "stele-brg", "topic": "stele/brg/state/brg/out/big/a16", "payload": "v16", "qos": 1, "retain": true, "pid": 26979, "dup": false}
+{"t": 9.350920911005232, "dir": "out", "type": "PUBACK", "client": "stele-brg", "pid": 26979}
+{"t": 9.350931758992374, "dir": "in", "type": "PUBLISH", "client": "stele-brg", "topic": "stele/brg/state/brg/out/big/a17", "payload": "v17", "qos": 1, "retain": true, "pid": 26980, "dup": false}
+{"t": 9.350936306989752, "dir": "out", "type": "PUBACK", "client": "stele-brg", "pid": 26980}
+{"t": 9.350940809992608, "dir": "in", "type": "PUBLISH", "client": "stele-brg", "topic": "stele/brg/state/brg/out/big/a18", "payload": "v18", "qos": 1, "retain": true, "pid": 26981, "dup": false}
+{"t": 9.350944128003903, "dir": "out", "type": "PUBACK", "client": "stele-brg", "pid": 26981}
+{"t": 9.35094770800788, "dir": "in", "type": "PUBLISH", "client": "stele-brg", "topic": "stele/brg/state/brg/out/big/a19", "payload": "v19", "qos": 1, "retain": true, "pid": 26982, "dup": false}
+{"t": 9.350953810993815, "dir": "out", "type": "PUBACK", "client": "stele-brg", "pid": 26982}
+{"t": 9.350957738002762, "dir": "in", "type": "PUBLISH", "client": "stele-brg", "topic": "stele/brg/state/brg/out/big/a20", "payload": "v20", "qos": 1, "retain": true, "pid": 26983, "dup": false}
+{"t": 9.35096128701116, "dir": "out", "type": "PUBACK", "client": "stele-brg", "pid": 26983}
+{"t": 9.350964855984785, "dir": "in", "type": "PUBLISH", "client": "stele-brg", "topic": "stele/brg/state/brg/out/big/a21", "payload": "v21", "qos": 1, "retain": true, "pid": 26984, "dup": false}
+{"t": 9.350966723985039, "dir": "out", "type": "PUBACK", "client": "stele-brg", "pid": 26984}
+{"t": 9.35097009598394, "dir": "in", "type": "PUBLISH", "client": "stele-brg", "topic": "stele/brg/state/brg/out/big/a22", "payload": "v22", "qos": 1, "retain": true, "pid": 26985, "dup": false}
+{"t": 9.350972043001093, "dir": "out", "type": "PUBACK", "client": "stele-brg", "pid": 26985}
+{"t": 9.3509763230104, "dir": "in", "type": "PUBLISH", "client": "stele-brg", "topic": "stele/brg/state/brg/out/big/a23", "payload": "v23", "qos": 1, "retain": true, "pid": 26986, "dup": false}
+{"t": 9.350979195995023, "dir": "out", "type": "PUBACK", "client": "stele-brg", "pid": 26986}
+{"t": 9.350982078991365, "dir": "in", "type": "PUBLISH", "client": "stele-brg", "topic": "stele/brg/state/brg/out/big/a24", "payload": "v24", "qos": 1, "retain": true, "pid": 26987, "dup": false}
+{"t": 9.350983851996716, "dir": "out", "type": "PUBACK", "client": "stele-brg", "pid": 26987}
+{"t": 9.350986720004585, "dir": "in", "type": "PUBLISH", "client": "stele-brg", "topic": "stele/brg/state/brg/out/big/a25", "payload": "v25", "qos": 1, "retain": true, "pid": 26988, "dup": false}
+{"t": 9.350988325983053, "dir": "out", "type": "PUBACK", "client": "stele-brg", "pid": 26988}
+{"t": 9.350991049985169, "dir": "in", "type": "PUBLISH", "client": "stele-brg", "topic": "stele/brg/state/brg/out/big/a26", "payload": "v26", "qos": 1, "retain": true, "pid": 26989, "dup": false}
+{"t": 9.35099268599879, "dir": "out", "type": "PUBACK", "client": "stele-brg", "pid": 26989}
+{"t": 9.350995615997817, "dir": "in", "type": "PUBLISH", "client": "stele-brg", "topic": "stele/brg/state/brg/out/big/a27", "payload": "v27", "qos": 1, "retain": true, "pid": 26990, "dup": false}
+{"t": 9.35099709298811, "dir": "out", "type": "PUBACK", "client": "stele-brg", "pid": 26990}
+{"t": 9.350999866001075, "dir": "in", "type": "PUBLISH", "client": "stele-brg", "topic": "stele/brg/state/brg/out/big/a28", "payload": "v28", "qos": 1, "retain": true, "pid": 26991, "dup": false}
+{"t": 9.351001547998749, "dir": "out", "type": "PUBACK", "client": "stele-brg", "pid": 26991}
+{"t": 9.351013089995831, "dir": "in", "type": "PUBLISH", "client": "stele-brg", "topic": "stele/brg/state/brg/out/big/a29", "payload": "v29", "qos": 1, "retain": true, "pid": 26992, "dup": false}
+{"t": 9.351014971995028, "dir": "out", "type": "PUBACK", "client": "stele-brg", "pid": 26992}
+## T-BRG-003: bridge log
+stele-bridge: PPS available
+stele-bridge: br state=connecting published=0 acked=0 inflight=0 inbound=0 rejected=0 reconnects=0 purges=0
+stele-bridge: br state=connecting published=0 acked=0 inflight=0 inbound=0 rejected=0 reconnects=0 purges=0
+stele-bridge: connected to 10.0.2.2:18830 as stele-brg
+stele-bridge: br state=connected published=0 acked=0 inflight=0 inbound=0 rejected=0 reconnects=0 purges=0
+stele-bridge: resync of 1 objects
+stele-bridge: br state=connected published=1 acked=1 inflight=0 inbound=0 rejected=0 reconnects=0 purges=0
+stele-bridge: br state=connected published=17 acked=1 inflight=16 inbound=0 rejected=0 reconnects=0 purges=0
+stele-bridge: br state=connected published=31 acked=17 inflight=14 inbound=0 rejected=0 reconnects=0 purges=0
+
+ok 3 - T-BRG-003 QoS 1 publishing with PUBACK and a 16-message window
+## T-BRG-004: broker packets
+{"t": 2.584927099000197, "dir": "in", "type": "CONNECT", "client": "stele-brg", "proto": "MQTT", "level": 4, "flags": 46, "keepalive": 30}
+{"t": 2.5849952429998666, "dir": "out", "type": "CONNACK", "client": "stele-brg", "rc": 0}
+{"t": 2.590653557999758, "dir": "in", "type": "PUBLISH", "client": "stele-brg", "topic": "stele/brg/status", "payload": "online", "qos": 0, "retain": true, "pid": 0, "dup": false}
+{"t": 2.5906791829911526, "dir": "in", "type": "SUBSCRIBE", "client": "stele-brg", "topic": "stele/brg/set/#", "qos": 1, "pid": 14611}
+{"t": 2.590728492999915, "dir": "out", "type": "SUBACK", "client": "stele-brg", "pid": 14611, "granted": [1]}
+{"t": 2.6040980530087836, "dir": "in", "type": "PUBLISH", "client": "stele-brg", "topic": "stele/brg/state/brg/out/status/temp_c", "payload": "22.0", "qos": 1, "retain": true, "pid": 14612, "dup": false}
+{"t": 2.6041496329999063, "dir": "out", "type": "PUBACK", "client": "stele-brg", "pid": 14612}
+{"t": 2.6041592659894377, "dir": "in", "type": "PUBLISH", "client": "stele-brg", "topic": "stele/brg/state/brg/out/status/mode", "payload": "auto", "qos": 1, "retain": true, "pid": 14613, "dup": false}
+{"t": 2.604163314012112, "dir": "out", "type": "PUBACK", "client": "stele-brg", "pid": 14613}
+{"t": 4.009576237993315, "dir": "in", "type": "PUBLISH", "client": "stele-brg", "topic": "stele/brg/state/brg/out/status/mode", "payload": "", "qos": 1, "retain": true, "pid": 14614, "dup": false}
+{"t": 4.009654068009695, "dir": "out", "type": "PUBACK", "client": "stele-brg", "pid": 14614}
+## T-BRG-004: bridge log
+stele-bridge: PPS available
+stele-bridge: br state=connecting published=0 acked=0 inflight=0 inbound=0 rejected=0 reconnects=0 purges=0
+stele-bridge: br state=connecting published=0 acked=0 inflight=0 inbound=0 rejected=0 reconnects=0 purges=0
+stele-bridge: connected to 10.0.2.2:18830 as stele-brg
+stele-bridge: br state=connected published=0 acked=0 inflight=0 inbound=0 rejected=0 reconnects=0 purges=0
+stele-bridge: resync of 1 objects
+stele-bridge: br state=connected published=2 acked=2 inflight=0 inbound=0 rejected=0 reconnects=0 purges=0
+
+ok 4 - T-BRG-004 attribute deletion publishes a zero-length retained payload
+## T-BRG-005: broker packets
+{"t": 3.2533391719916835, "dir": "in", "type": "CONNECT", "client": "stele-brg", "proto": "MQTT", "level": 4, "flags": 46, "keepalive": 30}
+{"t": 3.2534361880098004, "dir": "out", "type": "CONNACK", "client": "stele-brg", "rc": 0}
+{"t": 3.2596991620084736, "dir": "in", "type": "PUBLISH", "client": "stele-brg", "topic": "stele/brg/status", "payload": "online", "qos": 0, "retain": true, "pid": 0, "dup": false}
+{"t": 3.259721269016154, "dir": "in", "type": "SUBSCRIBE", "client": "stele-brg", "topic": "stele/brg/set/#", "qos": 1, "pid": 25956}
+{"t": 3.259744387003593, "dir": "out", "type": "SUBACK", "client": "stele-brg", "pid": 25956, "granted": [1]}
+{"t": 3.28561226700549, "dir": "in", "type": "PUBLISH", "client": "stele-brg", "topic": "stele/brg/state/brg/out/status/temp_c", "payload": "22.0", "qos": 1, "retain": true, "pid": 25957, "dup": false}
+{"t": 3.285677501989994, "dir": "out", "type": "PUBACK", "client": "stele-brg", "pid": 25957}
+{"t": 4.267295980011113, "dir": "out", "type": "PUBLISH", "client": "stele-brg", "topic": "stele/brg/set/brg/in/control/setpoint_c", "payload": "21.5", "qos": 1, "retain": false, "pid": 1}
+{"t": 4.273029865988065, "dir": "in", "type": "PUBACK", "client": "stele-brg", "pid": 1}
+## T-BRG-005: bridge log
+stele-bridge: PPS available
+stele-bridge: br state=connecting published=0 acked=0 inflight=0 inbound=0 rejected=0 reconnects=0 purges=0
+stele-bridge: br state=connecting published=0 acked=0 inflight=0 inbound=0 rejected=0 reconnects=0 purges=0
+stele-bridge: connected to 10.0.2.2:18830 as stele-brg
+stele-bridge: br state=connected published=0 acked=0 inflight=0 inbound=0 rejected=0 reconnects=0 purges=0
+stele-bridge: resync of 1 objects
+stele-bridge: br state=connected published=1 acked=1 inflight=0 inbound=1 rejected=0 reconnects=0 purges=0
+
+ok 5 - T-BRG-005 allowlisted inbound message writes to /pps
+# last br event: {"state": "connected", "published": 1, "acked": 1, "inflight": 0, "inbound": 0, "rejected": 3, "reconnects": 0, "purges": 0, "error": "inbound"}
+## T-BRG-006: broker packets
+{"t": 2.9213589470018633, "dir": "in", "type": "CONNECT", "client": "stele-brg", "proto": "MQTT", "level": 4, "flags": 46, "keepalive": 30}
+{"t": 2.9214362440106925, "dir": "out", "type": "CONNACK", "client": "stele-brg", "rc": 0}
+{"t": 2.9286752800107934, "dir": "in", "type": "PUBLISH", "client": "stele-brg", "topic": "stele/brg/status", "payload": "online", "qos": 0, "retain": true, "pid": 0, "dup": false}
+{"t": 2.9287039570044726, "dir": "in", "type": "SUBSCRIBE", "client": "stele-brg", "topic": "stele/brg/set/#", "qos": 1, "pid": 11982}
+{"t": 2.9287527429987676, "dir": "out", "type": "SUBACK", "client": "stele-brg", "pid": 11982, "granted": [1]}
+{"t": 2.9418791939970106, "dir": "in", "type": "PUBLISH", "client": "stele-brg", "topic": "stele/brg/state/brg/out/status/temp_c", "payload": "22.0", "qos": 1, "retain": true, "pid": 11983, "dup": false}
+{"t": 2.941927214007592, "dir": "out", "type": "PUBACK", "client": "stele-brg", "pid": 11983}
+{"t": 4.835988075006753, "dir": "out", "type": "PUBLISH", "client": "stele-brg", "topic": "stele/brg/set/brg/out/status/temp_c", "payload": "99", "qos": 1, "retain": false, "pid": 1}
+{"t": 4.836088087002281, "dir": "out", "type": "PUBLISH", "client": "stele-brg", "topic": "stele/brg/set/brg/other/thing/x", "payload": "1", "qos": 1, "retain": false, "pid": 2}
+{"t": 4.836106489005033, "dir": "out", "type": "PUBLISH", "client": "stele-brg", "topic": "stele/brg/set/brg/in/control/setpoint_c", "payload": "5\nsecret::x", "qos": 1, "retain": false, "pid": 3}
+{"t": 4.847115482989466, "dir": "in", "type": "PUBACK", "client": "stele-brg", "pid": 1}
+{"t": 4.847134646988707, "dir": "in", "type": "PUBACK", "client": "stele-brg", "pid": 2}
+{"t": 4.847139599994989, "dir": "in", "type": "PUBACK", "client": "stele-brg", "pid": 3}
+## T-BRG-006: bridge log
+stele-bridge: PPS available
+stele-bridge: br state=connecting published=0 acked=0 inflight=0 inbound=0 rejected=0 reconnects=0 purges=0
+stele-bridge: br state=connecting published=0 acked=0 inflight=0 inbound=0 rejected=0 reconnects=0 purges=0
+stele-bridge: connected to 10.0.2.2:18830 as stele-brg
+stele-bridge: br state=connected published=0 acked=0 inflight=0 inbound=0 rejected=0 reconnects=0 purges=0
+stele-bridge: resync of 1 objects
+stele-bridge: br state=connected published=1 acked=1 inflight=0 inbound=0 rejected=0 reconnects=0 purges=0
+stele-bridge: inbound rejected: not allowlisted (stele/brg/set/brg/out/status/temp_c)
+stele-bridge: inbound rejected: not allowlisted (stele/brg/set/brg/other/thing/x)
+stele-bridge: inbound rejected: payload has a newline or NUL (stele/brg/set/brg/in/control/setpoint_c)
+stele-bridge: br state=connected published=1 acked=1 inflight=0 inbound=0 rejected=3 reconnects=0 purges=0 error=inbound rejected: payload has a newline or NUL (stele/brg/set/brg/in/control/setpoint_c)
+
+ok 6 - T-BRG-006 non-allowlisted inbound message is rejected and counted
+# broker down (connections accepted and closed); waiting 80 s
+# connection attempts seen at (s after the outage began): [1.2, 3.1, 6.7, 13.4, 29.0, 59.5]
+# broker restarted 80 s after it went down
+# bridge connected 10.3 s after the broker came back
+## T-BRG-007/008: broker packets
+{"t": 10.25417306998861, "dir": "in", "type": "CONNECT", "client": "stele-brg", "proto": "MQTT", "level": 4, "flags": 46, "keepalive": 30}
+{"t": 10.25426586897811, "dir": "out", "type": "CONNACK", "client": "stele-brg", "rc": 0}
+{"t": 10.263536307000322, "dir": "in", "type": "PUBLISH", "client": "stele-brg", "topic": "stele/brg/status", "payload": "online", "qos": 0, "retain": true, "pid": 0, "dup": false}
+{"t": 10.263584491971415, "dir": "in", "type": "SUBSCRIBE", "client": "stele-brg", "topic": "stele/brg/set/#", "qos": 1, "pid": 351}
+{"t": 10.263623678998556, "dir": "out", "type": "SUBACK", "client": "stele-brg", "pid": 351, "granted": [1]}
+{"t": 10.440306224976666, "dir": "in", "type": "PUBLISH", "client": "stele-brg", "topic": "stele/brg/state/brg/out/status/temp_c", "payload": "22.0", "qos": 1, "retain": true, "pid": 352, "dup": false}
+{"t": 10.440371641976526, "dir": "out", "type": "PUBACK", "client": "stele-brg", "pid": 352}
+{"t": 10.440385308000259, "dir": "in", "type": "PUBLISH", "client": "stele-brg", "topic": "stele/brg/state/brg/out/status/mode", "payload": "auto", "qos": 1, "retain": true, "pid": 353, "dup": false}
+{"t": 10.440398331993492, "dir": "out", "type": "PUBACK", "client": "stele-brg", "pid": 353}
+{"t": 10.440406802983489, "dir": "in", "type": "PUBLISH", "client": "stele-brg", "topic": "stele/brg/state/brg/out/zone/temp_c", "payload": "20.8", "qos": 1, "retain": true, "pid": 354, "dup": false}
+{"t": 10.440416391997132, "dir": "out", "type": "PUBACK", "client": "stele-brg", "pid": 354}
+## T-BRG-007/008: bridge log
+stele-bridge: PPS available
+stele-bridge: br state=connecting published=0 acked=0 inflight=0 inbound=0 rejected=0 reconnects=0 purges=0
+stele-bridge: br state=connecting published=0 acked=0 inflight=0 inbound=0 rejected=0 reconnects=0 purges=0
+stele-bridge: connected to 10.0.2.2:18830 as stele-brg
+stele-bridge: br state=connected published=0 acked=0 inflight=0 inbound=0 rejected=0 reconnects=0 purges=0
+stele-bridge: resync of 2 objects
+stele-bridge: br state=connected published=3 acked=3 inflight=0 inbound=0 rejected=0 reconnects=0 purges=0
+stele-bridge: MQTT connection lost: connection closed by broker; retry in 1160 ms
+stele-bridge: br state=backoff published=3 acked=3 inflight=0 inbound=0 rejected=0 reconnects=0 purges=0 error=connection closed by broker
+stele-bridge: br state=connecting published=3 acked=3 inflight=0 inbound=0 rejected=0 reconnects=0 purges=0 error=connection closed by broker
+stele-bridge: MQTT connection lost: connection closed by broker; retry in 1942 ms
+stele-bridge: br state=backoff published=3 acked=3 inflight=0 inbound=0 rejected=0 reconnects=0 purges=0 error=connection closed by broker
+stele-bridge: br state=connecting published=3 acked=3 inflight=0 inbound=0 rejected=0 reconnects=0 purges=0 error=connection closed by broker
+stele-bridge: MQTT connection lost: connection closed by broker; retry in 3608 ms
+stele-bridge: br state=backoff published=3 acked=3 inflight=0 inbound=0 rejected=0 reconnects=0 purges=0 error=connection closed by broker
+stele-bridge: br state=connecting published=3 acked=3 inflight=0 inbound=0 rejected=0 reconnects=0 purges=0 error=connection closed by broker
+stele-bridge: MQTT connection lost: connection closed by broker; retry in 6720 ms
+stele-bridge: br state=backoff published=3 acked=3 inflight=0 inbound=0 rejected=0 reconnects=0 purges=0 error=connection closed by broker
+stele-bridge: br state=connecting published=3 acked=3 inflight=0 inbound=0 rejected=0 reconnects=0 purges=0 error=connection closed by broker
+stele-bridge: MQTT connection lost: connection closed by broker; retry in 15600 ms
+stele-bridge: br state=backoff published=3 acked=3 inflight=0 inbound=0 rejected=0 reconnects=0 purges=0 error=connection closed by broker
+stele-bridge: br state=connecting published=3 acked=3 inflight=0 inbound=0 rejected=0 reconnects=0 purges=0 error=connection closed by broker
+stele-bridge: MQTT connection lost: connection closed by broker; retry in 30510 ms
+stele-bridge: br state=backoff published=3 acked=3 inflight=0 inbound=0 rejected=0 reconnects=0 purges=0 error=connection closed by broker
+stele-bridge: br state=connecting published=3 acked=3 inflight=0 inbound=0 rejected=0 reconnects=0 purges=0 error=connection closed by broker
+stele-bridge: MQTT connection lost: connection closed by broker; retry in 30810 ms
+stele-bridge: br state=backoff published=3 acked=3 inflight=0 inbound=0 rejected=0 reconnects=0 purges=0 error=connection closed by broker
+stele-bridge: br state=connecting published=3 acked=3 inflight=0 inbound=0 rejected=0 reconnects=0 purges=0 error=connection closed by broker
+stele-bridge: connected to 10.0.2.2:18830 as stele-brg
+stele-bridge: br state=connected published=3 acked=3 inflight=0 inbound=0 rejected=0 reconnects=1 purges=0
+stele-bridge: resync of 2 objects
+stele-bridge: br state=connected published=6 acked=6 inflight=0 inbound=0 rejected=0 reconnects=1 purges=0
+
+ok 7 - T-BRG-007 broker restart: backoff schedule followed, reconnect succeeds
+ok 8 - T-BRG-008 after reconnect every exported attribute is republished
+## T-BRG-034: broker packets
+{"t": 3.342580252006883, "dir": "in", "type": "CONNECT", "client": "stele-brg", "proto": "MQTT", "level": 4, "flags": 46, "keepalive": 30}
+{"t": 3.342651721002767, "dir": "out", "type": "CONNACK", "client": "stele-brg", "rc": 0}
+{"t": 3.348278958001174, "dir": "in", "type": "PUBLISH", "client": "stele-brg", "topic": "stele/brg/status", "payload": "online", "qos": 0, "retain": true, "pid": 0, "dup": false}
+{"t": 3.348302338999929, "dir": "in", "type": "SUBSCRIBE", "client": "stele-brg", "topic": "stele/brg/set/#", "qos": 1, "pid": 31083}
+{"t": 3.348345182981575, "dir": "out", "type": "SUBACK", "client": "stele-brg", "pid": 31083, "granted": [1]}
+{"t": 3.360949919995619, "dir": "in", "type": "PUBLISH", "client": "stele-brg", "topic": "stele/brg/state/brg/mix/status/temp_c", "payload": "22.0", "qos": 1, "retain": true, "pid": 31084, "dup": false}
+{"t": 3.36098987099831, "dir": "out", "type": "PUBACK", "client": "stele-brg", "pid": 31084}
+{"t": 4.739650701987557, "dir": "in", "type": "PUBLISH", "client": "stele-brg", "topic": "stele/brg/state/brg/mix/status/temp_c", "payload": "", "qos": 1, "retain": true, "pid": 31085, "dup": false}
+{"t": 4.739730072993552, "dir": "out", "type": "PUBACK", "client": "stele-brg", "pid": 31085}
+{"t": 4.842008531995816, "dir": "in", "type": "PUBLISH", "client": "stele-brg", "topic": "stele/brg/state/brg/mix/status/temp_c", "payload": "23.5", "qos": 1, "retain": true, "pid": 31086, "dup": false}
+{"t": 4.842094822000945, "dir": "out", "type": "PUBACK", "client": "stele-brg", "pid": 31086}
+{"t": 6.880860859993845, "dir": "out", "type": "PUBLISH", "client": "stele-brg", "topic": "stele/brg/set/brg/mix/control/setpoint_c", "payload": "19.5", "qos": 1, "retain": false, "pid": 1}
+{"t": 6.89046941298875, "dir": "in", "type": "PUBACK", "client": "stele-brg", "pid": 1}
+{"t": 7.768475188000593, "dir": "out", "type": "PUBLISH", "client": "stele-brg", "topic": "stele/brg/set/brg/mix/status/temp_c", "payload": "99", "qos": 1, "retain": false, "pid": 2}
+{"t": 7.768512445996748, "dir": "out", "type": "PUBLISH", "client": "stele-brg", "topic": "stele/brg/set/brg/mix/other/x", "payload": "9", "qos": 1, "retain": false, "pid": 3}
+{"t": 7.772568802000023, "dir": "in", "type": "PUBACK", "client": "stele-brg", "pid": 2}
+{"t": 7.7785559949988965, "dir": "in", "type": "PUBACK", "client": "stele-brg", "pid": 3}
+## T-BRG-034: bridge log
+stele-bridge: PPS available
+stele-bridge: br state=connecting published=0 acked=0 inflight=0 inbound=0 rejected=0 reconnects=0 purges=0
+stele-bridge: br state=connecting published=0 acked=0 inflight=0 inbound=0 rejected=0 reconnects=0 purges=0
+stele-bridge: connected to 10.0.2.2:18830 as stele-brg
+stele-bridge: br state=connected published=0 acked=0 inflight=0 inbound=0 rejected=0 reconnects=0 purges=0
+stele-bridge: resync of 1 objects
+stele-bridge: br state=connected published=1 acked=1 inflight=0 inbound=0 rejected=0 reconnects=0 purges=0
+stele-bridge: br state=connected published=3 acked=3 inflight=0 inbound=0 rejected=0 reconnects=0 purges=0
+stele-bridge: br state=connected published=3 acked=3 inflight=0 inbound=1 rejected=0 reconnects=0 purges=0
+stele-bridge: inbound rejected: not allowlisted (stele/brg/set/brg/mix/status/temp_c)
+stele-bridge: inbound rejected: not allowlisted (stele/brg/set/brg/mix/other/x)
+stele-bridge: br state=connected published=3 acked=3 inflight=0 inbound=1 rejected=2 reconnects=0 purges=0 error=inbound rejected: not allowlisted (stele/brg/set/brg/mix/other/x)
+
+ok 9 - T-BRG-034 one directory with an exported object and an inbound object
+# T-BRG-033: 7 datagrams from the guest, kinds ['br', 'map'], largest 308 bytes
+# event: {"v":1,"src":"brg/bridge","seq":1,"t":1796680662.663,"k":"br","link":"mqtt","state":"connecting","broker":"10.0.2.2:18830","client_id":"stele-brg","root":null,"published":0,"acked":0,"inflight":0,"inbound":0,"rejected":0,"reconnects":0,"purges":0,"type_conflicts":0,"stale":0,"last_error":null,"backoff_s":0}
+# event: {"v":1,"src":"brg/bridge","seq":2,"t":1796680662.671,"k":"br","link":"mqtt","state":"connecting","broker":"10.0.2.2:18830","client_id":"stele-brg","root":null,"published":0,"acked":0,"inflight":0,"inbound":0,"rejected":0,"reconnects":0,"purges":0,"type_conflicts":0,"stale":0,"last_error":null,"backoff_s":0}
+# event: {"v":1,"src":"brg/bridge","seq":3,"t":1796680662.679,"k":"br","link":"mqtt","state":"connected","broker":"10.0.2.2:18830","client_id":"stele-brg","root":null,"published":0,"acked":0,"inflight":0,"inbound":0,"rejected":0,"reconnects":0,"purges":0,"type_conflicts":0,"stale":0,"last_error":null,"backoff_s":0}
+# event: {"v":1,"src":"brg/bridge","seq":4,"t":1796680662.698,"k":"map","p":"/pps/brg/out/status","attr":"temp_c","topic":"stele/brg/state/brg/out/status/temp_c","retain":true,"qos":1,"qpp_type":null}
+# event: {"v":1,"src":"brg/bridge","seq":5,"t":1796680662.698,"k":"map","p":"/pps/brg/out/status","attr":"mode","topic":"stele/brg/state/brg/out/status/mode","retain":true,"qos":1,"qpp_type":null}
+# event: {"v":1,"src":"brg/bridge","seq":6,"t":1796680663.744,"k":"br","link":"mqtt","state":"connected","broker":"10.0.2.2:18830","client_id":"stele-brg","root":null,"published":2,"acked":2,"inflight":0,"inbound":0,"rejected":0,"reconnects":0,"purges":0,"type_conflicts":0,"stale":0,"last_error":null,"backoff_s":0}
+# event: {"v":1,"src":"brg/bridge","seq":7,"t":1796680664.176,"k":"br","link":"mqtt","state":"off","broker":"10.0.2.2:18830","client_id":"stele-brg","root":null,"published":2,"acked":2,"inflight":0,"inbound":0,"rejected":0,"reconnects":0,"purges":0,"type_conflicts":0,"stale":0,"last_error":null,"backoff_s":0}
+ok 10 - T-BRG-033 the bridge sends its br and map events to the host over UDP

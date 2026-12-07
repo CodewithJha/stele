@@ -27,6 +27,10 @@ This folder will hold raw output from real runs of Stele on QNX SDP 8.0 (QEMU x8
 | `target/powercut-always-2026-12-07.log`, `target/powercut-group50-2026-12-07.log` (and `-run1`) | T-PC-020 and T-PC-021 by killing the QEMU process: 18 and 17 cycles, plus 16 and 16 in run 1 (ended by the vmdk descriptor problem, D-75) | Dec 7 (done) |
 | `target/torture-verifier-negative-2026-12-07.log` | the verifier reporting a fake acknowledged write as lost | Dec 7 (done) |
 | `target/udp-events-2026-12-07.sse`, `target/udp-events-restart-2026-12-07.sse` | raw `/api/events` output of the host inspector fed by the guest over UDP | Dec 7 (done) |
+| `target/conformance-final.tap` | Phase H: the full runner on the final build, 84 lines, 84 pass, 0 fail, 0 skip (T-OPT-001 and T-OPT-002 now run) | Dec 7 (done) |
+| `target/lim-final.tap`, `target/rpl-final.tap`, `target/rpl-phaseh.tap` | Phase H: `lim.sh` 10 of 10; `rpl.sh` 6 of 6 (adds T-RPL-007); `rpl-phaseh.tap` is the same suite before `?opens` was added | Dec 7 (done) |
+| `bridge/brg-final.tap`, `bridge/brg-final-packets.log` | Phase H: `brg_target.py --long`, 10 of 10 (T-BRG-001 to 008, 034, 033) | Dec 7 (done) |
+| `bridge/brg-phaseh.tap`, `bridge/brg-phaseh-packets.log`, `bridge/brg-events-phaseh.tap`, `bridge/brg-events-phaseh-packets.log` | Phase H runs taken when T-BRG-034 and T-BRG-033 were added (the SDP line in the `brg-phaseh.tap` header is wrong, `qcc` was not on the path; `brg-final.tap` has it right) | Dec 7 (done) |
 | `target/conformance-day4.tap` | the full runner on the final guest: 84 lines, 82 pass, 0 fail, 2 skip | Dec 7 (done) |
 | `target/lim-day4.tap` | `tests/conformance/lim.sh`: T-LIM-001 to 010, 10 of 10 | Dec 7 (done) |
 | `target/rpl-day4.tap` | `tests/conformance/rpl.sh`: T-RPL-001 to 005 against a real `/pps` | Dec 7 (done) |
@@ -34,6 +38,7 @@ This folder will hold raw output from real runs of Stele on QNX SDP 8.0 (QEMU x8
 | `secpol/` | `secpolcompile.log` (compile and the negative check), `generated-open.secpol` (rules from `secpolgenerate` in an open image), `secure-image.secpol` (the policy of the secure image), `secpol-dump-secure.log` (`secpol` dumps and `pidin -f an_` on the guest), `sec-nopolicy.tap` and `sec-secure.tap` (T-SEC-003/004/006 to 009) | Dec 7 (done) |
 | `image/boot-check-nopolicy.tap`, `image/boot-check-secure.tap` | `qnx/check-image.sh`: steled running from boot, uid 450, abilities, restart after `kill -9`, security type | Dec 7 (done) |
 | `codelab/step1-boot.log` to `step8-inbound.log` (+ `target-steps.sh`, `step7-broker-full.log`) | codelab target steps with real output; step 9 (QPP) not run | Dec 7 (done) |
+| `phaseh/` | Phase H: `make clean && make host test asan`, `make CC=clang host test` (204 run, 201 pass, 0 fail, 3 skip each) and the clean `make qnx` build | Dec 7 (done) |
 | `day4/` | final `make host test asan` and `make CC=clang host test` counts and the `make qnx` build | Dec 7 (done) |
 | `ui/board-guest.png` | the Board fed by the real guest (live pill, no simulator banner) | Dec 7 (done) |
 | `day3/mqtt-roundtrip.log` | `mosquitto_sub` and `mosquitto_pub` session with the bridge | not done: Mosquitto is not installed; see `bridge/` and `codelab/step7-mqtt.log` for the test broker run |

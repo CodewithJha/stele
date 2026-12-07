@@ -253,7 +253,7 @@ As run (T-BRG-001 to T-BRG-008, [evidence/bridge/](evidence/bridge/)):
 python3 tests/conformance/brg_target.py --long --key ~/.ssh/stele_vm_key --log OUT.log   # host; guest on port 2222
 ```
 
-An inbound path must not be inside an exported directory (D-87), and `-e` sends the bridge's `br` and `map` events (D-91).
+An inbound path must not be inside an exported directory unless the exports there are `object =` entries that do not cover it (D-92), and `-e` sends the bridge's `br` and `map` events (D-91).
 
 ### 7.4 Replay, limits and security tests on the guest
 

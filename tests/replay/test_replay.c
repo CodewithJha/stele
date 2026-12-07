@@ -618,6 +618,7 @@ static void rpl_007(void)
     snprintf(rm[0].to, sizeof rm[0].to, "%s", to);
 
     CHECK_EQ(rpl_setup(&x, REC, 0, 0), 0);
+    stele_free(x.target.ctx);
     x.target = px;
     x.o.remaps = rm;
     x.o.nremaps = 1;

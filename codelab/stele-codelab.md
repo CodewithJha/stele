@@ -382,6 +382,8 @@ cat /pps/demo/hvac/control                                                      
 
 Real output ([step8-inbound.log](../docs/evidence/codelab/step8-inbound.log)): the setpoint was `21.0` before and is `23.0` after, and the bridge counted one inbound message (`inbound=1`).
 
+The two configs were needed because the bridge refused an inbound path inside an exported directory (D-87). Since D-92 one config can export `object = /pps/demo/hvac/status` and allow `/pps/demo/hvac/control` inbound (BRIDGES section 5). That combined config is covered by T-BRG-034 on the guest ([brg-final.tap](../docs/evidence/bridge/brg-final.tap)); the codelab step itself was not re-run with it.
+
 ```text
 @control                          @control
 setpoint_c:n:21.0     -->         setpoint_c:n:23.0
