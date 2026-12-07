@@ -68,13 +68,24 @@ start_steled() {
 
 stop_steled() {
     [ -n "$SPID" ] || return 0
-    slay -s TERM -m "$SPID" > /dev/null 2>&1
+    slay -s TERM "$SPID" > /dev/null 2>&1
     i=0
     while [ $i -lt 50 ] && [ -e "$MNT/.all" ]; do sleep 0.2; i=$((i + 1)); done
     SPID=
 }
 
 trap 'stop_steled; rm -rf "$T"' EXIT
+
+sk=0
+skip() { n=$((n + 1)); sk=$((sk + 1)); echo "ok $n - $1 # SKIP $2"; }
+
+# stop and start steled again without wiping the state directory (T-OPT-005, T-QUAL-001..003)
+restart_steled() {
+    stop_steled
+    rm -f "$EV"
+    launch_steled "$T/steled.log" -m "$MNT" -p "$PD" -e "file:$EV"
+    [ -e "$MNT/.all" ] || { echo "Bail out! steled did not re-attach $MNT"; cat "$T/steled.log"; exit 1; }
+}
 
 # bg_after SECONDS cmd... : run a command in the background after a delay
 bg_after() { d=$1; shift; ( sleep "$d"; "$@" ) > /dev/null 2>&1 & }
@@ -483,6 +494,639 @@ t_ion_005() {
     want "fd1 drained, fd2 not" "fd1=0 fd2=1" "$(head -n 1 "$T/o")"
 }
 
+# ---- T-DELTA --------------------------------------------------------------
+
+t_delta_001() {
+    "$PROBE" script > "$T/o" 2> /dev/null <<EOF
+open W wc $MNT/dl1
+write W a:n:1\nb:n:2\n
+open R r $MNT/dl1?delta
+read R
+EOF
+    printf '%s\n' '[R read]' '@dl1' 'a:n:1' 'b:n:2' > "$T/exp"
+    cmp -s "$T/exp" "$T/o" || { WHY=$(cat "$T/o"); return 1; }
+}
+
+t_delta_002() {
+    "$PROBE" script > "$T/o" 2> /dev/null <<EOF
+open W wc $MNT/dl2
+write W a:n:1\n
+open R r $MNT/dl2?delta
+read R
+write W b:n:2\n
+read R
+EOF
+    printf '%s\n' '[R read]' '@dl2' 'a:n:1' '[R read]' '@dl2' 'b:n:2' > "$T/exp"
+    cmp -s "$T/exp" "$T/o" || { WHY=$(cat "$T/o"); return 1; }
+}
+
+t_delta_003() {
+    "$PROBE" script > "$T/o" 2> /dev/null <<EOF
+open W wc $MNT/dl3
+write W a:n:1\nb:n:2\n
+open R r $MNT/dl3?delta
+read R
+write W -b\n
+read R
+EOF
+    printf '%s\n' '[R read]' '@dl3' 'a:n:1' 'b:n:2' '[R read]' '@dl3' '-b' > "$T/exp"
+    cmp -s "$T/exp" "$T/o" || { WHY=$(cat "$T/o"); return 1; }
+}
+
+t_delta_004() {
+    "$PROBE" script > "$T/o" 2> /dev/null <<EOF
+open W wc $MNT/dl4
+write W k:n:1\n
+open R r $MNT/dl4?delta
+read R
+write W k:n:2\n
+read R
+write W k:n:3\n
+read R
+EOF
+    printf '%s\n' '[R read]' '@dl4' 'k:n:1' '[R read]' '@dl4' 'k:n:2' '[R read]' '@dl4' 'k:n:3' > "$T/exp"
+    cmp -s "$T/exp" "$T/o" || { WHY=$(cat "$T/o"); return 1; }
+}
+
+t_delta_005() {
+    "$PROBE" script > "$T/o" 2> /dev/null <<EOF
+open W wc $MNT/dl5
+write W k:n:0\n
+open R r $MNT/dl5?delta
+read R
+write W k:n:1\n
+write W k:n:2\n
+write W k:n:3\n
+read R
+EOF
+    printf '%s\n' '[R read]' '@dl5' 'k:n:0' '[R read]' '@dl5' 'k:n:1' '@dl5' 'k:n:2' '@dl5' 'k:n:3' > "$T/exp"
+    cmp -s "$T/exp" "$T/o" || { WHY=$(cat "$T/o"); return 1; }
+}
+
+t_delta_006() {
+    cat /dev/null > "$MNT/dl6" || return 1
+    "$PROBE" script > "$T/o" 2> /dev/null <<EOF
+open RW rw $MNT/dl6?delta
+read RW
+write RW s:n:1\n
+read RW
+open W w $MNT/dl6
+write W f:n:2\n
+read RW
+EOF
+    printf '%s\n' '[RW read]' '@dl6' '[RW empty]' '[RW read]' '@dl6' 'f:n:2' > "$T/exp"
+    cmp -s "$T/exp" "$T/o" || { WHY=$(cat "$T/o"); return 1; }
+}
+
+t_delta_007() {
+    v=$(awk 'BEGIN { for (i = 0; i < 700; i++) printf "x" }')
+    "$PROBE" script > "$T/o" 2> /dev/null <<EOF
+open W wc $MNT/dl7
+open R r $MNT/dl7?delta,backlog=1
+read R
+write W v1::$v\n
+write W v2::$v\n
+read R
+EOF
+    grep -q '^|@dl7$' "$T/o" || { WHY="no purge line: $(head -4 "$T/o" | cut -c1-40)"; return 1; }
+    grep -q "v2::$v" "$T/o" || { WHY="full object missing after the purge line"; return 1; }
+    grep -q "v1::$v" "$T/o" || { WHY="full object incomplete after the purge line"; return 1; }
+}
+
+t_delta_008() {
+    cat /dev/null > "$MNT/dl8" || return 1
+    "$PROBE" script > "$T/o" 2> /dev/null <<EOF
+open RD r $MNT/dl8?delta
+open RF r $MNT/dl8
+read RD
+read RF
+open W w $MNT/dl8
+write W x:n:1\ny:n:2\n
+read RD
+read RF
+write W z:n:3\n
+read RD
+read RF
+EOF
+    printf '%s\n' '[RD read]' '@dl8' '[RF read]' '@dl8' \
+        '[RD read]' '@dl8' 'x:n:1' 'y:n:2' '[RF read]' '@dl8' 'x:n:1' 'y:n:2' \
+        '[RD read]' '@dl8' 'z:n:3' '[RF read]' '@dl8' 'x:n:1' 'y:n:2' 'z:n:3' > "$T/exp"
+    cmp -s "$T/exp" "$T/o" || { WHY=$(cat "$T/o"); return 1; }
+}
+
+# ---- T-ALL ----------------------------------------------------------------
+
+t_all_001() {
+    mkdir "$MNT/ad1" || return 1
+    "$PROBE" script > "$T/o" 2> /dev/null <<EOF
+open W wc $MNT/ad1/a1
+write W p:n:1\n
+close W
+open W wc $MNT/ad1/a2
+write W p:n:2\n
+close W
+open A r $MNT/ad1/.all
+read A
+read A
+read A
+open W1 w $MNT/ad1/a1
+open W2 w $MNT/ad1/a2
+write W2 k:n:1\n
+write W1 k:n:1\n
+write W2 k:n:2\n
+read A
+read A
+read A
+EOF
+    printf '%s\n' '[A read]' '@a1' 'p:n:1' '[A read]' '@a2' 'p:n:2' '[A empty]' \
+        '[A read]' '@a2' 'p:n:2' 'k:n:2' '[A read]' '@a1' 'p:n:1' 'k:n:1' '[A empty]' > "$T/exp"
+    cmp -s "$T/exp" "$T/o" || { WHY=$(cat "$T/o"); return 1; }
+}
+
+t_all_002() {
+    mkdir "$MNT/ad2" || return 1
+    "$PROBE" script > "$T/o" 2> /dev/null <<EOF
+open W wc $MNT/ad2/x
+write W a:n:1\n
+close W
+open W wc $MNT/ad2/y
+write W b:n:2\n
+close W
+open A r $MNT/ad2/.all?delta
+read A
+open W w $MNT/ad2/x
+write W n:n:1\n
+close W
+open W w $MNT/ad2/y
+write W m:n:2\n
+close W
+read A
+EOF
+    printf '%s\n' '[A read]' '@x' 'a:n:1' '@y' 'b:n:2' '[A read]' '@x' 'n:n:1' '@y' 'm:n:2' > "$T/exp"
+    cmp -s "$T/exp" "$T/o" || { WHY=$(cat "$T/o"); return 1; }
+}
+
+t_all_003() {
+    mkdir "$MNT/ad3" || return 1
+    "$PROBE" script > "$T/o" 2> /dev/null <<EOF
+open A r $MNT/ad3/.all?delta
+read A
+open W wc $MNT/ad3/nc
+read A
+write W a:n:1\n
+read A
+open T wt $MNT/ad3/nc
+read A
+unlink $MNT/ad3/nc
+read A
+EOF
+    printf '%s\n' '[A empty]' '[A read]' '+@nc' '[A read]' '@nc' 'a:n:1' \
+        '[A read]' '#@nc' '[A read]' '-@nc' > "$T/exp"
+    cmp -s "$T/exp" "$T/o" || { WHY=$(cat "$T/o"); return 1; }
+}
+
+t_all_004() {
+    mkdir "$MNT/ad4" || return 1
+    "$PROBE" script > "$T/o" 2> /dev/null <<EOF
+open W wc $MNT/ad4/e1
+write W a:n:1\n
+close W
+open A r $MNT/ad4/.all?deltadir
+read A
+open W w $MNT/ad4/e1
+write W a:n:2\n
+close W
+read A
+open W wc $MNT/ad4/e2
+read A
+close W
+unlink $MNT/ad4/e2
+read A
+EOF
+    printf '%s\n' '[A read]' '+e1' '[A empty]' '[A read]' '+e2' '[A read]' '-e2' > "$T/exp"
+    cmp -s "$T/exp" "$T/o" || { WHY=$(cat "$T/o"); return 1; }
+}
+
+t_all_005() {
+    mkdir "$MNT/ad5" "$MNT/ad5/sd" || return 1
+    "$PROBE" script > "$T/o" 2> /dev/null <<EOF
+open A r $MNT/ad5/.all?delta
+read A
+open W wc $MNT/ad5/sd/inner
+write W a:n:1\n
+close W
+read A
+EOF
+    printf '%s\n' '[A empty]' '[A empty]' > "$T/exp"
+    cmp -s "$T/exp" "$T/o" || { WHY=$(cat "$T/o"); return 1; }
+}
+
+t_all_006() {
+    mkdir "$MNT/ad6" || return 1
+    printf 'temp_c:n:0\n' > "$MNT/ad6/f1" || return 1
+    printf 'temp_c:n:0\n' > "$MNT/ad6/f2" || return 1
+    "$PROBE" script > "$T/o" 2> /dev/null <<EOF
+open A r $MNT/ad6/.all?delta,f=temp_c
+read A
+open W1 w $MNT/ad6/f1
+open W2 w $MNT/ad6/f2
+write W1 temp_c:n:20\n
+write W2 other:n:1\n
+write W2 temp_c:n:21\n
+read A
+EOF
+    printf '%s\n' '[A read]' '@f1' 'temp_c:n:0' '@f2' 'temp_c:n:0' \
+        '[A read]' '@f1' 'temp_c:n:20' '@f2' 'temp_c:n:21' > "$T/exp"
+    cmp -s "$T/exp" "$T/o" || { WHY=$(cat "$T/o"); return 1; }
+}
+
+# ---- T-NTF ----------------------------------------------------------------
+
+t_ntf_001() {
+    "$PROBE" script > "$T/o" 2> /dev/null <<EOF
+open NF r $MNT/.notify
+readid NF
+close NF
+EOF
+    id=$(sed -n '2p' "$T/o")
+    [ "$(sed -n '1p' "$T/o")" = '[NF read]' ] || { WHY=$(cat "$T/o"); return 1; }
+    case $id in ''|*[!0-9]*) WHY="group id [$id] is not decimal"; return 1 ;; esac
+    [ "$(printf %s "$id" | wc -c)" -lt 16 ] || { WHY="group id [$id] too long"; return 1; }
+}
+
+t_ntf_002() {
+    printf 'a:n:1\n' > "$MNT/m1" || return 1
+    "$PROBE" script > "$T/o" 2> /dev/null <<EOF
+open NF r $MNT/.notify
+readid NF
+open M1 r $MNT/m1?notify=%ID%:hvac
+read M1
+read NF
+open W w $MNT/m1
+write W a:n:2\n
+read NF
+EOF
+    id=$(sed -n '2p' "$T/o")
+    printf '%s\n' '[NF read]' "$id" '[M1 read]' '@m1' 'a:n:1' \
+        '[NF read]' "$id:hvac" '[NF read]' "$id:hvac" > "$T/exp"
+    cmp -s "$T/exp" "$T/o" || { WHY=$(cat "$T/o"); return 1; }
+}
+
+t_ntf_003() {
+    printf 'b:n:2\n' > "$MNT/m2" || return 1
+    "$PROBE" script > "$T/o" 2> /dev/null <<EOF
+open NF r $MNT/.notify
+readid NF
+open M1 r $MNT/m2?notify=%ID%:fan
+read M1
+read NF
+close M1
+read NF
+EOF
+    id=$(sed -n '2p' "$T/o")
+    printf '%s\n' '[NF read]' "$id" '[M1 read]' '@m2' 'b:n:2' \
+        '[NF read]' "$id:fan" '[NF read]' "-$id:fan" > "$T/exp"
+    cmp -s "$T/exp" "$T/o" || { WHY=$(cat "$T/o"); return 1; }
+}
+
+t_ntf_004() {
+    printf 'k:n:1\n' > "$MNT/n1" || return 1
+    printf 'k:n:2\n' > "$MNT/n2" || return 1
+    printf 'k:n:3\n' > "$MNT/n3" || return 1
+    "$PROBE" script > "$T/o" 2> /dev/null <<EOF
+open NF r $MNT/.notify
+readid NF
+open M1 r $MNT/n1?notify=%ID%:v1
+open M2 r $MNT/n2?notify=%ID%:v2
+open M3 r $MNT/n3?notify=%ID%:v3
+read M1
+read M2
+read M3
+read NF
+open W1 w $MNT/n1
+write W1 x:n:1\n
+open W3 w $MNT/n3
+write W3 x:n:3\n
+read NF
+EOF
+    id=$(sed -n '2p' "$T/o")
+    c1=$(grep -c "$id:v1" "$T/o"); c2=$(grep -c "$id:v2" "$T/o"); c3=$(grep -c "$id:v3" "$T/o")
+    [ "$c1" = 2 ] && [ "$c2" = 1 ] && [ "$c3" = 2 ] \
+        || { WHY="v1=$c1 v2=$c2 v3=$c3 (want 2, 1, 2): $(cat "$T/o")"; return 1; }
+}
+
+t_ntf_005() {
+    "$PROBE" script > "$T/o" 2> /dev/null <<EOF
+try M r $MNT/m1?notify=98765:x
+EOF
+    printf '%s\n' '[M open err=EINVAL]' > "$T/exp"
+    cmp -s "$T/exp" "$T/o" || { WHY=$(cat "$T/o"); return 1; }
+}
+
+# ---- T-OPT ----------------------------------------------------------------
+
+t_opt_003() {
+    cat /dev/null > "$MNT/oc3" || return 1
+    "$PROBE" script > "$T/o" 2> /dev/null <<EOF
+open RW rw $MNT/oc3?delta,reflect,verbose=1
+read RW
+write RW z:n:1\n
+read RW
+EOF
+    printf '%s\n' '[RW read]' '@oc3' '[RW read]' '@oc3' 'z:n:1' > "$T/exp"
+    cmp -s "$T/exp" "$T/o" || { WHY=$(cat "$T/o"); return 1; }
+}
+
+t_opt_004() {
+    cat /dev/null > "$MNT/oc4" || return 1
+    "$PROBE" script > "$T/o" 2> /dev/null <<EOF
+open RW rw $MNT/oc4?delta,reflect
+read RW
+write RW z:n:9\n
+read RW
+write RW z:n:10\n
+read RW
+EOF
+    printf '%s\n' '[RW read]' '@oc4' '[RW read]' '@oc4' 'z:n:9' '[RW read]' '@oc4' 'z:n:10' > "$T/exp"
+    cmp -s "$T/exp" "$T/o" || { WHY=$(cat "$T/o"); return 1; }
+}
+
+t_opt_006() {
+    bad=0
+    cat /dev/null > "$MNT/ob6" || return 1
+    "$PROBE" open "$MNT/ob6?delta,backlog=4097" > /dev/null 2> "$T/e"
+    want "backlog 4097" EINVAL "$(errof "$T/e")" || bad=1
+    "$PROBE" open "$MNT/ob6?delta,backlog=0" > /dev/null 2> "$T/e"
+    want "backlog 0" EINVAL "$(errof "$T/e")" || bad=1
+    "$PROBE" open "$MNT/ob6?delta,backlog=4096" > /dev/null 2> "$T/e"
+    [ "$(rcof "$T/e")" -ge 0 ] || { WHY="$WHY backlog 4096: $(cat "$T/e")"; bad=1; }
+    v=$(awk 'BEGIN { for (i = 0; i < 700; i++) printf "x" }')
+    "$PROBE" script > "$T/o" 2> /dev/null <<EOF
+open R r $MNT/ob6?delta,backlog=1
+read R
+open W w $MNT/ob6
+write W v1::$v\n
+write W v2::$v\n
+read R
+EOF
+
+    grep -q '^|@ob6$' "$T/o" || { WHY="$WHY backlog=1 did not purge: $(head -4 "$T/o" | cut -c1-40)"; bad=1; }
+    [ $bad = 0 ]
+}
+
+t_opt_007() {
+    printf 'a:n:1\n' > "$MNT/ov7" || return 1
+    "$PROBE" open "$MNT/ov7?verbose=3" > /dev/null 2> "$T/e" || return 1
+    [ "$(rcof "$T/e")" -ge 0 ] || { WHY="open failed: $(cat "$T/e")"; return 1; }
+    sleep 0.5
+    grep '"k":"open"' "$EV" | grep "\"p\":\"$MNT/ov7\"" | grep -q 'verbose=3' \
+        || { WHY="open event: $(grep ov7 "$EV" | tail -n 1)"; return 1; }
+}
+
+t_opt_010() {
+    bad=0
+    for o in bogus wiat; do
+        "$PROBE" open "$MNT/oo10?$o" > /dev/null 2> "$T/e"
+        want "?$o" EINVAL "$(errof "$T/e")" || bad=1
+    done
+    for o in crypt=x server flow cred hiwater critical; do
+        "$PROBE" open "$MNT/oo10?$o" > /dev/null 2> "$T/e"
+        want "?$o" ENOTSUP "$(errof "$T/e")" || bad=1
+    done
+    [ $bad = 0 ]
+}
+
+# ---- T-FLT ----------------------------------------------------------------
+
+t_flt_001() {
+    cat /dev/null > "$MNT/f1" || return 1
+    "$PROBE" script > "$T/o" 2> /dev/null <<EOF
+open R r $MNT/f1?delta,f=temp_c
+read R
+open W w $MNT/f1
+write W temp_c:n:20\n
+read R
+write W fan:n:3\n
+read R
+EOF
+    printf '%s\n' '[R read]' '@f1' '[R read]' '@f1' 'temp_c:n:20' '[R empty]' > "$T/exp"
+    cmp -s "$T/exp" "$T/o" || { WHY=$(cat "$T/o"); return 1; }
+}
+
+t_flt_002() {
+    printf 'temp_c:n:5\n' > "$MNT/f2" || return 1
+    "$PROBE" script > "$T/o" 2> /dev/null <<EOF
+open R r $MNT/f2?delta,f=-temp_c
+read R
+open W w $MNT/f2
+write W -temp_c\n
+read R
+write W temp_c:n:6\n
+read R
+EOF
+    printf '%s\n' '[R read]' '@f2' 'temp_c:n:5' '[R read]' '@f2' '-temp_c' '[R empty]' > "$T/exp"
+    cmp -s "$T/exp" "$T/o" || { WHY=$(cat "$T/o"); return 1; }
+}
+
+t_flt_003() {
+    cat /dev/null > "$MNT/f3" || return 1
+    "$PROBE" script > "$T/o" 2> /dev/null <<EOF
+open R r $MNT/f3?delta,f=temp_c<20
+read R
+open W w $MNT/f3
+write W temp_c:n:15\n
+read R
+write W temp_c:n:25\n
+read R
+write W temp_c:n:19\n
+read R
+EOF
+    printf '%s\n' '[R read]' '@f3' '[R read]' '@f3' 'temp_c:n:15' '[R empty]' \
+        '[R read]' '@f3' 'temp_c:n:19' > "$T/exp"
+    cmp -s "$T/exp" "$T/o" || { WHY=$(cat "$T/o"); return 1; }
+}
+
+t_flt_004() {
+    cat /dev/null > "$MNT/f4" || return 1
+    "$PROBE" script > "$T/o" 2> /dev/null <<EOF
+open R1 r $MNT/f4?delta,f=a<=10
+open R2 r $MNT/f4?delta,f=a>10
+open R3 r $MNT/f4?delta,f=a>=10
+read R1
+read R2
+read R3
+open W w $MNT/f4
+write W a:n:10\n
+write W a:n:11\n
+write W a:n:5\n
+read R1
+read R2
+read R3
+EOF
+    printf '%s\n' '[R1 read]' '@f4' '[R2 read]' '@f4' '[R3 read]' '@f4' \
+        '[R1 read]' '@f4' 'a:n:10' '@f4' 'a:n:5' \
+        '[R2 read]' '@f4' 'a:n:11' \
+        '[R3 read]' '@f4' 'a:n:10' '@f4' 'a:n:11' > "$T/exp"
+    cmp -s "$T/exp" "$T/o" || { WHY=$(cat "$T/o"); return 1; }
+}
+
+t_flt_005() {
+    cat /dev/null > "$MNT/f5" || return 1
+    "$PROBE" script > "$T/o" 2> /dev/null <<EOF
+open RA r $MNT/f5?delta,f=mode=auto
+open RB r $MNT/f5?delta,f=mode!=auto
+open RC r $MNT/f5?delta,f=mode==auto
+read RA
+read RB
+read RC
+open W w $MNT/f5
+write W mode::auto\n
+write W mode::manual\n
+read RA
+read RB
+read RC
+EOF
+    printf '%s\n' '[RA read]' '@f5' '[RB read]' '@f5' '[RC read]' '@f5' \
+        '[RA read]' '@f5' 'mode::auto' \
+        '[RB read]' '@f5' 'mode::manual' \
+        '[RC read]' '@f5' 'mode::auto' > "$T/exp"
+    cmp -s "$T/exp" "$T/o" || { WHY=$(cat "$T/o"); return 1; }
+}
+
+t_flt_006() {
+    cat /dev/null > "$MNT/f6" || return 1
+    "$PROBE" script > "$T/o" 2> /dev/null <<EOF
+open R r $MNT/f6?delta,f=s=a\+b
+read R
+open W w $MNT/f6
+write W s::a+b\n
+read R
+write W s::ab\n
+read R
+EOF
+    printf '%s\n' '[R read]' '@f6' '[R read]' '@f6' 's::a+b' '[R empty]' > "$T/exp"
+    cmp -s "$T/exp" "$T/o" || { WHY=$(cat "$T/o"); return 1; }
+}
+
+t_flt_007() {
+    cat /dev/null > "$MNT/f7" || return 1
+    "$PROBE" script > "$T/o" 2> /dev/null <<EOF
+open R r $MNT/f7?delta,f=temp_c+fan
+read R
+open W w $MNT/f7
+write W temp_c:n:1\n
+read R
+write W fan:n:2\n
+read R
+write W other:n:3\n
+read R
+EOF
+    printf '%s\n' '[R read]' '@f7' '[R read]' '@f7' 'temp_c:n:1' '[R read]' '@f7' 'fan:n:2' '[R empty]' > "$T/exp"
+    cmp -s "$T/exp" "$T/o" || { WHY=$(cat "$T/o"); return 1; }
+}
+
+t_flt_008() {
+    cat /dev/null > "$MNT/f8" || return 1
+    "$PROBE" script > "$T/o" 2> /dev/null <<EOF
+open RF r $MNT/f8?f=temp_c
+open RD r $MNT/f8?delta,f=temp_c
+read RF
+read RD
+open W w $MNT/f8
+write W temp_c:n:20\nfan:n:3\n
+read RF
+read RD
+write W other:n:1\n
+read RF
+EOF
+    printf '%s\n' '[RF read]' '@f8' '[RD read]' '@f8' \
+        '[RF read]' '@f8' 'temp_c:n:20' 'fan:n:3' \
+        '[RD read]' '@f8' 'temp_c:n:20' \
+        '[RF empty]' > "$T/exp"
+    cmp -s "$T/exp" "$T/o" || { WHY=$(cat "$T/o"); return 1; }
+}
+
+# ---- T-QUAL ---------------------------------------------------------------
+
+# shared setup for the restart tests: T-OPT-005 runs it and T-QUAL-001..003
+# check the outcome of the same restart
+qual_setup() {
+    printf 'p::1\n[n]tmp:n:5\n' > "$MNT/nq1" || return 1
+    printf '[n]@nq2\na::1\n' > "$MNT/nq2" || return 1
+    printf '[n]@nq3\na::1\n' > "$MNT/nq3" || return 1
+    printf '[-n]@nq3\n' >> "$MNT/nq3" || return 1
+    "$PROBE" open "$MNT/onp?nopersist" creat > /dev/null 2> /dev/null || return 1
+    printf 'x:n:1\n' > "$MNT/onp" || return 1
+}
+
+t_qual_001() {
+    printf '%s\n' '@nq1' 'p::1' > "$T/exp"
+    cat "$MNT/nq1" > "$T/got" 2>&1
+    cmp -s "$T/exp" "$T/got" || { WHY="[n] attribute survived the restart: $(cat "$T/got")"; return 1; }
+}
+
+t_qual_002() {
+    [ ! -e "$MNT/nq2" ] || { WHY="[n] object survived the restart"; return 1; }
+}
+
+t_qual_003() {
+    printf '%s\n' '@nq3' 'a::1' > "$T/exp"
+    cat "$MNT/nq3" > "$T/got" 2>&1
+    cmp -s "$T/exp" "$T/got" || { WHY=$(cat "$T/got"); return 1; }
+}
+
+t_qual_004() {
+    printf 'p::1\n[n]tmp:n:5\n' > "$MNT/qu4" || return 1
+    printf '%s\n' '@qu4' 'p::1' '[n]tmp:n:5' > "$T/exp"
+    cat "$MNT/qu4" > "$T/got"
+    cmp -s "$T/exp" "$T/got" || { WHY=$(cat "$T/got"); return 1; }
+    printf 'tmp:n:6\n' >> "$MNT/qu4"
+    printf '%s\n' '@qu4' 'p::1' '[n]tmp:n:6' > "$T/exp"
+    cat "$MNT/qu4" > "$T/got"
+    cmp -s "$T/exp" "$T/got" || { WHY="qualifier lost on rewrite: $(cat "$T/got")"; return 1; }
+    printf '[-n]tmp:n:7\n' >> "$MNT/qu4"
+    printf '%s\n' '@qu4' 'p::1' 'tmp:n:7' > "$T/exp"
+    cat "$MNT/qu4" > "$T/got"
+    cmp -s "$T/exp" "$T/got" || { WHY="[-n] did not clear the qualifier: $(cat "$T/got")"; return 1; }
+}
+
+t_opt_005() {
+    qual_setup || { WHY="setup failed"; return 1; }
+    [ -e "$MNT/onp" ] || { WHY="?nopersist object was not created"; return 1; }
+    restart_steled
+    [ ! -e "$MNT/onp" ] || { WHY="?nopersist object survived the restart"; return 1; }
+    [ -e "$MNT/nq1" ] || { WHY="persistent control object is missing after the restart"; return 1; }
+}
+
+# T-QUAL-005 to 008 run one after the other on the same object
+t_qual_005() {
+    printf '[i]tools::hammer,\n' > "$MNT/qu5" || return 1
+    printf '%s\n' '@qu5' 'tools::hammer,' > "$T/exp"
+    cat "$MNT/qu5" > "$T/got"
+    cmp -s "$T/exp" "$T/got" || { WHY=$(cat "$T/got"); return 1; }
+}
+
+t_qual_006() {
+    printf '[i]tools::saw,\n' >> "$MNT/qu5" || return 1
+    printf '[-i]tools::hammer,\n' >> "$MNT/qu5" || return 1
+    printf '%s\n' '@qu5' 'tools::saw,' > "$T/exp"
+    cat "$MNT/qu5" > "$T/got"
+    cmp -s "$T/exp" "$T/got" || { WHY=$(cat "$T/got"); return 1; }
+}
+
+t_qual_007() {
+    printf '[i]tools::saw,\n' >> "$MNT/qu5" || return 1
+    printf '%s\n' '@qu5' 'tools::saw,' > "$T/exp"
+    cat "$MNT/qu5" > "$T/got"
+    cmp -s "$T/exp" "$T/got" || { WHY="duplicate item added: $(cat "$T/got")"; return 1; }
+}
+
+t_qual_008() {
+    printf '[i]tools::,\n' >> "$MNT/qu5" || return 1
+    printf '%s\n' '@qu5' 'tools::saw,,' > "$T/exp"
+    cat "$MNT/qu5" > "$T/got"
+    cmp -s "$T/exp" "$T/got" || { WHY="null item: $(cat "$T/got")"; return 1; }
+}
 # ---- run ------------------------------------------------------------------
 
 echo "# stele conformance run on $(uname -srm), $(date)"
@@ -529,6 +1173,50 @@ t T-ION-003 "poll() returns POLLIN and POLLRDNORM when readable, times out when 
 t T-ION-004 "select() behaves the same" t_ion_004
 t T-ION-005 "two descriptors on one object have independent readiness" t_ion_005
 
+t T-DELTA-001 "the first delta read returns all attributes" t_delta_001
+t T-DELTA-002 "later delta reads return only changed attributes" t_delta_002
+t T-DELTA-003 "deleted attributes appear as -name" t_delta_003
+t T-DELTA-004 "each write produces one block, in order" t_delta_004
+t T-DELTA-005 "several blocks are returned in one read when they fit" t_delta_005
+t T-DELTA-006 "a descriptor does not receive its own changes without ?reflect" t_delta_006
+t T-DELTA-007 "exceeding ?backlog=1 produces |@name followed by the full object" t_delta_007
+t T-DELTA-008 "full and delta descriptors on one object each follow their mode" t_delta_008
+t T-ALL-001 ".all in full mode returns one changed object per read, in change order" t_all_001
+t T-ALL-002 ".all?delta returns blocks for several objects" t_all_002
+t T-ALL-003 ".all receives +@, -@ and #@ for objects in its directory" t_all_003
+t T-ALL-004 "?deltadir returns +name and -name only" t_all_004
+t T-ALL-005 ".all ignores directories and objects in subdirectories" t_all_005
+t T-ALL-006 ".all?delta,f=temp_c filters across objects" t_all_006
+t T-NTF-001 "the first read of .notify returns a short group ID" t_ntf_001
+t T-NTF-002 "a member makes <id>:<value> readable when it has data" t_ntf_002
+t T-NTF-003 "closing the member makes -<id>:<value> readable" t_ntf_003
+t T-NTF-004 "three members in one group are indicated independently" t_ntf_004
+t T-NTF-005 "an unknown group ID fails with EINVAL" t_ntf_005
+skip "T-OPT-001 ?opens maintains _opens::r,w" "?opens and _opens are not implemented in steled (D-66)"
+skip "T-OPT-002 %@name.r,w notifications on open and close" "?opens and _opens are not implemented in steled (D-66)"
+t T-OPT-003 "comma-separated options combine" t_opt_003
+t T-OPT-004 "?reflect delivers the descriptor's own changes" t_opt_004
+t T-OPT-006 "?backlog sets the limit; values above 4096 KiB fail" t_opt_006
+t T-OPT-007 "?verbose=3 is accepted and appears in the open event" t_opt_007
+t T-OPT-010 "unknown options fail with EINVAL; documented but unsupported options fail with ENOTSUP" t_opt_010
+t T-FLT-001 "f=temp_c delivers only changes to temp_c" t_flt_001
+t T-FLT-002 "f=-temp_c delivers deletions of temp_c" t_flt_002
+t T-FLT-003 "f=temp_c<20 integer comparison" t_flt_003
+t T-FLT-004 "<=, > and >=" t_flt_004
+t T-FLT-005 "string =, == and !=" t_flt_005
+t T-FLT-006 "backslash-plus escape in a compared value" t_flt_006
+t T-FLT-007 "several attrspecs joined with +" t_flt_007
+t T-FLT-008 "full mode with a matching filter returns the whole object; delta mode only the listed attributes" t_flt_008
+t T-QUAL-004 "reads show [n] only when set" t_qual_004
+t T-QUAL-005 "[i]tools::hammer, adds an item" t_qual_005
+t T-QUAL-006 "[-i]tools::hammer, removes an item" t_qual_006
+t T-QUAL-007 "duplicate items are ignored" t_qual_007
+t T-QUAL-008 "null items are allowed" t_qual_008
+t T-OPT-005 "?nopersist object is gone after a restart" t_opt_005
+t T-QUAL-001 "[n] attribute is gone after a restart; others remain" t_qual_001
+t T-QUAL-002 "[n] on the object line makes the object non-persistent" t_qual_002
+t T-QUAL-003 "[-n] makes the object persistent again" t_qual_003
+
 stop_steled
 
 # ---- T-PER-017, T-PER-018 -------------------------------------------------
@@ -558,5 +1246,5 @@ t T-PER-017 "-S none writes nothing under the state directory" t_per_017
 t T-PER-018 "a second steled on the same directory exits with the lock error (exit code 2)" t_per_018
 
 echo "1..$n"
-echo "# tests $n, pass $pass, fail $fail"
+echo "# tests $n, pass $pass, fail $fail, skip $sk"
 [ $fail = 0 ]

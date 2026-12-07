@@ -8,6 +8,7 @@
 #include <fcntl.h>
 #include <poll.h>
 #include <signal.h>
+#include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -519,6 +520,177 @@ static int cmd_delrw(int argc, char **argv)
     return 0;
 }
 
+/* ---- script: a tiny interpreter that keeps several descriptors open at once ---
+ * One command per line on stdin; "%ID%" is replaced by the last number read with
+ * readid. Output (stdout) is what the test compares with its own expected text.
+ *   open NAME MODE PATH      MODE letters: r w (both: rw) c=O_CREAT t=O_TRUNC; failure prints
+ *   try NAME MODE PATH       like open, but always prints "[NAME open ok]" or the error
+ *   read NAME [BUFSZ]        "[NAME read]" + data, "[NAME empty]" (0 bytes) or "[NAME err=E]"
+ *   readid NAME              read, and remember the first line as %ID%
+ *   readtmo NAME MS [BUFSZ]  read with a timeout; the elapsed time goes to stderr
+ *   write NAME TEXT          TEXT with \n and \\ escapes; prints only on failure
+ *   close NAME | unlink PATH | sleep MS | echo TEXT                                    */
+#define SC_MAXFD 16
+#define SC_LINE 16384
+
+static struct { char name[16]; int fd; } sc_fd[SC_MAXFD];
+static char sc_id[32];
+
+static int sc_find(const char *name)
+{
+    for (int i = 0; i < SC_MAXFD; i++)
+        if (sc_fd[i].fd > 0 && !strcmp(sc_fd[i].name, name))
+            return sc_fd[i].fd;
+    return -1;
+}
+
+static void sc_unescape(char *s)
+{
+    char *o = s;
+
+    for (; *s; s++) {
+        if (*s == '\\' && s[1] == 'n') {
+            *o++ = '\n';
+            s++;
+        } else if (*s == '\\' && s[1] == '\\') {
+            *o++ = '\\';
+            s++;
+        } else {
+            *o++ = *s;
+        }
+    }
+    *o = 0;
+}
+
+static int sc_read(const char *name, long bufsz, unsigned ms, int keep_id)
+{
+    int fd = sc_find(name), err = 0;
+    char *b;
+    long r;
+    unsigned long long t0 = now_ms();
+
+    if (fd < 0) {
+        printf("[%s err=NOFD]\n", name);
+        return 1;
+    }
+    b = malloc((size_t)bufsz + 1);
+    r = timed_read(fd, b, (size_t)bufsz, ms, &err);
+    if (r > 0) {
+        b[r] = 0;
+        printf("[%s read]\n", name);
+        fwrite(b, 1, (size_t)r, stdout);
+        if (keep_id) {
+            snprintf(sc_id, sizeof sc_id, "%.*s", (int)strcspn(b, "\n"), b);
+        }
+    } else if (r == 0) {
+        printf("[%s empty]\n", name);
+    } else {
+        printf("[%s err=%s]\n", name, ename(err));
+    }
+    if (ms)
+        fprintf(stderr, "%s ms=%llu\n", name, now_ms() - t0);
+    free(b);
+    return 0;
+}
+
+static int cmd_script(int argc, char **argv)
+{
+    static char raw[SC_LINE], line[SC_LINE];
+
+    (void)argc;
+    (void)argv;
+    while (fgets(raw, sizeof raw, stdin)) {
+        char *p = raw, *q = line, *cmd, *a1, *a2, *rest;
+        size_t n = strlen(raw);
+
+        while (n && (raw[n - 1] == '\n' || raw[n - 1] == '\r'))
+            raw[--n] = 0;
+        while (*p) {
+            if (!strncmp(p, "%ID%", 4)) {
+                q += sprintf(q, "%s", sc_id);
+                p += 4;
+            } else {
+                *q++ = *p++;
+            }
+        }
+        *q = 0;
+        if (!line[0] || line[0] == '#')
+            continue;
+        cmd = strtok_r(line, " ", &rest);
+        if (!strcmp(cmd, "echo")) {
+            printf("%s\n", rest);
+        } else if (!strcmp(cmd, "sleep")) {
+            delay((unsigned)atoi(rest));
+        } else if (!strcmp(cmd, "unlink")) {
+            int r = unlink(rest);
+
+            if (r)
+                printf("[unlink err=%s]\n", ename(errno));
+        } else if (!strcmp(cmd, "open") || !strcmp(cmd, "try")) {
+            char *mode, *path;
+            int fl = 0, fd, free_slot = -1;
+
+            a1 = strtok_r(NULL, " ", &rest);
+            mode = strtok_r(NULL, " ", &rest);
+            path = rest;
+            if (!a1 || !mode || !path)
+                continue;
+            int rd = strchr(mode, 'r') != NULL, wr = strchr(mode, 'w') != NULL;
+
+            fl = rd && wr ? O_RDWR : wr ? O_WRONLY : O_RDONLY;
+            if (strchr(mode, 'c')) fl |= O_CREAT;
+            if (strchr(mode, 't')) fl |= O_TRUNC;
+            fd = open(path, fl, 0666);
+            if (fd < 0) {
+                printf("[%s open err=%s]\n", a1, ename(errno));
+                continue;
+            }
+            if (!strcmp(cmd, "try"))
+                printf("[%s open ok]\n", a1);
+            for (int i = 0; i < SC_MAXFD; i++)
+                if (sc_fd[i].fd <= 0 && free_slot < 0)
+                    free_slot = i;
+            if (free_slot < 0) {
+                printf("[%s err=TOOMANY]\n", a1);
+                continue;
+            }
+            snprintf(sc_fd[free_slot].name, sizeof sc_fd[free_slot].name, "%s", a1);
+            sc_fd[free_slot].fd = fd;
+        } else if (!strcmp(cmd, "close")) {
+            for (int i = 0; i < SC_MAXFD; i++)
+                if (sc_fd[i].fd > 0 && !strcmp(sc_fd[i].name, rest)) {
+                    close(sc_fd[i].fd);
+                    sc_fd[i].fd = 0;
+                }
+        } else if (!strcmp(cmd, "read") || !strcmp(cmd, "readid")) {
+            a1 = strtok_r(NULL, " ", &rest);
+            a2 = strtok_r(NULL, " ", &rest);
+            sc_read(a1, a2 ? atol(a2) : 65536, 0, !strcmp(cmd, "readid"));
+        } else if (!strcmp(cmd, "readtmo")) {
+            char *a3;
+
+            a1 = strtok_r(NULL, " ", &rest);
+            a2 = strtok_r(NULL, " ", &rest);
+            a3 = strtok_r(NULL, " ", &rest);
+            sc_read(a1, a3 ? atol(a3) : 65536, (unsigned)atoi(a2), 0);
+        } else if (!strcmp(cmd, "write")) {
+            int fd;
+            long r;
+
+            a1 = strtok_r(NULL, " ", &rest);
+            fd = sc_find(a1);
+            sc_unescape(rest);
+            r = fd < 0 ? -1 : write(fd, rest, strlen(rest));
+            if (r < 0)
+                printf("[%s write err=%s]\n", a1, ename(fd < 0 ? EBADF : errno));
+        } else {
+            printf("[bad command %s]\n", cmd);
+        }
+        fflush(stdout);
+    }
+    return 0;
+}
+
 int main(int argc, char **argv)
 {
     static const struct {
@@ -531,7 +703,7 @@ int main(int argc, char **argv)
         {"seek", cmd_seek, 1},       {"ionotify", cmd_ionotify, 3}, {"poll", cmd_poll, 2},
         {"select", cmd_poll, 2},     {"indep", cmd_indep, 1},     {"eintr", cmd_eintr, 2},
         {"writeloop", cmd_writeloop, 3}, {"torn", cmd_torn, 2},   {"waitreader", cmd_waitreader, 3},
-        {"stat", cmd_stat, 1},       {"msgsize", cmd_msgsize, 3}, {"delrw", cmd_delrw, 1},       {"nread", cmd_nread, 1},
+        {"script", cmd_script, 0}, {"stat", cmd_stat, 1},       {"msgsize", cmd_msgsize, 3}, {"delrw", cmd_delrw, 1},       {"nread", cmd_nread, 1},
     };
 
     setvbuf(stdout, NULL, _IOFBF, 1 << 16);

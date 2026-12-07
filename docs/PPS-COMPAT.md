@@ -1,6 +1,6 @@
 # PPS compatibility matrix
 
-Status: **Partly implemented; 24 rows have a passing target test.** `steled` exists and runs on QNX 8.0 in QEMU (x86_64, TCG). A row's "Verified" cell says `QNX 8.0 target test passes (2026-12-07)` only when every test ID in that row is in the 40 tests of [evidence/target/conformance-2026-12-07.tap](evidence/target/conformance-2026-12-07.tap) and passed there. That verifies Stele's behaviour against Stele's own reading of the 7.1 documentation, running on 8.0. It is **not** a comparison with a real 7.1 PPS: Stele has no access to one, so every row stays open to correction by someone with 7.1 experience. Rows that name tests not yet written for the target (T-DELTA, T-ALL, T-NTF, T-OPT, T-FLT, T-QUAL) stay `no`. `?opens` (C-35) is not implemented in `steled` and its tests have not run.
+Status: **Partly implemented; 48 rows have a passing target test.** `steled` exists and runs on QNX 8.0 in QEMU (x86_64, TCG). A row's "Verified" cell says `QNX 8.0 target test passes (2026-12-07)` only when every test ID in that row is in the 83-line run of [evidence/target/conformance-2026-12-07b.tap](evidence/target/conformance-2026-12-07b.tap) and passed there (81 pass, 2 skips). That verifies Stele's behaviour against Stele's own reading of the 7.1 documentation, running on 8.0. It is **not** a comparison with a real 7.1 PPS: Stele has no access to one, so every row stays open to correction by someone with 7.1 experience. Rows that stay `no`: C-26 (T-LIM-004 has not run on the target), C-35 (`?opens` and `_opens` are not implemented in `steled`; T-OPT-001 and T-OPT-002 are `# SKIP`), C-31 (T-OPT-010 covers only the `ENOTSUP` rejection, not `*@name`), and the persistence rows C-51 to C-61 whose tests are host-only or not yet run.
 
 Stele is not byte-for-byte compatible with the QNX PPS service and does not claim to be. It implements a documented subset of the behaviour described in the public QNX SDP 7.1 PPS Developer's Guide (<https://www.qnx.com/developers/docs/7.1/com.qnx.doc.pps.developer/>). Stele was written from that documentation only. Where the documentation does not pin a behaviour down, Stele makes a choice, and the choice is listed under [Known deviations and open questions](#known-deviations-and-open-questions).
 
@@ -46,12 +46,12 @@ Test IDs refer to [TESTING.md](TESTING.md). "Public-doc behaviour" paraphrases t
 | C-19 | Switch blocking mode later | `fcntl()` clearing `O_NONBLOCK`, or `ioctl(FIONBIO)` | Supported | | T-WAIT-002, T-WAIT-003 | QNX 8.0 target test passes (2026-12-07) |
 | C-20 | Interrupted wait | Not described | Unverified | a signal or timeout unblocks with `EINTR` (standard resource-manager behaviour) | T-WAIT-006 | QNX 8.0 target test passes (2026-12-07) |
 | C-21 | Full mode | Default; every read returns the whole object | Supported | | T-OBJ-002 | QNX 8.0 target test passes (2026-12-07) |
-| C-22 | `?delta` | Reads return only changes; the first read returns all attributes | Supported | one block per write, never coalesced (D-03, Q-02) | T-DELTA-001 to T-DELTA-005 | no |
-| C-23 | Full and delta together | An object can be open in both modes at once | Partial | ordering of blocks and full object in one read is a Stele choice (ARCHITECTURE §6.1) | T-DELTA-008 | no |
-| C-24 | Deleted attributes in delta | Shown as `-name` | Supported | | T-DELTA-003 | no |
-| C-25 | `?reflect` | Changes made on this descriptor are reflected back to it | Supported | without `?reflect`, a descriptor does not receive its own changes (Q-05) | T-DELTA-006, T-OPT-004 | no |
+| C-22 | `?delta` | Reads return only changes; the first read returns all attributes | Supported | one block per write, never coalesced (D-03, Q-02) | T-DELTA-001 to T-DELTA-005 | QNX 8.0 target test passes (2026-12-07) |
+| C-23 | Full and delta together | An object can be open in both modes at once | Partial | ordering of blocks and full object in one read is a Stele choice (ARCHITECTURE §6.1) | T-DELTA-008 | QNX 8.0 target test passes (2026-12-07) |
+| C-24 | Deleted attributes in delta | Shown as `-name` | Supported | | T-DELTA-003 | QNX 8.0 target test passes (2026-12-07) |
+| C-25 | `?reflect` | Changes made on this descriptor are reflected back to it | Supported | without `?reflect`, a descriptor does not receive its own changes (Q-05) | T-DELTA-006, T-OPT-004 | QNX 8.0 target test passes (2026-12-07) |
 | C-26 | `?backlog=num_kb` and purge | Delta beyond `num_kb` (default 256 KB) is flushed and `\|@name` is delivered | Partial | after `\|@name`, Stele delivers the full object so the subscriber can resync (D-11); unit is KiB (Q-01) | T-DELTA-007, T-LIM-004, T-OPT-006 | no |
-| C-27 | Change notifications | `+@name` created, `-@name` deleted, `#@name` truncated, to openers of the object and of `.all` | Supported | | T-OBJ-005, T-ALL-003 | no |
+| C-27 | Change notifications | `+@name` created, `-@name` deleted, `#@name` truncated, to openers of the object and of `.all` | Supported | | T-OBJ-005, T-ALL-003 | QNX 8.0 target test passes (2026-12-07) |
 | C-28 | `ionotify()` | `_NOTIFY_COND_INPUT` with pulses, signals or other events; re-arm after each | Supported | readiness is per descriptor | T-ION-001, T-ION-002, T-ION-005 | QNX 8.0 target test passes (2026-12-07) |
 | C-29 | `poll()` and `select()` | `POLLIN`/`POLLRDNORM` when data is available | Supported | depends on 8.0's libc mapping to `ionotify()` (to be verified against SDP 8.0) | T-ION-003, T-ION-004 | QNX 8.0 target test passes (2026-12-07) |
 
@@ -59,32 +59,32 @@ Test IDs refer to [TESTING.md](TESTING.md). "Public-doc behaviour" paraphrases t
 
 | ID | Feature | Public-doc behaviour (7.1) | Stele status | Deviation / notes | Test IDs | Verified |
 |---|---|---|---|---|---|---|
-| C-30 | `.all` in full mode | One object per read | Supported | changed objects are returned in change order (D-14) | T-ALL-001 | no |
+| C-30 | `.all` in full mode | One object per read | Supported | changed objects are returned in change order (D-14) | T-ALL-001 | QNX 8.0 target test passes (2026-12-07) |
 | C-31 | `critical` and `*@name` | When a critical publisher closes, non-persistent attributes are deleted and `*@name` is sent | Stretch | rejected with `ENOTSUP` unless the stretch lands | T-OPT-010 | no |
-| C-32 | `.all` in delta mode | A queue of every change in the directory; one read may cover several objects | Supported | only direct children of the directory | T-ALL-002, T-ALL-005 | no |
-| C-33 | `?deltadir` on `.all` | Object names with `+` (created) or `-` (deleted) prefixes | Supported | | T-ALL-004 | no |
-| C-34 | `.notify` and `?notify=id:value` | First read of `.notify` returns a group ID (under 16 characters, newline-terminated); reads then return `id:value` when a member has data; `-id:value` when a member closes; not every change is guaranteed to be indicated | Supported | one indication per readable transition | T-NTF-001 to T-NTF-005 | no |
+| C-32 | `.all` in delta mode | A queue of every change in the directory; one read may cover several objects | Supported | only direct children of the directory | T-ALL-002, T-ALL-005 | QNX 8.0 target test passes (2026-12-07) |
+| C-33 | `?deltadir` on `.all` | Object names with `+` (created) or `-` (deleted) prefixes | Supported | | T-ALL-004 | QNX 8.0 target test passes (2026-12-07) |
+| C-34 | `.notify` and `?notify=id:value` | First read of `.notify` returns a group ID (under 16 characters, newline-terminated); reads then return `id:value` when a member has data; `-id:value` when a member closes; not every change is guaranteed to be indicated | Supported | one indication per readable transition | T-NTF-001 to T-NTF-005 | QNX 8.0 target test passes (2026-12-07) |
 | C-35 | `?opens` | Maintains `_opens::readers,writers`; sends `%@name.r,w` on changes | Partial | `_opens` is non-persistent and writes to it are rejected (D-19) | T-OPT-001, T-OPT-002 | no |
-| C-36 | `?f=` filters | `f=attrspec{+attrspec}`; `-attr` for deletions; `<`, `<=`, `>`, `>=`, `=`, `==`, `!=` on integers, `=`, `==`, `!=` on strings; `\+` escapes a plus; full mode returns the whole object, delta mode only the listed attributes | Supported | a value that does not parse as `long long` never matches an integer comparison | T-FLT-001 to T-FLT-008 | no |
-| C-37 | `?nopersist` | Makes the object non-persistent; it does not exist after restart | Supported | | T-OPT-005, T-QUAL-002 | no |
-| C-38 | `?verbose[=level]` | Sets the service's verbosity for the object | Partial | accepted and recorded in the `open` event; has no other effect (D-12) | T-OPT-007 | no |
-| C-39 | Multiple options | Comma-separated, `getsubopt()` style | Supported | | T-OPT-003 | no |
-| C-40 | Unknown options | Not described | Unverified | rejected with `EINVAL` (D-05) | T-OPT-010 | no |
-| C-41 | `?server` objects (`@name.id`, `+@`/`-@` connects) | Point-to-point server objects | Not planned | `ENOTSUP` | T-OPT-010 | no |
-| C-42 | `?flow[=num_kb]` and `^@name` overflow | Flow-controlled server objects | Not planned | `ENOTSUP` | T-OPT-010 | no |
-| C-43 | `?hiwater=percent` | High-water mark for flow objects | Not planned | `ENOTSUP` | T-OPT-010 | no |
-| C-44 | `?cred` | Client credentials in connect notifications | Not planned | `ENOTSUP` | T-OPT-010 | no |
-| C-45 | `?crypt=domain` | Encryption domains for persistent storage on Power-Safe filesystems | Not planned | `ENOTSUP` | T-OPT-010 | no |
+| C-36 | `?f=` filters | `f=attrspec{+attrspec}`; `-attr` for deletions; `<`, `<=`, `>`, `>=`, `=`, `==`, `!=` on integers, `=`, `==`, `!=` on strings; `\+` escapes a plus; full mode returns the whole object, delta mode only the listed attributes | Supported | a value that does not parse as `long long` never matches an integer comparison | T-FLT-001 to T-FLT-008 | QNX 8.0 target test passes (2026-12-07) |
+| C-37 | `?nopersist` | Makes the object non-persistent; it does not exist after restart | Supported | | T-OPT-005, T-QUAL-002 | QNX 8.0 target test passes (2026-12-07) |
+| C-38 | `?verbose[=level]` | Sets the service's verbosity for the object | Partial | accepted and recorded in the `open` event; has no other effect (D-12) | T-OPT-007 | QNX 8.0 target test passes (2026-12-07) |
+| C-39 | Multiple options | Comma-separated, `getsubopt()` style | Supported | | T-OPT-003 | QNX 8.0 target test passes (2026-12-07) |
+| C-40 | Unknown options | Not described | Unverified | rejected with `EINVAL` (D-05) | T-OPT-010 | QNX 8.0 target test passes (2026-12-07) |
+| C-41 | `?server` objects (`@name.id`, `+@`/`-@` connects) | Point-to-point server objects | Not planned | `ENOTSUP` | T-OPT-010 | QNX 8.0 target test passes (2026-12-07) |
+| C-42 | `?flow[=num_kb]` and `^@name` overflow | Flow-controlled server objects | Not planned | `ENOTSUP` | T-OPT-010 | QNX 8.0 target test passes (2026-12-07) |
+| C-43 | `?hiwater=percent` | High-water mark for flow objects | Not planned | `ENOTSUP` | T-OPT-010 | QNX 8.0 target test passes (2026-12-07) |
+| C-44 | `?cred` | Client credentials in connect notifications | Not planned | `ENOTSUP` | T-OPT-010 | QNX 8.0 target test passes (2026-12-07) |
+| C-45 | `?crypt=domain` | Encryption domains for persistent storage on Power-Safe filesystems | Not planned | `ENOTSUP` | T-OPT-010 | QNX 8.0 target test passes (2026-12-07) |
 
 ## 4. Qualifiers
 
 | ID | Feature | Public-doc behaviour (7.1) | Stele status | Deviation / notes | Test IDs | Verified |
 |---|---|---|---|---|---|---|
-| C-46 | `[n]` on an attribute | The attribute is non-persistent if its object is persistent; otherwise ignored | Supported | | T-QUAL-001 | no |
-| C-47 | `[n]` on an object | The object becomes non-persistent | Supported | | T-QUAL-002 | no |
-| C-48 | `[-n]` | Clears the qualifier; no prefix leaves it unchanged | Supported | clearing on an object writes its full current state to the journal | T-QUAL-003 | no |
-| C-49 | Qualifiers on read | A qualifier list is shown only for qualifiers that are set, before the special character and the name | Supported | | T-QUAL-004 | no |
-| C-50 | `[i]` item sets | `[i]name::item,` adds an item to a set, `[-i]name::item,` removes it; duplicates ignored; one item per write | Partial | the separator is the last character of the written value (Q-08); null items allowed | T-QUAL-005 to T-QUAL-008 | no |
+| C-46 | `[n]` on an attribute | The attribute is non-persistent if its object is persistent; otherwise ignored | Supported | | T-QUAL-001 | QNX 8.0 target test passes (2026-12-07) |
+| C-47 | `[n]` on an object | The object becomes non-persistent | Supported | | T-QUAL-002 | QNX 8.0 target test passes (2026-12-07) |
+| C-48 | `[-n]` | Clears the qualifier; no prefix leaves it unchanged | Supported | clearing on an object writes its full current state to the journal | T-QUAL-003 | QNX 8.0 target test passes (2026-12-07) |
+| C-49 | Qualifiers on read | A qualifier list is shown only for qualifiers that are set, before the special character and the name | Supported | | T-QUAL-004 | QNX 8.0 target test passes (2026-12-07) |
+| C-50 | `[i]` item sets | `[i]name::item,` adds an item to a set, `[-i]name::item,` removes it; duplicates ignored; one item per write | Partial | the separator is the last character of the written value (Q-08); null items allowed | T-QUAL-005 to T-QUAL-008 | QNX 8.0 target test passes (2026-12-07) |
 
 ## 5. Persistence
 
