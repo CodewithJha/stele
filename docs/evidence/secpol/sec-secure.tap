@@ -1,0 +1,15 @@
+# date: 2026-12-07 20:12:18 UTC (host clock)
+# host: Linux 6.12.113+ x86_64, QEMU 10.0.13 (Debian 1:10.0.13+ds-0+deb13u1)
+# SDP: QNX 8.0, qcc Toolchain:  12.2.0	Version:  gcc_ntox86_64
+# target: QNX 8.0.0 x86_64 under QEMU, TCG (no KVM). Image: build/image-secure (qnx/build-image.sh -s secure; policy = qnx/secpol/make-secure.sh --test-users of the policy generated in an open image)
+# stele base commit: 49e3477 plus the uncommitted work of this phase
+# command: POLICY=yes sh /tmp/sec.sh (as root, ssh)
+TAP version 13
+ok 1 - T-SEC-003 policy is loaded and validates (policy id:b91de917 (immutable))
+ok 2 - T-SEC-003 steled runs as stele_t
+ok 3 - T-SEC-004 mode 0640: other user gets EACCES on write and read, group member can read but gets EACCES on write, owner can write
+ok 4 - T-SEC-006 uid 1001 cannot attach a path (steled: resmgr_attach /pps-sec6: Operation not permitted)
+ok 5 - T-SEC-007 root outside stele_t cannot attach a path (steled: resmgr_attach /pps-sec7: Operation not permitted)
+ok 6 - T-SEC-008 /var/stele is drwx------ 450:450 and uid 1001 cannot list it
+ok 7 - T-SEC-009 uid 1001 cannot kill steled (pid 372757 still running)
+1..7

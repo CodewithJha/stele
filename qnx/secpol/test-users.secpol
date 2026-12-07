@@ -1,0 +1,20 @@
+# Test-only rules, added by make-secure.sh --test-users: the login session (type user_root_t)
+# may start processes as the uids 1001 to 1003 that tests/conformance/sec.sh uses with "on -u".
+# Never part of a production policy.
+allow user_root_t self:ability {
+    setuid:1001-1003
+    setgid:1001-1003
+    spawn_setuid:1001-1003
+    spawn_setgid:1001-1003
+};
+# After the switch the process is not root any more, so it needs these as non-root too.
+allow user_root_t self:ability {
+    nonroot
+    channel_connect:stele_t
+    iofunc/dup
+};
+# sshd starts the login session as user_root_t, so it gains that connect right by the switch.
+allow sshd_t self:ability {
+    gain_priv:channel_connect
+    gain_priv:iofunc/dup
+};

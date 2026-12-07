@@ -1,0 +1,189 @@
+# date: 2026-12-07 20:12:39 UTC (host clock)
+# host: Linux 6.12.113+ x86_64, QEMU 10.0.13 (Debian 1:10.0.13+ds-0+deb13u1)
+# SDP: QNX 8.0, qcc Toolchain:  12.2.0	Version:  gcc_ntox86_64
+# target: QNX 8.0.0 x86_64 under QEMU, TCG (no KVM). Image: build/image-secure (qnx/build-image.sh -s secure; policy = qnx/secpol/make-secure.sh --test-users of the policy generated in an open image)
+# stele base commit: 49e3477 plus the uncommitted work of this phase
+# command: secpol dumps for stele_t and stele_bridge_t, process types, abilities of steled
+policy id:
+policy id:b91de917 (immutable)
+--- secpol -v
+SECPOL_BLOB_TYPE_MAP: OK
+SECPOL_BLOB_PMR: OK
+SECPOL_BLOB_PMA_RULES: OK
+SECPOL_BLOB_DERIVE: OK
+--- capability stele_t
+-------------------------------------------------
+SECPOL_BLOB_PMR
+stele_t  crc:fae63b0e
+    PATHSPACE allow root non-root inherit lock
+    SPAWN allow root non-root inherit lock
+    FORK allow root non-root inherit lock
+    PROT_EXEC allow root non-root inherit lock
+    PGRP allow root non-root inherit lock
+    MAP_FIXED allow root non-root inherit lock
+    RCONSTRAINT allow root non-root inherit lock
+    PUBLIC_CHANNEL allow root non-root inherit lock
+    RUNSTATE_BURST allow root non-root inherit lock
+    PROT_WRITE_AND_EXEC allow root non-root inherit lock
+    CHANNEL_CONNECT allow root non-root inherit lock subrange 3-4 (slogger_t,devb_t)
+    UNTRUSTED_EXEC allow root non-root inherit lock
+    SIGEV_THREAD allow root non-root inherit lock
+    EOL deny root non-root inherit lock
+-------------------------------------------------
+SECPOL_BLOB_PMA_RULES
+allow_attach stele_t /pps;
+allow_attach stele_t /pps/...;
+-------------------------------------------------
+SECPOL_BLOB_DERIVE
+--- connect stele_t
+-------------------------------------------------
+SECPOL_BLOB_PMR
+stele_t  crc:fae63b0e
+    CHANNEL_CONNECT allow root non-root inherit lock subrange 3-4 (slogger_t,devb_t)
+stele_bridge_t  crc:1ffaa4ef
+    CHANNEL_CONNECT allow root non-root inherit lock subrange 1-1 (stele_t)
+user_root_t  crc:5421f80a
+    CHANNEL_CONNECT allow root subrange 1-1 (stele_t)
+    CHANNEL_CONNECT allow root non-root subrange 1-1 (stele_t)
+--- channel stele_t
+-------------------------------------------------
+SECPOL_BLOB_PMA_RULES
+--- capability stele_bridge_t
+-------------------------------------------------
+SECPOL_BLOB_PMR
+stele_bridge_t  crc:1ffaa4ef
+    SPAWN allow root non-root inherit lock
+    FORK allow root non-root inherit lock
+    PROT_EXEC allow root non-root inherit lock
+    PGRP allow root non-root inherit lock
+    MAP_FIXED allow root non-root inherit lock
+    RCONSTRAINT allow root non-root inherit lock
+    PUBLIC_CHANNEL allow root non-root inherit lock
+    RUNSTATE_BURST allow root non-root inherit lock
+    PROT_WRITE_AND_EXEC allow root non-root inherit lock
+    CHANNEL_CONNECT allow root non-root inherit lock subrange 1-1 (stele_t)
+    UNTRUSTED_EXEC allow root non-root inherit lock
+    SIGEV_THREAD allow root non-root inherit lock
+    EOL deny root non-root inherit lock
+-------------------------------------------------
+SECPOL_BLOB_PMA_RULES
+-------------------------------------------------
+SECPOL_BLOB_DERIVE
+--- pidin -f an_
+     pid name                                                                             type             
+       1 /proc/boot/procnto-smp-instr                                                     -                
+   20483 proc/boot/slogger2                                                               slogger_t__run   
+   36868 proc/boot/pci-server                                                             pci_server_t     
+   77829 proc/boot/devc-ser8250                                                           devc_t__run      
+   90119 proc/boot/ksh                                                                    console_t        
+   94214 proc/boot/fsevmgr                                                                fsevmgr_t__run   
+  102408 proc/boot/devb-eide                                                              devb_t__run      
+  172041 system/bin/random                                                                random_t__run    
+  188426 system/bin/pipe                                                                  pipe_t__run      
+  204811 system/bin/devc-pty                                                              devc_pty_t__run  
+  213004 system/bin/dumper                                                                dumper_t__run    
+  221197 system/bin/io-sock                                                               io_sock_t__run   
+  290833 system/bin/dhcpcd                                                                dhcpcd_t         
+  319503 system/bin/sshd                                                                  sshd_t           
+  323598 system/bin/qconn                                                                 qconn_t          
+  331792 system/bin/mqueue                                                                mqueue_t__run    
+  360467 proc/boot/sh                                                                     stele_t          
+  372757 system/bin/steled                                                                stele_t          
+  380948 system/bin/io-usb-otg                                                            io_usb_t         
+ 1617922 system/bin/sshd-session                                                          user_root_t      
+ 1630226 system/bin/sshd-session                                                          user_root_t      
+ 1630230 bin/sh                                                                           user_root_t      
+ 1634327 proc/boot/sh                                                                     user_root_t      
+ 1687576 proc/boot/pidin                                                                  user_root_t      
+ 1687578 system/bin/head                                                                  user_root_t      
+--- steled abilities usable by non-root (pidin -F, N column)
+     pid name                         
+  372757 system/bin/steled            
+           spawn_setuid  --LI
+           spawn_setgid  --LI
+                 setuid  --LI
+                 setgid  --LI
+                  getid  --LI
+              pathspace  RNLI
+                 reboot  --LI
+                cpumode  --LI
+               runstate  --LI
+                confset  --LI
+              rsrcdbmgr  --LI
+                session  --LI
+                  umask  --LI
+                  event  --LI
+                 rlimit  --LI
+                mem_add  --LI
+               mem_phys  --LI
+            mem_special  --LI
+             mem_global  --LI
+               mem_peer  --LI
+               mem_lock  --LI
+                  spawn  RNLI
+                   fork  RNLI
+              prot_exec  RNLI
+                   wait  --LI
+              msg_queue  --LI
+               clockset  --LI
+                 dumper  --LI
+              interrupt  --LI
+           kpipe_create  --LI
+                     io  --LI
+                  trace  --LI
+               priority  --LI
+             connection  --LI
+               schedule  --LI
+                 signal  --LI
+                  timer  --LI
+                   pgrp  RNLI
+              map_fixed  RNLI
+             path_trust  --LI
+                   swap  --LI
+            rconstraint  RNLI
+           child_newapp  --LI
+         public_channel  RNLI
+               aps_root  --LI
+            able_create  --LI
+         runstate_burst  RNLI
+default_timer_tolerance  --LI
+         xprocess_query  --LI
+                 chroot  --LI
+                  power  --LI
+    prot_write_and_exec  RNLI
+                srandom  --LI
+                    hyp  --LI
+            rlimit_peer  --LI
+        channel_connect  RNLI  RN(3 - 4)
+             mac_policy  --LI
+              settypeid  --LI
+              able_priv  --LI
+          xprocess_able  --LI
+         xprocess_debug  --LI
+      xprocess_mem_read  --LI
+  high_resolution_timer  --LI
+         untrusted_exec  RNLI
+         server_monitor  --LI
+           sigev_thread  RNLI
+                privreg  --LI
+               mountifs  --LI
+       container_create  --LI
+      container_destroy  --LI
+        container_query  --LI
+         setcontainerid  --LI
+           iofunc/chown  --LI
+            iofunc/read  --LI
+             iofunc/dup  --LI
+            iofunc/exec  --LI
+          vfs/mount-blk  --LI
+            vfs/pregrow  --LI
+            vfs/relearn  --LI
+        vfs/stats-clear  --LI
+         vfs/fs-control  --LI
+       network/privport  --LI
+      network/rawsocket  --LI
+      network/reuseport  --LI
+          network/ipsec  --LI
+          network/admin  --LI
+       network/jailroot  --LI
+                    eol  --LI

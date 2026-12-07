@@ -1,0 +1,17 @@
+# date: 2026-12-07 20:09:43 UTC (host clock)
+# host: Linux 6.12.113+ x86_64, QEMU 10.0.13 (Debian 1:10.0.13+ds-0+deb13u1)
+# SDP: QNX 8.0, qcc Toolchain:  12.2.0	Version:  gcc_ntox86_64
+# target: QNX 8.0.0 x86_64 under QEMU, TCG (no KVM). Image: host SDP tools
+# stele base commit: 49e3477 plus the uncommitted work of this phase
+# command: secpolcompile (host), see below
+$ secpolcompile -o /tmp/stele.secpol.bin qnx/secpol/stele.secpol
+exit status: 0
+$ secpolcompile -m -o /tmp/stele-m.bin qnx/secpol/stele.secpol
+exit status: 0
+$ secpolcompile -o /tmp/secure.bin docs/evidence/secpol/secure-image.secpol
+exit status: 0
+$ secpolcompile /tmp/bad.secpol   # negative check: stele.secpol with 'pathspace' misspelled as 'pathspac'
+/tmp/bad.secpol:13:5: error: undefined ability pathspac
+1 error, 0 warnings
+exit status: 1
+compiled size: 496 bytes

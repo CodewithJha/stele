@@ -1,0 +1,36 @@
+# Security policy for Stele (docs/ARCHITECTURE.md section 8, SECURITY.md section 4).
+# Grammar: QNX OS System Security Guide, "Security policy language" (SDP 8.0).
+# Compile check on the host:  secpolcompile -o stele.secpol.bin qnx/secpol/stele.secpol
+# Start steled as its type:   on -T stele_t -u 450:450 steled ...   (qnx/build-image.sh does this)
+#
+# This file only describes Stele. The types slogger_t and devb_t are the names that mkqnximage
+# gives the system logger and the disk driver; they are declared here so that the rules below
+# compile on their own. Building a complete policy for a whole image (qnx/secpol/make-secure.sh)
+# drops these two declarations from the system part, because a type can be declared once only.
+
+type stele_t;
+type stele_bridge_t;
+type slogger_t;
+type devb_t;
+
+# steled: attach /pps, create its dispatch channel. "nonroot" keeps the abilities when the
+# process runs as uid 450. channel_connect lets it reach the disk driver (state directory) and
+# the logger; the list was found by running steled under secpolgenerate (docs/evidence/secpol/).
+allow stele_t self:ability {
+    nonroot
+    pathspace
+    public_channel
+    channel_connect:slogger_t,devb_t
+};
+
+# Note: a type also gets the abilities QNX does not treat as privileged (fork, spawn, map_fixed,
+# prot_exec and a few more; see docs/DECISIONS.md D-77). Rules of the form "-ability" compiled but
+# did not remove them in the SDP 8.0 run, so they are not used here.
+
+# The only path steled may attach, and everything under it. The channel keeps the type stele_t.
+allow_attach stele_t /pps;
+allow_attach stele_t /pps/...;
+
+# stele-bridge: no abilities beyond the defaults. It may open /pps (a channel of type
+# stele_t). Network access needs a rule for the socket stack, added in the secure image.
+allow stele_bridge_t stele_t:channel connect;

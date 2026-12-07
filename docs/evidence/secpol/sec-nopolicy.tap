@@ -1,0 +1,15 @@
+# date: 2026-12-07 20:02:13 UTC (host clock)
+# host: Linux 6.12.113+ x86_64, QEMU 10.0.13 (Debian 1:10.0.13+ds-0+deb13u1)
+# SDP: QNX 8.0, qcc Toolchain:  12.2.0	Version:  gcc_ntox86_64
+# target: QNX 8.0.0 x86_64 under QEMU, TCG (no KVM). Image: build/image (qnx/build-image.sh, no policy)
+# stele base commit: 49e3477 plus the uncommitted work of this phase
+# command: sh /system/share/stele/tests/sec.sh (POLICY=no)
+TAP version 13
+ok 1 - T-SEC-003 policy is loaded and validates # SKIP image has no policy
+ok 2 - T-SEC-003 steled runs as stele_t # SKIP image has no policy
+ok 3 - T-SEC-004 mode 0640: other user cannot write or read, group member can read but not write, owner can write
+ok 4 - T-SEC-006 uid 1001 cannot attach a path (steled: resmgr_attach /pps-sec6: Operation not permitted)
+ok 5 - T-SEC-007 root outside stele_t cannot attach a path # SKIP image has no policy
+ok 6 - T-SEC-008 /var/stele is drwx------ 450:450 and uid 1001 cannot list it
+ok 7 - T-SEC-009 uid 1001 cannot kill steled (pid 290837 still running)
+1..7
