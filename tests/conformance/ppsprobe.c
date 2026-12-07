@@ -16,6 +16,7 @@
 #include <sys/iofunc.h>
 #include <sys/neutrino.h>
 #include <sys/select.h>
+#include <sys/resource.h>
 #include <sys/stat.h>
 #include <sys/wait.h>
 #include <time.h>
@@ -691,6 +692,121 @@ static int cmd_script(int argc, char **argv)
     return 0;
 }
 
+/* ---- limit helpers (tests/conformance/lim.sh) ---- */
+
+/* mkmany PREFIX COUNT : create PREFIX0 .. PREFIX<COUNT-1>; stops at the first failure */
+static int cmd_mkmany(int argc, char **argv)
+{
+    long n = atol(argv[1]), i;
+    int err = 0;
+    char p[512];
+    unsigned long long t0 = now_ms();
+
+    (void)argc;
+    for (i = 0; i < n; i++) {
+        snprintf(p, sizeof p, "%s%ld", argv[0], i);
+        int fd = open(p, O_WRONLY | O_CREAT | O_EXCL, 0666);
+
+        if (fd < 0) {
+            err = errno;
+            break;
+        }
+        close(fd);
+    }
+    printf("created=%ld\n", i);
+    result(err ? -1 : 0, err, t0);
+    return 0;
+}
+
+/* openmany PATH COUNT [wr] : open PATH COUNT times and keep every descriptor; stops at the first failure */
+static int cmd_openmany(int argc, char **argv)
+{
+    long n = atol(argv[1]), i;
+    int err = 0, fl = O_RDONLY;
+    struct rlimit rl;
+    unsigned long long t0 = now_ms();
+
+    if (argc > 2 && !strcmp(argv[2], "wr"))
+        fl = O_RDWR;
+    if (getrlimit(RLIMIT_NOFILE, &rl) == 0) {
+        rl.rlim_cur = rl.rlim_max;
+        setrlimit(RLIMIT_NOFILE, &rl);
+    }
+    for (i = 0; i < n; i++) {
+        int fd = open(argv[0], fl);
+
+        if (fd < 0) {
+            err = errno;
+            break;
+        }
+    }
+    printf("opened=%ld\n", i);
+    result(err ? -1 : 0, err, t0);
+    return 0;
+}
+
+/* bigval PATH NAME SIZE : one write() of "NAME::<SIZE bytes of x>" and a newline */
+static int cmd_bigval(int argc, char **argv)
+{
+    size_t sz = (size_t)atol(argv[2]), nl = strlen(argv[1]);
+    char *b = malloc(nl + 4 + sz);
+    unsigned long long t0 = now_ms();
+    int fd = open(argv[0], O_WRONLY | O_CREAT, 0666);
+    long r;
+
+    (void)argc;
+    if (fd < 0) {
+        result(-1, errno, t0);
+        return 0;
+    }
+    memcpy(b, argv[1], nl);
+    memcpy(b + nl, "::", 2);
+    memset(b + nl + 2, 'x', sz);
+    b[nl + 2 + sz] = '\n';
+    r = write(fd, b, nl + 3 + sz);
+    result(r, r < 0 ? errno : 0, t0);
+    close(fd);
+    free(b);
+    return 0;
+}
+
+/* attrs PATH COUNT : one write() per attribute a0 .. a<COUNT-1>; stops at the first failure */
+static int cmd_attrs(int argc, char **argv)
+{
+    long n = atol(argv[1]), i;
+    int err = 0, fd = open(argv[0], O_WRONLY | O_CREAT, 0666);
+    char b[64];
+    unsigned long long t0 = now_ms();
+
+    (void)argc;
+    if (fd < 0) {
+        result(-1, errno, t0);
+        return 0;
+    }
+    for (i = 0; i < n; i++) {
+        int l = snprintf(b, sizeof b, "a%ld::v\n", i);
+
+        if (write(fd, b, (size_t)l) != l) {
+            err = errno;
+            break;
+        }
+    }
+    printf("written=%ld\n", i);
+    result(err ? -1 : 0, err, t0);
+    return 0;
+}
+
+/* mkdir PATH */
+static int cmd_mkdir(int argc, char **argv)
+{
+    unsigned long long t0 = now_ms();
+    int r = mkdir(argv[0], 0777);
+
+    (void)argc;
+    result(r, r < 0 ? errno : 0, t0);
+    return 0;
+}
+
 int main(int argc, char **argv)
 {
     static const struct {
@@ -703,7 +819,8 @@ int main(int argc, char **argv)
         {"seek", cmd_seek, 1},       {"ionotify", cmd_ionotify, 3}, {"poll", cmd_poll, 2},
         {"select", cmd_poll, 2},     {"indep", cmd_indep, 1},     {"eintr", cmd_eintr, 2},
         {"writeloop", cmd_writeloop, 3}, {"torn", cmd_torn, 2},   {"waitreader", cmd_waitreader, 3},
-        {"script", cmd_script, 0}, {"stat", cmd_stat, 1},       {"msgsize", cmd_msgsize, 3}, {"delrw", cmd_delrw, 1},       {"nread", cmd_nread, 1},
+        {"script", cmd_script, 0}, {"mkmany", cmd_mkmany, 2}, {"openmany", cmd_openmany, 2}, {"bigval", cmd_bigval, 3},
+        {"attrs", cmd_attrs, 2}, {"mkdir", cmd_mkdir, 1}, {"stat", cmd_stat, 1},       {"msgsize", cmd_msgsize, 3}, {"delrw", cmd_delrw, 1},       {"nread", cmd_nread, 1},
     };
 
     setvbuf(stdout, NULL, _IOFBF, 1 << 16);

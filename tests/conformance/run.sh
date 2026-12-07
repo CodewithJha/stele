@@ -209,6 +209,15 @@ t_obj_012() {
     [ $bad = 0 ]
 }
 
+t_obj_013() {
+    "$PROBE" open "$MNT/ox13" excl 2> "$T/e" > /dev/null
+    want "O_CREAT|O_EXCL on a missing object" OK "$(errof "$T/e")" || return 1
+    [ -e "$MNT/ox13" ] || { WHY="the object does not exist after the successful open"; return 1; }
+    "$PROBE" open "$MNT/ox13" excl 2> "$T/e" > /dev/null
+    want "O_CREAT|O_EXCL on an existing object" EEXIST "$(errof "$T/e")" || return 1
+    [ "$(ls "$MNT" | grep -c '^ox13$')" = 1 ]
+}
+
 # ---- T-WR ----------------------------------------------------------------
 
 t_wr_001() {
@@ -1146,6 +1155,7 @@ t T-OBJ-009 "ls -a lists objects, .all and .notify at the root" t_obj_009
 t T-OBJ-010 "stat reports size and modification time" t_obj_010
 t T-OBJ-011 "attribute order is not relied on (sorted comparison)" t_obj_011
 t T-OBJ-012 "names starting with . are rejected" t_obj_012
+t T-OBJ-013 "O_CREAT|O_EXCL creates a missing object and fails with EEXIST on an existing one" t_obj_013
 t T-WR-001 "echo >> adds and replaces attributes, keeps others" t_wr_001
 t T-WR-002 "a multi-line write() is applied as one unit" t_wr_002
 t T-WR-003 "a write with one invalid line changes nothing and fails with EINVAL" t_wr_003

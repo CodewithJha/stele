@@ -1,0 +1,19 @@
+# date: 2026-12-07 20:02:18 UTC (host clock)
+# host: Linux 6.12.113+ x86_64, QEMU 10.0.13 (Debian 1:10.0.13+ds-0+deb13u1)
+# SDP: QNX 8.0, qcc Toolchain:  12.2.0	Version:  gcc_ntox86_64
+# target: QNX 8.0.0 x86_64 under QEMU, TCG (no KVM). Image: build/image (qnx/build-image.sh, no policy)
+# stele base commit: 49e3477 plus the uncommitted work of this phase
+# command: sh /system/share/stele/tests/lim.sh
+TAP version 13
+ok 1 - T-LIM-001 the 4097th object fails with ENOSPC and emits a lim event
+ok 2 - T-LIM-002 depth 17 fails with ENAMETOOLONG
+ok 3 - T-LIM-003 256-byte names fail with ENAMETOOLONG, 255 work
+ok 4 - T-LIM-004 a subscriber that never reads is purged at its backlog; the writer is never blocked
+ok 5 - T-LIM-005 the 257th attribute fails with ENOSPC
+ok 6 - T-LIM-006 a 32 KiB + 1 value fails with EFBIG
+ok 7 - T-LIM-007 a write that would make the object exceed 64 KiB fails with EFBIG
+ok 8 - T-LIM-009 the 201st open of one object fails with ENFILE
+ok 9 - T-LIM-008 object data never exceeds mem; writes beyond it fail with ENOSPC
+ok 10 - T-LIM-010 OCB and group limits
+1..10
+# 10 of 10 passed
