@@ -1,6 +1,6 @@
 # Security policy
 
-Status: Stele is in its design phase. No release exists, and nothing has been built yet. This document states how to report vulnerabilities and describes the planned security design, so that it can be reviewed before code exists.
+Status: No release exists. The code runs on a Linux host and `steled` has run on a QNX 8.0 guest under QEMU, but the security design below is mostly planned: only the non-root start (uid 450, two abilities, docs/evidence/day2/pidin-nonroot.log) was run; the `secpol` policy was not. This document states how to report vulnerabilities and describes the security design, so that it can be reviewed.
 
 ## 1. Supported versions
 

@@ -1,6 +1,6 @@
 # Stele product requirements
 
-Status: **Designed**. This document states what Stele must do and how success is judged. The requirement tables are targets, not results. As of 2026-12-07 the host-side pieces of some requirements are built and tested on a Linux host (see the README status); nothing has been built or run on QNX, so no QNX-dependent requirement (for example NFR-01 to NFR-03, NFR-06, NFR-08, NFR-09) has been met. Requirement IDs (`US-xx`, `FR-xx`, `NFR-xx`) are referenced from [TESTING.md](TESTING.md) and [ROADMAP.md](ROADMAP.md).
+Status: **Designed**. This document states what Stele must do and how success is judged. The requirement tables are targets, not results. As of 2026-12-07 the host-side pieces of some requirements are built and tested on a Linux host (see the README status); `steled` was also built with `qcc` and run on a QNX 8.0 x86_64 guest under QEMU (TCG; see [evidence/target/](evidence/target/)), but the torture, priority, soak and fuzz requirements (NFR-01 to NFR-03, NFR-05, NFR-06, NFR-08) are not met by that evidence unless the README and [TESTING.md](TESTING.md) say so with a log. Requirement IDs (`US-xx`, `FR-xx`, `NFR-xx`) are referenced from [TESTING.md](TESTING.md) and [ROADMAP.md](ROADMAP.md).
 
 Owner: Priyanshu Jha. Written Dec 7, 2026 (IST).
 
