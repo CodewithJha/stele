@@ -213,41 +213,7 @@ static void sim_br_event(void *user, const sb_event_t *e)
 {
     sim_t *s = user;
 
-    if (!s->ev)
-        return;
-    if (e->kind == SB_EV_BR) {
-        stele_ev_br_t b;
-
-        memset(&b, 0, sizeof b);
-        b.link = e->link;
-        b.state = e->state;
-        b.broker = e->broker;
-        b.client_id = e->client_id;
-        b.root = e->root;
-        b.published = e->published;
-        b.acked = e->acked;
-        b.inflight = e->inflight;
-        b.inbound = e->inbound;
-        b.rejected = e->rejected;
-        b.reconnects = e->reconnects;
-        b.purges = e->purges;
-        b.type_conflicts = e->type_conflicts;
-        b.stale = e->stale;
-        b.last_error = e->last_error;
-        b.backoff_ms = e->backoff_ms;
-        stele_ev_br(s->ev, &b);
-    } else if (e->kind == SB_EV_MAP) {
-        stele_ev_map_t m;
-
-        memset(&m, 0, sizeof m);
-        m.path = e->path;
-        m.attr = e->attr;
-        m.topic = e->topic;
-        m.retain = e->retain;
-        m.qos = e->qos;
-        m.qpp_type = e->qpp_type;
-        stele_ev_map(s->ev, &m);
-    }
+    sb_event_emit(s->ev, e);
 }
 
 static int bridge_start(sim_t *s, char *err, size_t errcap)

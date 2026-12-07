@@ -27,7 +27,7 @@ typedef enum sb_event_kind {
 } sb_event_kind_t;
 
 /* Events of section 8, as plain data. The strings are valid only during the
- * callback. JSON serialisation is a later phase. */
+ * callback. */
 typedef struct sb_event {
     int kind;
     uint64_t t_ms;                      /* net clock */
@@ -47,6 +47,10 @@ typedef struct sb_event {
 } sb_event_t;
 
 typedef void (*sb_event_fn)(void *user, const sb_event_t *ev);
+
+/* An sb_event_fn whose user pointer is a stele_ev_t *: serialises br and map
+ * with stele_ev_br() and stele_ev_map() (events_out.c). */
+void sb_event_emit(void *ev, const sb_event_t *e);
 /* level 0: always shown (dry-run output, errors), 1: -v, 2: -vv */
 typedef void (*sb_log_fn)(void *user, int level, const char *msg);
 

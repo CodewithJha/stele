@@ -294,7 +294,12 @@ static void test_events(void)
     CHECK_EQ(sb_events_parse("udp:host:0", &e, err, sizeof err), -1);
     CHECK_EQ(sb_events_parse("udp:h:1,novalue", &e, err, sizeof err), -1);
     CHECK_EQ(sb_events_parse("serial:/dev/x", &e, err, sizeof err), -1);
-    CHECK_EQ(sb_events_parse("file:/x", &e, err, sizeof err), -1);
+    CHECK_EQ(sb_events_parse("file:/x", &e, err, sizeof err), 0);
+    CHECK_EQ(e.kind, SB_EVENTS_FILE);
+    CHECK_STR(e.host, "/x");
+    CHECK_EQ(sb_events_parse("-,novalues", &e, err, sizeof err), 0);
+    CHECK(e.kind == SB_EVENTS_FILE && e.novalues && strcmp(e.host, "-") == 0);
+    CHECK_EQ(sb_events_parse("file:", &e, err, sizeof err), -1);
     T_END();
 }
 

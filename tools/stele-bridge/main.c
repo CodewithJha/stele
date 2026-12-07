@@ -12,12 +12,14 @@
 
 #include "bridge.h"
 #include "config.h"
+#include "stele/events.h"
 
 #define DEFAULT_CONF "/etc/stele/bridge.conf"
 
 static volatile sig_atomic_t g_stop;
 static int g_verbose;
 static int g_syslog;
+static stele_ev_t *g_ev;
 
 static void on_signal(int sig)
 {
@@ -44,7 +46,7 @@ static void event_fn(void *user, const sb_event_t *ev)
 {
     char line[512];
 
-    (void)user;
+    sb_event_emit(user, ev);
     if (ev->kind == SB_EV_BR && g_verbose >= 1) {
         snprintf(line, sizeof line,
                  "br state=%s published=%llu acked=%llu inflight=%llu inbound=%llu rejected=%llu "
@@ -65,7 +67,8 @@ static void usage(void)
 {
     fputs("usage: stele-bridge [-c file] [-e spec] [-n] [-D] [-v]...\n"
           "  -c file   configuration file (default " DEFAULT_CONF ")\n"
-          "  -e spec   event stream, udp:host:port[,novalues] or serial:dev:baud[,novalues]\n"
+          "  -e spec   event stream, udp:host:port, file:path or - (stdout), each with\n"
+          "            an optional ,novalues; serial:dev:baud is parsed but not implemented\n"
           "  -n        dry run: log what would be published, connect to nothing\n"
           "  -D        stay in the foreground\n"
           "  -v        more logging (repeat for more)\n",
@@ -140,8 +143,6 @@ int main(int argc, char **argv)
         return 1;
     }
     if (espec) {
-        /* The spec is parsed and stored, so an invalid one is refused. Writing
-         * the event stream itself is not part of this build. */
         if (sb_events_parse(espec, &cfg.events, err, sizeof err) != 0) {
             fprintf(stderr, "stele-bridge: -e: %s\n", err);
             return 1;
@@ -162,11 +163,38 @@ int main(int argc, char **argv)
         return 1;
     }
 
+    if (cfg.events_text[0]) {
+        stele_ev_spec_t spec;
+        stele_ev_sink_t sink;
+        stele_ev_opts_t eo;
+        char src[80];
+        int rc;
+
+        if (stele_ev_spec_parse(cfg.events_text, &spec, err, sizeof err) != 0) {
+            fprintf(stderr, "stele-bridge: events: %s\n", err);
+            return 1;
+        }
+        snprintf(src, sizeof src, "%s/bridge", cfg.label);
+        memset(&eo, 0, sizeof eo);
+        eo.src = src;
+        eo.mount = cfg.mount;
+        eo.novalues = spec.novalues;
+        g_ev = stele_ev_new(&eo);
+        rc = g_ev ? stele_ev_spec_open(&spec, &sink) : ENOMEM;
+        if (rc == 0)
+            rc = stele_ev_add_sink(g_ev, &sink, 1);
+        if (rc != 0) {
+            fprintf(stderr, "stele-bridge: events: %s\n", strerror(rc));
+            return 1;
+        }
+    }
+
     memset(&o, 0, sizeof o);
     o.cfg = &cfg;
     o.pps = sb_pps_posix();
     o.net = sb_net_tcp();
     o.on_event = event_fn;
+    o.event_user = g_ev;
     o.log = log_fn;
     o.dry_run = dry;
     o.password = pwlen ? pw : NULL;
@@ -226,5 +254,6 @@ int main(int argc, char **argv)
     }
     sb_bridge_stop(b);
     sb_bridge_free(b);
+    stele_ev_free(g_ev);
     return 0;
 }

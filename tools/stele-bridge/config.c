@@ -190,8 +190,19 @@ int sb_events_parse(const char *spec, sb_events_spec_t *out, char *err, size_t e
         out->kind = SB_EVENTS_SERIAL;
         memcpy(out->host, dev, (size_t)(colon - dev));
         out->port = (unsigned)baud;
+    } else if (strcmp(buf, "-") == 0) {
+        out->kind = SB_EVENTS_FILE;
+        strcpy(out->host, "-");
+    } else if (strncmp(buf, "file:", 5) == 0) {
+        if (!buf[5] || strlen(buf + 5) >= sizeof out->host) {
+            seterr(err, errcap, 0, "event spec file: needs a path of under 256 characters");
+            memset(out, 0, sizeof *out);
+            return -1;
+        }
+        out->kind = SB_EVENTS_FILE;
+        strcpy(out->host, buf + 5);
     } else {
-        seterr(err, errcap, 0, "event spec must start with udp: or serial:");
+        seterr(err, errcap, 0, "event spec must start with udp:, file: or serial:, or be -");
         memset(out, 0, sizeof *out);
         return -1;
     }

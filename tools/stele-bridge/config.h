@@ -27,12 +27,13 @@ typedef struct sb_path_spec {
 typedef enum sb_events_kind {
     SB_EVENTS_OFF = 0,
     SB_EVENTS_UDP,
-    SB_EVENTS_SERIAL
+    SB_EVENTS_SERIAL,
+    SB_EVENTS_FILE              /* host holds the path, "-" is standard output */
 } sb_events_kind_t;
 
 typedef struct sb_events_spec {
     int kind;
-    char host[256];                 /* host name or serial device */
+    char host[256];                 /* host name, serial device or file path */
     unsigned port;                  /* UDP port or serial baud rate */
     int novalues;
 } sb_events_spec_t;

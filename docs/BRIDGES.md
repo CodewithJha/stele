@@ -57,7 +57,7 @@ Data flow, inbound: the bridge subscribes to `<prefix>/set/#`. A message on an a
 | Option | Default | Meaning |
 |---|---|---|
 | `-c <file>` | `/etc/stele/bridge.conf` | configuration file (§5) |
-| `-e <spec>` | from the config | event stream for the inspector, same syntax as `steled -e`. **Parsed and validated, but the bridge binary does not send events yet** (found on the target on 2026-12-07, DECISIONS D-85); the counters are in the `-v` log line `br state=... published=... rejected=...` |
+| `-e <spec>` | from the config | event stream for the inspector: `udp:<host>:<port>`, `file:<path>` or `-` (standard output), each with an optional `,novalues`. The bridge sends its `br` and `map` events (section 8) with `src` `<label>/bridge`, through the same serialiser as `steled`; it sends no other kind and no `hello`. `serial:` is parsed but refused as not implemented (D-42). Before D-91 the option was parsed and ignored (D-85). The `-v` log line `br state=... published=...` is still written |
 | `-n` | off | dry run: log what would be published, connect to nothing |
 | `-D` | off | stay in the foreground |
 | `-v` | 0 | verbosity, repeatable |

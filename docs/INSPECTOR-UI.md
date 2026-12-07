@@ -100,7 +100,7 @@ Emitted by `steled`:
 | `lim` | a limit was hit | `key`, `p`, `ocb`, `pid`, `err` |
 | `j`, `cp`, `rc`, `journal_error` | persistence | see [PERSISTENCE.md](PERSISTENCE.md) §13 |
 
-Emitted by `stele-bridge`: `br` and `map`, see [BRIDGES.md](BRIDGES.md) §8.
+Emitted by `stele-bridge -e` (or `events =`): `br` and `map`, see [BRIDGES.md](BRIDGES.md) §8. The bridge sends no `hello`, so the inspector sees a bridge source through its `br` events only.
 
 The inspector names `wk` "wake" in the UI. `wt` and `wk` together drive the subscriber wake pulse in [DESIGN.md](DESIGN.md) §4.7.
 

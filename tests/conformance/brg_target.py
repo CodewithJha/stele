@@ -18,12 +18,15 @@ import time
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "support"))
 from minibroker import Broker  # noqa: E402
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "py"))
+import stele_schema as S  # noqa: E402
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--port", type=int, default=2222)
 ap.add_argument("--key", default=os.path.expanduser("~/.ssh/stele_vm_key"))
 ap.add_argument("--broker-port", type=int, default=18830)
 ap.add_argument("--log", default=None, help="write the packet log and bridge events here")
+ap.add_argument("--event-port", type=int, default=18831, help="T-BRG-033: UDP port of the event listener")
 ap.add_argument("--long", action="store_true", help="T-BRG-007: wait through the 30 s backoff step")
 args = ap.parse_args()
 
@@ -60,7 +63,7 @@ def wait(cond, timeout, step=0.2):
 
 class LogStats:
     """Counters of the bridge's last "br" log line (stele-bridge -v writes one on every state change).
-    stele-bridge does not send its event stream, so the counters are read from its log."""
+    T-BRG-033 reads the bridge's own event stream; the other tests read the counters from its log."""
 
     def last_br(self):
         for line in reversed(guest("cat /tmp/brg.log").splitlines()):
@@ -130,10 +133,11 @@ def dump_log(title):
     logf.flush()
 
 
-def conf(qos=1, inbound=True):
+def conf(qos=1, inbound=True, events=None):
     c = """[bridge]
 mount = /pps
 label = brg
+""" + ("events = %s\n" % events if events else "") + """
 
 [export]
 path = /pps/brg/out/**
@@ -151,9 +155,9 @@ keepalive = 30
     return c
 
 
-def start_bridge(qos=1, inbound=True):
+def start_bridge(qos=1, inbound=True, events=None):
     stop_bridge()
-    guest("cat > /tmp/brg.conf <<'EOF'\n%sEOF\n" % conf(qos, inbound))
+    guest("cat > /tmp/brg.conf <<'EOF'\n%sEOF\n" % conf(qos, inbound, events))
     guest("( sh -c 'echo $$ > /tmp/brg.pid; exec /system/bin/stele-bridge -D -v -c /tmp/brg.conf "
           "' > /tmp/brg.log 2>&1 < /dev/null & ) ; sleep 1; cat /tmp/brg.pid")
 
@@ -423,6 +427,60 @@ def t007_008():
     return (not why7, "\n".join(why7)), (not why8, "\n".join(why8))
 
 
+def t033():
+    """The bridge's own event stream, guest to host over QEMU user networking (D-85, D-91)."""
+    stop_bridge()
+    new_broker()
+    reset_tree({"out/status": "temp_c:n:22.0\nmode::auto\n"})
+    us = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    us.bind(("0.0.0.0", args.event_port))
+    us.settimeout(0.5)
+    start_bridge(events="udp:10.0.2.2:%d" % args.event_port)
+    dgrams, evs = [], []
+    end = time.monotonic() + 40
+    while time.monotonic() < end:
+        try:
+            data = us.recv(4096)
+            dgrams.append(data.decode("utf-8"))
+            evs.append(S.parse(dgrams[-1]))
+        except socket.timeout:
+            pass
+        if (any(e["k"] == "br" and e["state"] == "connected" and e["published"] >= 2 for e in evs) and
+                len([e for e in evs if e["k"] == "map"]) >= 2):
+            break
+    stop_bridge()
+    time.sleep(1)
+    try:
+        while True:
+            dgrams.append(us.recv(4096).decode("utf-8"))
+            evs.append(S.parse(dgrams[-1]))
+    except socket.timeout:
+        pass
+    us.close()
+    why = []
+    problems, kinds = S.check_stream(dgrams)
+    why += problems[:10]
+    note("T-BRG-033: %d datagrams from the guest, kinds %s, largest %d bytes" %
+         (len(dgrams), sorted(kinds), max([len(x.encode()) for x in dgrams] or [0])))
+    for x in dgrams:
+        note("event: " + x)
+    if not dgrams:
+        why.append("no datagram arrived")
+    if not kinds <= {"br", "map"}:
+        why.append("unexpected kinds %s" % sorted(kinds))
+    if any(e["src"] != "brg/bridge" for e in evs):
+        why.append("src is not brg/bridge")
+    if not any(e["k"] == "br" and e["state"] == "connected" and e["published"] >= 2 for e in evs):
+        why.append("no br event with state connected and published >= 2")
+    topics = {e["attr"]: e["topic"] for e in evs if e["k"] == "map" and e["p"] == "/pps/brg/out/status"}
+    for a in ("temp_c", "mode"):
+        if topics.get(a) != ST + "brg/out/status/" + a:
+            why.append("map for %s: %r" % (a, topics.get(a)))
+    if any("auto" in x or "22.0" in x for x in dgrams):
+        why.append("an attribute value appears in a datagram")
+    return not why, "\n".join(why)
+
+
 def run(name, fn):
     try:
         ok, why = fn()
@@ -443,6 +501,8 @@ except Exception as e:  # noqa: BLE001
     r7 = r8 = (False, "exception: %r" % (e,))
 tap("T-BRG-007 broker restart: backoff schedule followed, reconnect succeeds", *r7)
 tap("T-BRG-008 after reconnect every exported attribute is republished", *r8)
+
+run("T-BRG-033 the bridge sends its br and map events to the host over UDP", t033)
 
 stop_bridge()
 broker.stop()
