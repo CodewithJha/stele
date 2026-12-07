@@ -24,5 +24,24 @@ for t in "$@"; do
     fi
     total=$((total + n)); pass=$((pass + p)); fail=$((fail + f)); skip=$((skip + s))
 done
+if command -v python3 >/dev/null 2>&1; then
+    for p in tests/py/test_*.py; do
+        [ -e "$p" ] || continue
+        name=$(basename "$p" .py)
+        out="$dir/$name.tap"
+        python3 "$p" > "$out" 2>&1
+        rc=$?
+        n=$(grep -c '^\(not \)\{0,1\}ok ' "$out")
+        f=$(grep -c '^not ok ' "$out")
+        s=$(grep -c '# SKIP' "$out")
+        p2=$((n - f - s))
+        printf '%-24s run %4d  pass %4d  fail %3d  skip %3d  exit %d\n' "$name" "$n" "$p2" "$f" "$s" "$rc"
+        if [ "$f" -ne 0 ] || [ "$rc" -ne 0 ]; then
+            status=1
+            grep -E '^(not ok|# )' "$out" | grep -v '^# \(suite: \|tests [0-9]\)' | head -40
+        fi
+        total=$((total + n)); pass=$((pass + p2)); fail=$((fail + f)); skip=$((skip + s))
+    done
+fi
 printf 'TOTAL tests run %d  passed %d  failed %d  skipped %d\n' "$total" "$pass" "$fail" "$skip"
 exit $status
