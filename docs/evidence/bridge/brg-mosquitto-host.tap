@@ -1,0 +1,24 @@
+TAP version 13
+# suite: bridge-mosquitto
+# mosquitto version 2.0.21
+ok 1 - T-BRG-032 Mosquitto accepts the CONNECT: MQTT 3.1.1, clean session, keep alive 5
+ok 2 - T-BRG-032 the bridge subscribes to stele/m32/set/#
+ok 3 - T-BRG-032 mosquitto_sub receives the exported attributes as retained messages
+ok 4 - T-BRG-032 the availability topic is retained as online
+ok 5 - T-BRG-032 the publish is QoS 1 with the retain flag and a packet id
+ok 6 - T-BRG-032 Mosquitto acknowledges the QoS 1 publish
+ok 7 - T-BRG-032 the independent observer saw 22.0 at QoS 1
+ok 8 - T-BRG-032 a change replaces the retained value (new subscriber sees 23.5)
+ok 9 - T-BRG-032 an attribute that did not change is untouched
+ok 10 - T-BRG-032 deleting an attribute clears its retained message
+ok 11 - T-BRG-032 the deletion was a zero-length retained publish (Mosquitto log)
+ok 12 - T-BRG-032 the observer saw the zero-length payload
+ok 13 - T-BRG-032 an allowlisted QoS 1 mosquitto_pub writes the attribute
+ok 14 - T-BRG-032 the bridge acknowledged the inbound QoS 1 message (PUBACK received by Mosquitto)
+ok 15 - T-BRG-032 messages outside the allowlist and with a newline are not written
+ok 16 - T-BRG-032 an inbound write is not published back on a state topic
+ok 17 - T-BRG-032 after a broker restart the bridge reconnects
+ok 18 - T-BRG-032 the restarted broker holds the same retained state again (resync)
+ok 19 - T-BRG-032 SIGTERM: exit 0 and the retained availability topic reads offline
+1..19
+# tests 19 pass 19 fail 0 skip 0

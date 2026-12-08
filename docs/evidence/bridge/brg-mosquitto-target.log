@@ -1,0 +1,987 @@
+# broker mosquitto version 2.0.21 on port 1883, bridge on the guest at 10.0.2.2:1883
+# change visible on the broker after 0.39 s (includes the ssh round trip)
+# retained topics: ['stele/brg/state/brg/out/status/mode', 'stele/brg/state/brg/out/status/temp_c', 'stele/brg/status']
+## T-BRG-001: broker packets
+{"type": "CONNECT", "dir": "in", "client": "stele-brg", "level": 4, "clean": 1, "keepalive": 30, "t": 1796701611}
+{"type": "PUBLISH", "dir": "in", "qos": 0, "retain": true, "pid": 0, "topic": "stele/brg/status", "len": 6, "t": 1796701611, "payload": "online", "obs_qos": 0}
+{"type": "SUBSCRIBE", "dir": "in", "topic": "stele/brg/set/#", "qos": 1, "client": "stele-brg"}
+{"type": "PUBLISH", "dir": "in", "qos": 1, "retain": true, "pid": 23908, "topic": "stele/brg/state/brg/out/status/temp_c", "len": 4, "t": 1796701611, "payload": "22.0", "obs_qos": 1}
+{"type": "PUBACK", "dir": "out", "t": 1796701611}
+{"type": "PUBLISH", "dir": "in", "qos": 1, "retain": true, "pid": 23909, "topic": "stele/brg/state/brg/out/status/mode", "len": 4, "t": 1796701611, "payload": "auto", "obs_qos": 1}
+{"type": "PUBACK", "dir": "out", "t": 1796701611}
+{"type": "PUBLISH", "dir": "in", "qos": 1, "retain": true, "pid": 23910, "topic": "stele/brg/state/brg/out/status/temp_c", "len": 4, "t": 1796701612, "payload": "23.5", "obs_qos": 1}
+{"type": "PUBACK", "dir": "out", "t": 1796701612}
+## T-BRG-001: mosquitto_sub -v observer (topic|qos|payload hex)
+stele/brg/status|0|6f6e6c696e65
+stele/brg/state/brg/out/status/temp_c|1|32322e30
+stele/brg/state/brg/out/status/mode|1|6175746f
+stele/brg/state/brg/out/status/temp_c|1|32332e35
+## T-BRG-001: the same messages as mosquitto_sub -v prints them (topic payload)
+stele/brg/status online
+stele/brg/state/brg/out/status/temp_c 22.0
+stele/brg/state/brg/out/status/mode auto
+stele/brg/state/brg/out/status/temp_c 23.5
+## T-BRG-001: mosquitto log
+1796701608: mosquitto version 2.0.21 starting
+1796701608: Config loaded from /tmp/stele-brg-mosq-_j1khxyc/mosquitto-1.conf.
+1796701608: Opening ipv4 listen socket on port 1883.
+1796701608: mosquitto version 2.0.21 running
+1796701608: New connection from 127.0.0.1:55036 on port 1883.
+1796701608: Client <unknown> closed its connection.
+1796701608: New connection from 127.0.0.1:55042 on port 1883.
+1796701608: New client connected from 127.0.0.1:55042 as stele-test-observer (p2, c1, k60).
+1796701608: No will message specified.
+1796701608: Sending CONNACK to stele-test-observer (0, 0)
+1796701608: Received SUBSCRIBE from stele-test-observer
+1796701608: 	stele/# (QoS 1)
+1796701608: stele-test-observer 1 stele/#
+1796701608: Sending SUBACK to stele-test-observer
+1796701611: New connection from 127.0.0.1:55058 on port 1883.
+1796701611: New client connected from 127.0.0.1:55058 as stele-brg (p2, c1, k30).
+1796701611: Will message specified (7 bytes) (r1, q1).
+1796701611: 	stele/brg/status
+1796701611: Sending CONNACK to stele-brg (0, 0)
+1796701611: Received PUBLISH from stele-brg (d0, q0, r1, m0, 'stele/brg/status', ... (6 bytes))
+1796701611: Sending PUBLISH to stele-test-observer (d0, q0, r0, m0, 'stele/brg/status', ... (6 bytes))
+1796701611: Received SUBSCRIBE from stele-brg
+1796701611: 	stele/brg/set/# (QoS 1)
+1796701611: stele-brg 1 stele/brg/set/#
+1796701611: Sending SUBACK to stele-brg
+1796701611: Received PUBLISH from stele-brg (d0, q1, r1, m23908, 'stele/brg/state/brg/out/status/temp_c', ... (4 bytes))
+1796701611: Sending PUBLISH to stele-test-observer (d0, q1, r0, m1, 'stele/brg/state/brg/out/status/temp_c', ... (4 bytes))
+1796701611: Sending PUBACK to stele-brg (m23908, rc0)
+1796701611: Received PUBLISH from stele-brg (d0, q1, r1, m23909, 'stele/brg/state/brg/out/status/mode', ... (4 bytes))
+1796701611: Sending PUBLISH to stele-test-observer (d0, q1, r0, m2, 'stele/brg/state/brg/out/status/mode', ... (4 bytes))
+1796701611: Sending PUBACK to stele-brg (m23909, rc0)
+1796701611: Received PUBACK from stele-test-observer (Mid: 1, RC:0)
+1796701611: Received PUBACK from stele-test-observer (Mid: 2, RC:0)
+1796701612: Received PUBLISH from stele-brg (d0, q1, r1, m23910, 'stele/brg/state/brg/out/status/temp_c', ... (4 bytes))
+1796701612: Sending PUBLISH to stele-test-observer (d0, q1, r0, m3, 'stele/brg/state/brg/out/status/temp_c', ... (4 bytes))
+1796701612: Sending PUBACK to stele-brg (m23910, rc0)
+1796701612: Received PUBACK from stele-test-observer (Mid: 3, RC:0)
+1796701612: New connection from 127.0.0.1:55070 on port 1883.
+1796701612: New client connected from 127.0.0.1:55070 as stele-test-snapshot (p2, c1, k60).
+1796701612: No will message specified.
+1796701612: Sending CONNACK to stele-test-snapshot (0, 0)
+1796701612: Received SUBSCRIBE from stele-test-snapshot
+1796701612: 	stele/# (QoS 0)
+1796701612: stele-test-snapshot 0 stele/#
+1796701612: Sending SUBACK to stele-test-snapshot
+1796701612: Sending PUBLISH to stele-test-snapshot (d0, q0, r1, m0, 'stele/brg/status', ... (6 bytes))
+1796701612: Sending PUBLISH to stele-test-snapshot (d0, q0, r1, m0, 'stele/brg/state/brg/out/status/temp_c', ... (4 bytes))
+1796701612: Sending PUBLISH to stele-test-snapshot (d0, q0, r1, m0, 'stele/brg/state/brg/out/status/mode', ... (4 bytes))
+1796701614: Received DISCONNECT from stele-test-snapshot
+1796701614: Client stele-test-snapshot disconnected.
+
+## T-BRG-001: bridge log
+stele-bridge: PPS available
+stele-bridge: br state=connecting published=0 acked=0 inflight=0 inbound=0 rejected=0 reconnects=0 purges=0
+stele-bridge: br state=connecting published=0 acked=0 inflight=0 inbound=0 rejected=0 reconnects=0 purges=0
+stele-bridge: connected to 10.0.2.2:1883 as stele-brg
+stele-bridge: br state=connected published=0 acked=0 inflight=0 inbound=0 rejected=0 reconnects=0 purges=0
+stele-bridge: resync of 1 objects
+stele-bridge: br state=connected published=2 acked=2 inflight=0 inbound=0 rejected=0 reconnects=0 purges=0
+stele-bridge: br state=connected published=3 acked=3 inflight=0 inbound=0 rejected=0 reconnects=0 purges=0
+
+ok 1 - T-BRG-001 a change publishes a retained message on the state topic
+## T-BRG-002: broker packets
+{"type": "CONNECT", "dir": "in", "client": "stele-brg", "level": 4, "clean": 1, "keepalive": 30, "t": 1796701619}
+{"type": "PUBLISH", "dir": "in", "qos": 0, "retain": true, "pid": 0, "topic": "stele/brg/status", "len": 6, "t": 1796701619, "payload": "online", "obs_qos": 0}
+{"type": "SUBSCRIBE", "dir": "in", "topic": "stele/brg/set/#", "qos": 1, "client": "stele-brg"}
+{"type": "PUBLISH", "dir": "in", "qos": 0, "retain": true, "pid": 0, "topic": "stele/brg/state/brg/out/status/temp_c", "len": 4, "t": 1796701619, "payload": "22.0", "obs_qos": 0}
+{"type": "PUBLISH", "dir": "in", "qos": 0, "retain": true, "pid": 0, "topic": "stele/brg/state/brg/out/status/mode", "len": 4, "t": 1796701619, "payload": "auto", "obs_qos": 0}
+{"type": "PUBLISH", "dir": "in", "qos": 0, "retain": true, "pid": 0, "topic": "stele/brg/state/brg/out/status/temp_c", "len": 4, "t": 1796701620, "payload": "24.0", "obs_qos": 0}
+## T-BRG-002: mosquitto_sub -v observer (topic|qos|payload hex)
+stele/brg/status|0|6f6e6c696e65
+stele/brg/state/brg/out/status/temp_c|0|32322e30
+stele/brg/state/brg/out/status/mode|0|6175746f
+stele/brg/state/brg/out/status/temp_c|0|32342e30
+## T-BRG-002: the same messages as mosquitto_sub -v prints them (topic payload)
+stele/brg/status online
+stele/brg/state/brg/out/status/temp_c 22.0
+stele/brg/state/brg/out/status/mode auto
+stele/brg/state/brg/out/status/temp_c 24.0
+## T-BRG-002: mosquitto log
+1796701616: mosquitto version 2.0.21 starting
+1796701616: Config loaded from /tmp/stele-brg-mosq-_j1khxyc/mosquitto-2.conf.
+1796701616: Opening ipv4 listen socket on port 1883.
+1796701616: mosquitto version 2.0.21 running
+1796701616: New connection from 127.0.0.1:55088 on port 1883.
+1796701616: Client <unknown> closed its connection.
+1796701616: New connection from 127.0.0.1:55102 on port 1883.
+1796701616: New client connected from 127.0.0.1:55102 as stele-test-observer (p2, c1, k60).
+1796701616: No will message specified.
+1796701616: Sending CONNACK to stele-test-observer (0, 0)
+1796701616: Received SUBSCRIBE from stele-test-observer
+1796701616: 	stele/# (QoS 1)
+1796701616: stele-test-observer 1 stele/#
+1796701616: Sending SUBACK to stele-test-observer
+1796701619: New connection from 127.0.0.1:44446 on port 1883.
+1796701619: New client connected from 127.0.0.1:44446 as stele-brg (p2, c1, k30).
+1796701619: Will message specified (7 bytes) (r1, q1).
+1796701619: 	stele/brg/status
+1796701619: Sending CONNACK to stele-brg (0, 0)
+1796701619: Received PUBLISH from stele-brg (d0, q0, r1, m0, 'stele/brg/status', ... (6 bytes))
+1796701619: Sending PUBLISH to stele-test-observer (d0, q0, r0, m0, 'stele/brg/status', ... (6 bytes))
+1796701619: Received SUBSCRIBE from stele-brg
+1796701619: 	stele/brg/set/# (QoS 1)
+1796701619: stele-brg 1 stele/brg/set/#
+1796701619: Sending SUBACK to stele-brg
+1796701619: Received PUBLISH from stele-brg (d0, q0, r1, m0, 'stele/brg/state/brg/out/status/temp_c', ... (4 bytes))
+1796701619: Sending PUBLISH to stele-test-observer (d0, q0, r0, m0, 'stele/brg/state/brg/out/status/temp_c', ... (4 bytes))
+1796701619: Received PUBLISH from stele-brg (d0, q0, r1, m0, 'stele/brg/state/brg/out/status/mode', ... (4 bytes))
+1796701619: Sending PUBLISH to stele-test-observer (d0, q0, r0, m0, 'stele/brg/state/brg/out/status/mode', ... (4 bytes))
+1796701620: Received PUBLISH from stele-brg (d0, q0, r1, m0, 'stele/brg/state/brg/out/status/temp_c', ... (4 bytes))
+1796701620: Sending PUBLISH to stele-test-observer (d0, q0, r0, m0, 'stele/brg/state/brg/out/status/temp_c', ... (4 bytes))
+
+## T-BRG-002: bridge log
+stele-bridge: PPS available
+stele-bridge: br state=connecting published=0 acked=0 inflight=0 inbound=0 rejected=0 reconnects=0 purges=0
+stele-bridge: br state=connecting published=0 acked=0 inflight=0 inbound=0 rejected=0 reconnects=0 purges=0
+stele-bridge: connected to 10.0.2.2:1883 as stele-brg
+stele-bridge: br state=connected published=0 acked=0 inflight=0 inbound=0 rejected=0 reconnects=0 purges=0
+stele-bridge: resync of 1 objects
+stele-bridge: br state=connected published=2 acked=0 inflight=0 inbound=0 rejected=0 reconnects=0 purges=0
+
+ok 2 - T-BRG-002 QoS 0 publishing
+# bridge reports inflight=16 with the window full
+## T-BRG-003: broker packets
+{"type": "CONNECT", "dir": "in", "client": "stele-brg", "level": 4, "clean": 1, "keepalive": 30, "t": 1796701624}
+{"type": "PUBLISH", "dir": "in", "qos": 0, "retain": true, "pid": 0, "topic": "stele/brg/status", "len": 6, "t": 1796701624, "payload": "online", "obs_qos": 0}
+{"type": "SUBSCRIBE", "dir": "in", "topic": "stele/brg/set/#", "qos": 1, "client": "stele-brg"}
+{"type": "PUBLISH", "dir": "in", "qos": 1, "retain": true, "pid": 25283, "topic": "stele/brg/state/brg/out/status/temp_c", "len": 4, "t": 1796701624, "payload": "22.0", "obs_qos": 1}
+{"type": "PUBACK", "dir": "out", "t": 1796701624}
+{"type": "PUBLISH", "dir": "in", "qos": 1, "retain": true, "pid": 25284, "topic": "stele/brg/state/brg/out/big/a00", "len": 2, "t": 1796701631, "payload": "v0", "obs_qos": 1}
+{"type": "PUBACK", "dir": "out", "t": 1796701631}
+{"type": "PUBLISH", "dir": "in", "qos": 1, "retain": true, "pid": 25285, "topic": "stele/brg/state/brg/out/big/a01", "len": 2, "t": 1796701631, "payload": "v1", "obs_qos": 1}
+{"type": "PUBACK", "dir": "out", "t": 1796701631}
+{"type": "PUBLISH", "dir": "in", "qos": 1, "retain": true, "pid": 25286, "topic": "stele/brg/state/brg/out/big/a02", "len": 2, "t": 1796701631, "payload": "v2", "obs_qos": 1}
+{"type": "PUBACK", "dir": "out", "t": 1796701631}
+{"type": "PUBLISH", "dir": "in", "qos": 1, "retain": true, "pid": 25287, "topic": "stele/brg/state/brg/out/big/a03", "len": 2, "t": 1796701631, "payload": "v3", "obs_qos": 1}
+{"type": "PUBACK", "dir": "out", "t": 1796701631}
+{"type": "PUBLISH", "dir": "in", "qos": 1, "retain": true, "pid": 25288, "topic": "stele/brg/state/brg/out/big/a04", "len": 2, "t": 1796701631, "payload": "v4", "obs_qos": 1}
+{"type": "PUBACK", "dir": "out", "t": 1796701631}
+{"type": "PUBLISH", "dir": "in", "qos": 1, "retain": true, "pid": 25289, "topic": "stele/brg/state/brg/out/big/a05", "len": 2, "t": 1796701631, "payload": "v5", "obs_qos": 1}
+{"type": "PUBACK", "dir": "out", "t": 1796701631}
+{"type": "PUBLISH", "dir": "in", "qos": 1, "retain": true, "pid": 25290, "topic": "stele/brg/state/brg/out/big/a06", "len": 2, "t": 1796701631, "payload": "v6", "obs_qos": 1}
+{"type": "PUBACK", "dir": "out", "t": 1796701631}
+{"type": "PUBLISH", "dir": "in", "qos": 1, "retain": true, "pid": 25291, "topic": "stele/brg/state/brg/out/big/a07", "len": 2, "t": 1796701631, "payload": "v7", "obs_qos": 1}
+{"type": "PUBACK", "dir": "out", "t": 1796701631}
+{"type": "PUBLISH", "dir": "in", "qos": 1, "retain": true, "pid": 25292, "topic": "stele/brg/state/brg/out/big/a08", "len": 2, "t": 1796701631, "payload": "v8", "obs_qos": 1}
+{"type": "PUBACK", "dir": "out", "t": 1796701631}
+{"type": "PUBLISH", "dir": "in", "qos": 1, "retain": true, "pid": 25293, "topic": "stele/brg/state/brg/out/big/a09", "len": 2, "t": 1796701631, "payload": "v9", "obs_qos": 1}
+{"type": "PUBACK", "dir": "out", "t": 1796701631}
+{"type": "PUBLISH", "dir": "in", "qos": 1, "retain": true, "pid": 25294, "topic": "stele/brg/state/brg/out/big/a10", "len": 3, "t": 1796701631, "payload": "v10", "obs_qos": 1}
+{"type": "PUBACK", "dir": "out", "t": 1796701631}
+{"type": "PUBLISH", "dir": "in", "qos": 1, "retain": true, "pid": 25295, "topic": "stele/brg/state/brg/out/big/a11", "len": 3, "t": 1796701631, "payload": "v11", "obs_qos": 1}
+{"type": "PUBACK", "dir": "out", "t": 1796701631}
+{"type": "PUBLISH", "dir": "in", "qos": 1, "retain": true, "pid": 25296, "topic": "stele/brg/state/brg/out/big/a12", "len": 3, "t": 1796701631, "payload": "v12", "obs_qos": 1}
+{"type": "PUBACK", "dir": "out", "t": 1796701631}
+{"type": "PUBLISH", "dir": "in", "qos": 1, "retain": true, "pid": 25297, "topic": "stele/brg/state/brg/out/big/a13", "len": 3, "t": 1796701631, "payload": "v13", "obs_qos": 1}
+{"type": "PUBACK", "dir": "out", "t": 1796701631}
+{"type": "PUBLISH", "dir": "in", "qos": 1, "retain": true, "pid": 25298, "topic": "stele/brg/state/brg/out/big/a14", "len": 3, "t": 1796701631, "payload": "v14", "obs_qos": 1}
+{"type": "PUBACK", "dir": "out", "t": 1796701631}
+{"type": "PUBLISH", "dir": "in", "qos": 1, "retain": true, "pid": 25299, "topic": "stele/brg/state/brg/out/big/a15", "len": 3, "t": 1796701631, "payload": "v15", "obs_qos": 1}
+{"type": "PUBACK", "dir": "out", "t": 1796701631}
+{"type": "PUBLISH", "dir": "in", "qos": 1, "retain": true, "pid": 25300, "topic": "stele/brg/state/brg/out/big/a16", "len": 3, "t": 1796701631, "payload": "v16", "obs_qos": 1}
+{"type": "PUBACK", "dir": "out", "t": 1796701631}
+{"type": "PUBLISH", "dir": "in", "qos": 1, "retain": true, "pid": 25301, "topic": "stele/brg/state/brg/out/big/a17", "len": 3, "t": 1796701631, "payload": "v17", "obs_qos": 1}
+{"type": "PUBACK", "dir": "out", "t": 1796701631}
+{"type": "PUBLISH", "dir": "in", "qos": 1, "retain": true, "pid": 25302, "topic": "stele/brg/state/brg/out/big/a18", "len": 3, "t": 1796701631, "payload": "v18", "obs_qos": 1}
+{"type": "PUBACK", "dir": "out", "t": 1796701631}
+{"type": "PUBLISH", "dir": "in", "qos": 1, "retain": true, "pid": 25303, "topic": "stele/brg/state/brg/out/big/a19", "len": 3, "t": 1796701631, "payload": "v19", "obs_qos": 1}
+{"type": "PUBACK", "dir": "out", "t": 1796701631}
+{"type": "PUBLISH", "dir": "in", "qos": 1, "retain": true, "pid": 25304, "topic": "stele/brg/state/brg/out/big/a20", "len": 3, "t": 1796701631, "payload": "v20", "obs_qos": 1}
+{"type": "PUBACK", "dir": "out", "t": 1796701631}
+{"type": "PUBLISH", "dir": "in", "qos": 1, "retain": true, "pid": 25305, "topic": "stele/brg/state/brg/out/big/a21", "len": 3, "t": 1796701631, "payload": "v21", "obs_qos": 1}
+{"type": "PUBACK", "dir": "out", "t": 1796701631}
+{"type": "PUBLISH", "dir": "in", "qos": 1, "retain": true, "pid": 25306, "topic": "stele/brg/state/brg/out/big/a22", "len": 3, "t": 1796701631, "payload": "v22", "obs_qos": 1}
+{"type": "PUBACK", "dir": "out", "t": 1796701631}
+{"type": "PUBLISH", "dir": "in", "qos": 1, "retain": true, "pid": 25307, "topic": "stele/brg/state/brg/out/big/a23", "len": 3, "t": 1796701631, "payload": "v23", "obs_qos": 1}
+{"type": "PUBACK", "dir": "out", "t": 1796701631}
+{"type": "PUBLISH", "dir": "in", "qos": 1, "retain": true, "pid": 25308, "topic": "stele/brg/state/brg/out/big/a24", "len": 3, "t": 1796701631, "payload": "v24", "obs_qos": 1}
+{"type": "PUBACK", "dir": "out", "t": 1796701631}
+{"type": "PUBLISH", "dir": "in", "qos": 1, "retain": true, "pid": 25309, "topic": "stele/brg/state/brg/out/big/a25", "len": 3, "t": 1796701631, "payload": "v25", "obs_qos": 1}
+{"type": "PUBACK", "dir": "out", "t": 1796701631}
+{"type": "PUBLISH", "dir": "in", "qos": 1, "retain": true, "pid": 25310, "topic": "stele/brg/state/brg/out/big/a26", "len": 3, "t": 1796701631, "payload": "v26", "obs_qos": 1}
+{"type": "PUBACK", "dir": "out", "t": 1796701631}
+{"type": "PUBLISH", "dir": "in", "qos": 1, "retain": true, "pid": 25311, "topic": "stele/brg/state/brg/out/big/a27", "len": 3, "t": 1796701631, "payload": "v27", "obs_qos": 1}
+{"type": "PUBACK", "dir": "out", "t": 1796701631}
+{"type": "PUBLISH", "dir": "in", "qos": 1, "retain": true, "pid": 25312, "topic": "stele/brg/state/brg/out/big/a28", "len": 3, "t": 1796701631, "payload": "v28", "obs_qos": 1}
+{"type": "PUBACK", "dir": "out", "t": 1796701631}
+{"type": "PUBLISH", "dir": "in", "qos": 1, "retain": true, "pid": 25313, "topic": "stele/brg/state/brg/out/big/a29", "len": 3, "t": 1796701631, "payload": "v29", "obs_qos": 1}
+{"type": "PUBACK", "dir": "out", "t": 1796701631}
+## T-BRG-003: mosquitto_sub -v observer (topic|qos|payload hex)
+stele/brg/status|0|6f6e6c696e65
+stele/brg/state/brg/out/status/temp_c|1|32322e30
+stele/brg/state/brg/out/big/a00|1|7630
+stele/brg/state/brg/out/big/a01|1|7631
+stele/brg/state/brg/out/big/a02|1|7632
+stele/brg/state/brg/out/big/a03|1|7633
+stele/brg/state/brg/out/big/a04|1|7634
+stele/brg/state/brg/out/big/a05|1|7635
+stele/brg/state/brg/out/big/a06|1|7636
+stele/brg/state/brg/out/big/a07|1|7637
+stele/brg/state/brg/out/big/a08|1|7638
+stele/brg/state/brg/out/big/a09|1|7639
+stele/brg/state/brg/out/big/a10|1|763130
+stele/brg/state/brg/out/big/a11|1|763131
+stele/brg/state/brg/out/big/a12|1|763132
+stele/brg/state/brg/out/big/a13|1|763133
+stele/brg/state/brg/out/big/a14|1|763134
+stele/brg/state/brg/out/big/a15|1|763135
+stele/brg/state/brg/out/big/a16|1|763136
+stele/brg/state/brg/out/big/a17|1|763137
+stele/brg/state/brg/out/big/a18|1|763138
+stele/brg/state/brg/out/big/a19|1|763139
+stele/brg/state/brg/out/big/a20|1|763230
+stele/brg/state/brg/out/big/a21|1|763231
+stele/brg/state/brg/out/big/a22|1|763232
+stele/brg/state/brg/out/big/a23|1|763233
+stele/brg/state/brg/out/big/a24|1|763234
+stele/brg/state/brg/out/big/a25|1|763235
+stele/brg/state/brg/out/big/a26|1|763236
+stele/brg/state/brg/out/big/a27|1|763237
+stele/brg/state/brg/out/big/a28|1|763238
+stele/brg/state/brg/out/big/a29|1|763239
+## T-BRG-003: the same messages as mosquitto_sub -v prints them (topic payload)
+stele/brg/status online
+stele/brg/state/brg/out/status/temp_c 22.0
+stele/brg/state/brg/out/big/a00 v0
+stele/brg/state/brg/out/big/a01 v1
+stele/brg/state/brg/out/big/a02 v2
+stele/brg/state/brg/out/big/a03 v3
+stele/brg/state/brg/out/big/a04 v4
+stele/brg/state/brg/out/big/a05 v5
+stele/brg/state/brg/out/big/a06 v6
+stele/brg/state/brg/out/big/a07 v7
+stele/brg/state/brg/out/big/a08 v8
+stele/brg/state/brg/out/big/a09 v9
+stele/brg/state/brg/out/big/a10 v10
+stele/brg/state/brg/out/big/a11 v11
+stele/brg/state/brg/out/big/a12 v12
+stele/brg/state/brg/out/big/a13 v13
+stele/brg/state/brg/out/big/a14 v14
+stele/brg/state/brg/out/big/a15 v15
+stele/brg/state/brg/out/big/a16 v16
+stele/brg/state/brg/out/big/a17 v17
+stele/brg/state/brg/out/big/a18 v18
+stele/brg/state/brg/out/big/a19 v19
+stele/brg/state/brg/out/big/a20 v20
+stele/brg/state/brg/out/big/a21 v21
+stele/brg/state/brg/out/big/a22 v22
+stele/brg/state/brg/out/big/a23 v23
+stele/brg/state/brg/out/big/a24 v24
+stele/brg/state/brg/out/big/a25 v25
+stele/brg/state/brg/out/big/a26 v26
+stele/brg/state/brg/out/big/a27 v27
+stele/brg/state/brg/out/big/a28 v28
+stele/brg/state/brg/out/big/a29 v29
+## T-BRG-003: mosquitto log
+1796701622: mosquitto version 2.0.21 starting
+1796701622: Config loaded from /tmp/stele-brg-mosq-_j1khxyc/mosquitto-3.conf.
+1796701622: Opening ipv4 listen socket on port 1883.
+1796701622: mosquitto version 2.0.21 running
+1796701622: New connection from 127.0.0.1:44464 on port 1883.
+1796701622: Client <unknown> closed its connection.
+1796701622: New connection from 127.0.0.1:44466 on port 1883.
+1796701622: New client connected from 127.0.0.1:44466 as stele-test-observer (p2, c1, k60).
+1796701622: No will message specified.
+1796701622: Sending CONNACK to stele-test-observer (0, 0)
+1796701622: Received SUBSCRIBE from stele-test-observer
+1796701622: 	stele/# (QoS 1)
+1796701622: stele-test-observer 1 stele/#
+1796701622: Sending SUBACK to stele-test-observer
+1796701624: New connection from 127.0.0.1:44476 on port 1883.
+1796701624: New client connected from 127.0.0.1:44476 as stele-brg (p2, c1, k30).
+1796701624: Will message specified (7 bytes) (r1, q1).
+1796701624: 	stele/brg/status
+1796701624: Sending CONNACK to stele-brg (0, 0)
+1796701624: Received PUBLISH from stele-brg (d0, q0, r1, m0, 'stele/brg/status', ... (6 bytes))
+1796701624: Sending PUBLISH to stele-test-observer (d0, q0, r0, m0, 'stele/brg/status', ... (6 bytes))
+1796701624: Received SUBSCRIBE from stele-brg
+1796701624: 	stele/brg/set/# (QoS 1)
+1796701624: stele-brg 1 stele/brg/set/#
+1796701624: Sending SUBACK to stele-brg
+1796701624: Received PUBLISH from stele-brg (d0, q1, r1, m25283, 'stele/brg/state/brg/out/status/temp_c', ... (4 bytes))
+1796701624: Sending PUBLISH to stele-test-observer (d0, q1, r0, m1, 'stele/brg/state/brg/out/status/temp_c', ... (4 bytes))
+1796701624: Sending PUBACK to stele-brg (m25283, rc0)
+1796701624: Received PUBACK from stele-test-observer (Mid: 1, RC:0)
+1796701631: Received PUBLISH from stele-brg (d0, q1, r1, m25284, 'stele/brg/state/brg/out/big/a00', ... (2 bytes))
+1796701631: Sending PUBLISH to stele-test-observer (d0, q1, r0, m2, 'stele/brg/state/brg/out/big/a00', ... (2 bytes))
+1796701631: Sending PUBACK to stele-brg (m25284, rc0)
+1796701631: Received PUBLISH from stele-brg (d0, q1, r1, m25285, 'stele/brg/state/brg/out/big/a01', ... (2 bytes))
+1796701631: Sending PUBLISH to stele-test-observer (d0, q1, r0, m3, 'stele/brg/state/brg/out/big/a01', ... (2 bytes))
+1796701631: Sending PUBACK to stele-brg (m25285, rc0)
+1796701631: Received PUBLISH from stele-brg (d0, q1, r1, m25286, 'stele/brg/state/brg/out/big/a02', ... (2 bytes))
+1796701631: Sending PUBLISH to stele-test-observer (d0, q1, r0, m4, 'stele/brg/state/brg/out/big/a02', ... (2 bytes))
+1796701631: Sending PUBACK to stele-brg (m25286, rc0)
+1796701631: Received PUBLISH from stele-brg (d0, q1, r1, m25287, 'stele/brg/state/brg/out/big/a03', ... (2 bytes))
+1796701631: Sending PUBLISH to stele-test-observer (d0, q1, r0, m5, 'stele/brg/state/brg/out/big/a03', ... (2 bytes))
+1796701631: Sending PUBACK to stele-brg (m25287, rc0)
+1796701631: Received PUBLISH from stele-brg (d0, q1, r1, m25288, 'stele/brg/state/brg/out/big/a04', ... (2 bytes))
+1796701631: Sending PUBLISH to stele-test-observer (d0, q1, r0, m6, 'stele/brg/state/brg/out/big/a04', ... (2 bytes))
+1796701631: Sending PUBACK to stele-brg (m25288, rc0)
+1796701631: Received PUBLISH from stele-brg (d0, q1, r1, m25289, 'stele/brg/state/brg/out/big/a05', ... (2 bytes))
+1796701631: Sending PUBLISH to stele-test-observer (d0, q1, r0, m7, 'stele/brg/state/brg/out/big/a05', ... (2 bytes))
+1796701631: Sending PUBACK to stele-brg (m25289, rc0)
+1796701631: Received PUBLISH from stele-brg (d0, q1, r1, m25290, 'stele/brg/state/brg/out/big/a06', ... (2 bytes))
+1796701631: Sending PUBLISH to stele-test-observer (d0, q1, r0, m8, 'stele/brg/state/brg/out/big/a06', ... (2 bytes))
+1796701631: Sending PUBACK to stele-brg (m25290, rc0)
+1796701631: Received PUBLISH from stele-brg (d0, q1, r1, m25291, 'stele/brg/state/brg/out/big/a07', ... (2 bytes))
+1796701631: Sending PUBLISH to stele-test-observer (d0, q1, r0, m9, 'stele/brg/state/brg/out/big/a07', ... (2 bytes))
+1796701631: Sending PUBACK to stele-brg (m25291, rc0)
+1796701631: Received PUBACK from stele-test-observer (Mid: 2, RC:0)
+1796701631: Received PUBLISH from stele-brg (d0, q1, r1, m25292, 'stele/brg/state/brg/out/big/a08', ... (2 bytes))
+1796701631: Sending PUBLISH to stele-test-observer (d0, q1, r0, m10, 'stele/brg/state/brg/out/big/a08', ... (2 bytes))
+1796701631: Sending PUBACK to stele-brg (m25292, rc0)
+1796701631: Received PUBACK from stele-test-observer (Mid: 3, RC:0)
+1796701631: Received PUBLISH from stele-brg (d0, q1, r1, m25293, 'stele/brg/state/brg/out/big/a09', ... (2 bytes))
+1796701631: Sending PUBLISH to stele-test-observer (d0, q1, r0, m11, 'stele/brg/state/brg/out/big/a09', ... (2 bytes))
+1796701631: Sending PUBACK to stele-brg (m25293, rc0)
+1796701631: Received PUBACK from stele-test-observer (Mid: 4, RC:0)
+1796701631: Received PUBLISH from stele-brg (d0, q1, r1, m25294, 'stele/brg/state/brg/out/big/a10', ... (3 bytes))
+1796701631: Sending PUBLISH to stele-test-observer (d0, q1, r0, m12, 'stele/brg/state/brg/out/big/a10', ... (3 bytes))
+1796701631: Sending PUBACK to stele-brg (m25294, rc0)
+1796701631: Received PUBACK from stele-test-observer (Mid: 5, RC:0)
+1796701631: Received PUBLISH from stele-brg (d0, q1, r1, m25295, 'stele/brg/state/brg/out/big/a11', ... (3 bytes))
+1796701631: Sending PUBLISH to stele-test-observer (d0, q1, r0, m13, 'stele/brg/state/brg/out/big/a11', ... (3 bytes))
+1796701631: Sending PUBACK to stele-brg (m25295, rc0)
+1796701631: Received PUBACK from stele-test-observer (Mid: 6, RC:0)
+1796701631: Received PUBLISH from stele-brg (d0, q1, r1, m25296, 'stele/brg/state/brg/out/big/a12', ... (3 bytes))
+1796701631: Sending PUBLISH to stele-test-observer (d0, q1, r0, m14, 'stele/brg/state/brg/out/big/a12', ... (3 bytes))
+1796701631: Sending PUBACK to stele-brg (m25296, rc0)
+1796701631: Received PUBACK from stele-test-observer (Mid: 7, RC:0)
+1796701631: Received PUBLISH from stele-brg (d0, q1, r1, m25297, 'stele/brg/state/brg/out/big/a13', ... (3 bytes))
+1796701631: Sending PUBLISH to stele-test-observer (d0, q1, r0, m15, 'stele/brg/state/brg/out/big/a13', ... (3 bytes))
+1796701631: Sending PUBACK to stele-brg (m25297, rc0)
+1796701631: Received PUBACK from stele-test-observer (Mid: 8, RC:0)
+1796701631: Received PUBLISH from stele-brg (d0, q1, r1, m25298, 'stele/brg/state/brg/out/big/a14', ... (3 bytes))
+1796701631: Sending PUBLISH to stele-test-observer (d0, q1, r0, m16, 'stele/brg/state/brg/out/big/a14', ... (3 bytes))
+1796701631: Sending PUBACK to stele-brg (m25298, rc0)
+1796701631: Received PUBACK from stele-test-observer (Mid: 9, RC:0)
+1796701631: Received PUBLISH from stele-brg (d0, q1, r1, m25299, 'stele/brg/state/brg/out/big/a15', ... (3 bytes))
+1796701631: Sending PUBLISH to stele-test-observer (d0, q1, r0, m17, 'stele/brg/state/brg/out/big/a15', ... (3 bytes))
+1796701631: Sending PUBACK to stele-brg (m25299, rc0)
+1796701631: Received PUBACK from stele-test-observer (Mid: 10, RC:0)
+1796701631: Received PUBACK from stele-test-observer (Mid: 11, RC:0)
+1796701631: Received PUBACK from stele-test-observer (Mid: 12, RC:0)
+1796701631: Received PUBACK from stele-test-observer (Mid: 13, RC:0)
+1796701631: Received PUBACK from stele-test-observer (Mid: 14, RC:0)
+1796701631: Received PUBACK from stele-test-observer (Mid: 15, RC:0)
+1796701631: Received PUBACK from stele-test-observer (Mid: 16, RC:0)
+1796701631: Received PUBLISH from stele-brg (d0, q1, r1, m25300, 'stele/brg/state/brg/out/big/a16', ... (3 bytes))
+1796701631: Sending PUBLISH to stele-test-observer (d0, q1, r0, m18, 'stele/brg/state/brg/out/big/a16', ... (3 bytes))
+1796701631: Sending PUBACK to stele-brg (m25300, rc0)
+1796701631: Received PUBLISH from stele-brg (d0, q1, r1, m25301, 'stele/brg/state/brg/out/big/a17', ... (3 bytes))
+1796701631: Sending PUBLISH to stele-test-observer (d0, q1, r0, m19, 'stele/brg/state/brg/out/big/a17', ... (3 bytes))
+1796701631: Sending PUBACK to stele-brg (m25301, rc0)
+1796701631: Received PUBACK from stele-test-observer (Mid: 17, RC:0)
+1796701631: Received PUBLISH from stele-brg (d0, q1, r1, m25302, 'stele/brg/state/brg/out/big/a18', ... (3 bytes))
+1796701631: Sending PUBLISH to stele-test-observer (d0, q1, r0, m20, 'stele/brg/state/brg/out/big/a18', ... (3 bytes))
+1796701631: Sending PUBACK to stele-brg (m25302, rc0)
+1796701631: Received PUBLISH from stele-brg (d0, q1, r1, m25303, 'stele/brg/state/brg/out/big/a19', ... (3 bytes))
+1796701631: Sending PUBLISH to stele-test-observer (d0, q1, r0, m21, 'stele/brg/state/brg/out/big/a19', ... (3 bytes))
+1796701631: Sending PUBACK to stele-brg (m25303, rc0)
+1796701631: Received PUBLISH from stele-brg (d0, q1, r1, m25304, 'stele/brg/state/brg/out/big/a20', ... (3 bytes))
+1796701631: Sending PUBLISH to stele-test-observer (d0, q1, r0, m22, 'stele/brg/state/brg/out/big/a20', ... (3 bytes))
+1796701631: Sending PUBACK to stele-brg (m25304, rc0)
+1796701631: Received PUBACK from stele-test-observer (Mid: 18, RC:0)
+1796701631: Received PUBLISH from stele-brg (d0, q1, r1, m25305, 'stele/brg/state/brg/out/big/a21', ... (3 bytes))
+1796701631: Sending PUBLISH to stele-test-observer (d0, q1, r0, m23, 'stele/brg/state/brg/out/big/a21', ... (3 bytes))
+1796701631: Sending PUBACK to stele-brg (m25305, rc0)
+1796701631: Received PUBLISH from stele-brg (d0, q1, r1, m25306, 'stele/brg/state/brg/out/big/a22', ... (3 bytes))
+1796701631: Sending PUBLISH to stele-test-observer (d0, q1, r0, m24, 'stele/brg/state/brg/out/big/a22', ... (3 bytes))
+1796701631: Sending PUBACK to stele-brg (m25306, rc0)
+1796701631: Received PUBACK from stele-test-observer (Mid: 19, RC:0)
+1796701631: Received PUBLISH from stele-brg (d0, q1, r1, m25307, 'stele/brg/state/brg/out/big/a23', ... (3 bytes))
+1796701631: Sending PUBLISH to stele-test-observer (d0, q1, r0, m25, 'stele/brg/state/brg/out/big/a23', ... (3 bytes))
+1796701631: Sending PUBACK to stele-brg (m25307, rc0)
+1796701631: Received PUBACK from stele-test-observer (Mid: 20, RC:0)
+1796701631: Received PUBLISH from stele-brg (d0, q1, r1, m25308, 'stele/brg/state/brg/out/big/a24', ... (3 bytes))
+1796701631: Sending PUBLISH to stele-test-observer (d0, q1, r0, m26, 'stele/brg/state/brg/out/big/a24', ... (3 bytes))
+1796701631: Sending PUBACK to stele-brg (m25308, rc0)
+1796701631: Received PUBACK from stele-test-observer (Mid: 21, RC:0)
+1796701631: Received PUBLISH from stele-brg (d0, q1, r1, m25309, 'stele/brg/state/brg/out/big/a25', ... (3 bytes))
+1796701631: Sending PUBLISH to stele-test-observer (d0, q1, r0, m27, 'stele/brg/state/brg/out/big/a25', ... (3 bytes))
+1796701631: Sending PUBACK to stele-brg (m25309, rc0)
+1796701631: Received PUBACK from stele-test-observer (Mid: 22, RC:0)
+1796701631: Received PUBLISH from stele-brg (d0, q1, r1, m25310, 'stele/brg/state/brg/out/big/a26', ... (3 bytes))
+1796701631: Sending PUBLISH to stele-test-observer (d0, q1, r0, m28, 'stele/brg/state/brg/out/big/a26', ... (3 bytes))
+1796701631: Sending PUBACK to stele-brg (m25310, rc0)
+1796701631: Received PUBACK from stele-test-observer (Mid: 23, RC:0)
+1796701631: Received PUBLISH from stele-brg (d0, q1, r1, m25311, 'stele/brg/state/brg/out/big/a27', ... (3 bytes))
+1796701631: Sending PUBLISH to stele-test-observer (d0, q1, r0, m29, 'stele/brg/state/brg/out/big/a27', ... (3 bytes))
+1796701631: Sending PUBACK to stele-brg (m25311, rc0)
+1796701631: Received PUBACK from stele-test-observer (Mid: 24, RC:0)
+1796701631: Received PUBLISH from stele-brg (d0, q1, r1, m25312, 'stele/brg/state/brg/out/big/a28', ... (3 bytes))
+1796701631: Sending PUBLISH to stele-test-observer (d0, q1, r0, m30, 'stele/brg/state/brg/out/big/a28', ... (3 bytes))
+1796701631: Sending PUBACK to stele-brg (m25312, rc0)
+1796701631: Received PUBACK from stele-test-observer (Mid: 25, RC:0)
+1796701631: Received PUBLISH from stele-brg (d0, q1, r1, m25313, 'stele/brg/state/brg/out/big/a29', ... (3 bytes))
+1796701631: Sending PUBLISH to stele-test-observer (d0, q1, r0, m31, 'stele/brg/state/brg/out/big/a29', ... (3 bytes))
+1796701631: Sending PUBACK to stele-brg (m25313, rc0)
+1796701631: Received PUBACK from stele-test-observer (Mid: 26, RC:0)
+1796701631: Received PUBACK from stele-test-observer (Mid: 27, RC:0)
+1796701631: Received PUBACK from stele-test-observer (Mid: 28, RC:0)
+1796701631: Received PUBACK from stele-test-observer (Mid: 29, RC:0)
+1796701631: Received PUBACK from stele-test-observer (Mid: 30, RC:0)
+1796701631: Received PUBACK from stele-test-observer (Mid: 31, RC:0)
+1796701631: New connection from 127.0.0.1:40382 on port 1883.
+1796701631: New client connected from 127.0.0.1:40382 as stele-test-snapshot (p2, c1, k60).
+1796701631: No will message specified.
+1796701631: Sending CONNACK to stele-test-snapshot (0, 0)
+1796701631: Received SUBSCRIBE from stele-test-snapshot
+1796701631: 	stele/# (QoS 0)
+1796701631: stele-test-snapshot 0 stele/#
+1796701631: Sending SUBACK to stele-test-snapshot
+1796701631: Sending PUBLISH to stele-test-snapshot (d0, q0, r1, m0, 'stele/brg/status', ... (6 bytes))
+1796701631: Sending PUBLISH to stele-test-snapshot (d0, q0, r1, m0, 'stele/brg/state/brg/out/status/temp_c', ... (4 bytes))
+1796701631: Sending PUBLISH to stele-test-snapshot (d0, q0, r1, m0, 'stele/brg/state/brg/out/big/a00', ... (2 bytes))
+1796701631: Sending PUBLISH to stele-test-snapshot (d0, q0, r1, m0, 'stele/brg/state/brg/out/big/a01', ... (2 bytes))
+1796701631: Sending PUBLISH to stele-test-snapshot (d0, q0, r1, m0, 'stele/brg/state/brg/out/big/a02', ... (2 bytes))
+1796701631: Sending PUBLISH to stele-test-snapshot (d0, q0, r1, m0, 'stele/brg/state/brg/out/big/a03', ... (2 bytes))
+1796701631: Sending PUBLISH to stele-test-snapshot (d0, q0, r1, m0, 'stele/brg/state/brg/out/big/a04', ... (2 bytes))
+1796701631: Sending PUBLISH to stele-test-snapshot (d0, q0, r1, m0, 'stele/brg/state/brg/out/big/a05', ... (2 bytes))
+1796701631: Sending PUBLISH to stele-test-snapshot (d0, q0, r1, m0, 'stele/brg/state/brg/out/big/a06', ... (2 bytes))
+1796701631: Sending PUBLISH to stele-test-snapshot (d0, q0, r1, m0, 'stele/brg/state/brg/out/big/a07', ... (2 bytes))
+1796701631: Sending PUBLISH to stele-test-snapshot (d0, q0, r1, m0, 'stele/brg/state/brg/out/big/a08', ... (2 bytes))
+1796701631: Sending PUBLISH to stele-test-snapshot (d0, q0, r1, m0, 'stele/brg/state/brg/out/big/a09', ... (2 bytes))
+1796701631: Sending PUBLISH to stele-test-snapshot (d0, q0, r1, m0, 'stele/brg/state/brg/out/big/a10', ... (3 bytes))
+1796701631: Sending PUBLISH to stele-test-snapshot (d0, q0, r1, m0, 'stele/brg/state/brg/out/big/a11', ... (3 bytes))
+1796701631: Sending PUBLISH to stele-test-snapshot (d0, q0, r1, m0, 'stele/brg/state/brg/out/big/a12', ... (3 bytes))
+1796701631: Sending PUBLISH to stele-test-snapshot (d0, q0, r1, m0, 'stele/brg/state/brg/out/big/a13', ... (3 bytes))
+1796701631: Sending PUBLISH to stele-test-snapshot (d0, q0, r1, m0, 'stele/brg/state/brg/out/big/a14', ... (3 bytes))
+1796701631: Sending PUBLISH to stele-test-snapshot (d0, q0, r1, m0, 'stele/brg/state/brg/out/big/a15', ... (3 bytes))
+1796701631: Sending PUBLISH to stele-test-snapshot (d0, q0, r1, m0, 'stele/brg/state/brg/out/big/a16', ... (3 bytes))
+1796701631: Sending PUBLISH to stele-test-snapshot (d0, q0, r1, m0, 'stele/brg/state/brg/out/big/a17', ... (3 bytes))
+1796701631: Sending PUBLISH to stele-test-snapshot (d0, q0, r1, m0, 'stele/brg/state/brg/out/big/a18', ... (3 bytes))
+1796701631: Sending PUBLISH to stele-test-snapshot (d0, q0, r1, m0, 'stele/brg/state/brg/out/big/a19', ... (3 bytes))
+1796701631: Sending PUBLISH to stele-test-snapshot (d0, q0, r1, m0, 'stele/brg/state/brg/out/big/a20', ... (3 bytes))
+1796701631: Sending PUBLISH to stele-test-snapshot (d0, q0, r1, m0, 'stele/brg/state/brg/out/big/a21', ... (3 bytes))
+1796701631: Sending PUBLISH to stele-test-snapshot (d0, q0, r1, m0, 'stele/brg/state/brg/out/big/a22', ... (3 bytes))
+1796701631: Sending PUBLISH to stele-test-snapshot (d0, q0, r1, m0, 'stele/brg/state/brg/out/big/a23', ... (3 bytes))
+1796701631: Sending PUBLISH to stele-test-snapshot (d0, q0, r1, m0, 'stele/brg/state/brg/out/big/a24', ... (3 bytes))
+1796701631: Sending PUBLISH to stele-test-snapshot (d0, q0, r1, m0, 'stele/brg/state/brg/out/big/a25', ... (3 bytes))
+1796701631: Sending PUBLISH to stele-test-snapshot (d0, q0, r1, m0, 'stele/brg/state/brg/out/big/a26', ... (3 bytes))
+1796701631: Sending PUBLISH to stele-test-snapshot (d0, q0, r1, m0, 'stele/brg/state/brg/out/big/a27', ... (3 bytes))
+1796701631: Sending PUBLISH to stele-test-snapshot (d0, q0, r1, m0, 'stele/brg/state/brg/out/big/a28', ... (3 bytes))
+1796701631: Sending PUBLISH to stele-test-snapshot (d0, q0, r1, m0, 'stele/brg/state/brg/out/big/a29', ... (3 bytes))
+1796701633: Received DISCONNECT from stele-test-snapshot
+1796701633: Client stele-test-snapshot disconnected.
+
+## T-BRG-003: bridge log
+stele-bridge: PPS available
+stele-bridge: br state=connecting published=0 acked=0 inflight=0 inbound=0 rejected=0 reconnects=0 purges=0
+stele-bridge: br state=connecting published=0 acked=0 inflight=0 inbound=0 rejected=0 reconnects=0 purges=0
+stele-bridge: connected to 10.0.2.2:1883 as stele-brg
+stele-bridge: br state=connected published=0 acked=0 inflight=0 inbound=0 rejected=0 reconnects=0 purges=0
+stele-bridge: resync of 1 objects
+stele-bridge: br state=connected published=1 acked=1 inflight=0 inbound=0 rejected=0 reconnects=0 purges=0
+stele-bridge: br state=connected published=17 acked=1 inflight=16 inbound=0 rejected=0 reconnects=0 purges=0
+stele-bridge: br state=connected published=31 acked=18 inflight=13 inbound=0 rejected=0 reconnects=0 purges=0
+
+ok 3 - T-BRG-003 QoS 1 publishing with PUBACK and a 16-message window
+## T-BRG-004: broker packets
+{"type": "CONNECT", "dir": "in", "client": "stele-brg", "level": 4, "clean": 1, "keepalive": 30, "t": 1796701638}
+{"type": "PUBLISH", "dir": "in", "qos": 0, "retain": true, "pid": 0, "topic": "stele/brg/status", "len": 6, "t": 1796701638, "payload": "online", "obs_qos": 0}
+{"type": "SUBSCRIBE", "dir": "in", "topic": "stele/brg/set/#", "qos": 1, "client": "stele-brg"}
+{"type": "PUBLISH", "dir": "in", "qos": 1, "retain": true, "pid": 20070, "topic": "stele/brg/state/brg/out/status/temp_c", "len": 4, "t": 1796701638, "payload": "22.0", "obs_qos": 1}
+{"type": "PUBACK", "dir": "out", "t": 1796701638}
+{"type": "PUBLISH", "dir": "in", "qos": 1, "retain": true, "pid": 20071, "topic": "stele/brg/state/brg/out/status/mode", "len": 4, "t": 1796701638, "payload": "auto", "obs_qos": 1}
+{"type": "PUBACK", "dir": "out", "t": 1796701638}
+{"type": "PUBLISH", "dir": "in", "qos": 1, "retain": true, "pid": 20072, "topic": "stele/brg/state/brg/out/status/mode", "len": 0, "t": 1796701639, "payload": "", "obs_qos": 1}
+{"type": "PUBACK", "dir": "out", "t": 1796701639}
+## T-BRG-004: mosquitto_sub -v observer (topic|qos|payload hex)
+stele/brg/status|0|6f6e6c696e65
+stele/brg/state/brg/out/status/temp_c|1|32322e30
+stele/brg/state/brg/out/status/mode|1|6175746f
+stele/brg/state/brg/out/status/mode|1|
+## T-BRG-004: the same messages as mosquitto_sub -v prints them (topic payload)
+stele/brg/status online
+stele/brg/state/brg/out/status/temp_c 22.0
+stele/brg/state/brg/out/status/mode auto
+stele/brg/state/brg/out/status/mode 
+## T-BRG-004: mosquitto log
+1796701635: mosquitto version 2.0.21 starting
+1796701635: Config loaded from /tmp/stele-brg-mosq-_j1khxyc/mosquitto-4.conf.
+1796701635: Opening ipv4 listen socket on port 1883.
+1796701635: mosquitto version 2.0.21 running
+1796701635: New connection from 127.0.0.1:40400 on port 1883.
+1796701635: Client <unknown> closed its connection.
+1796701635: New connection from 127.0.0.1:40410 on port 1883.
+1796701635: New client connected from 127.0.0.1:40410 as stele-test-observer (p2, c1, k60).
+1796701635: No will message specified.
+1796701635: Sending CONNACK to stele-test-observer (0, 0)
+1796701635: Received SUBSCRIBE from stele-test-observer
+1796701635: 	stele/# (QoS 1)
+1796701635: stele-test-observer 1 stele/#
+1796701635: Sending SUBACK to stele-test-observer
+1796701638: New connection from 127.0.0.1:56204 on port 1883.
+1796701638: New client connected from 127.0.0.1:56204 as stele-brg (p2, c1, k30).
+1796701638: Will message specified (7 bytes) (r1, q1).
+1796701638: 	stele/brg/status
+1796701638: Sending CONNACK to stele-brg (0, 0)
+1796701638: Received PUBLISH from stele-brg (d0, q0, r1, m0, 'stele/brg/status', ... (6 bytes))
+1796701638: Sending PUBLISH to stele-test-observer (d0, q0, r0, m0, 'stele/brg/status', ... (6 bytes))
+1796701638: Received SUBSCRIBE from stele-brg
+1796701638: 	stele/brg/set/# (QoS 1)
+1796701638: stele-brg 1 stele/brg/set/#
+1796701638: Sending SUBACK to stele-brg
+1796701638: Received PUBLISH from stele-brg (d0, q1, r1, m20070, 'stele/brg/state/brg/out/status/temp_c', ... (4 bytes))
+1796701638: Sending PUBLISH to stele-test-observer (d0, q1, r0, m1, 'stele/brg/state/brg/out/status/temp_c', ... (4 bytes))
+1796701638: Sending PUBACK to stele-brg (m20070, rc0)
+1796701638: Received PUBLISH from stele-brg (d0, q1, r1, m20071, 'stele/brg/state/brg/out/status/mode', ... (4 bytes))
+1796701638: Sending PUBLISH to stele-test-observer (d0, q1, r0, m2, 'stele/brg/state/brg/out/status/mode', ... (4 bytes))
+1796701638: Sending PUBACK to stele-brg (m20071, rc0)
+1796701638: Received PUBACK from stele-test-observer (Mid: 1, RC:0)
+1796701638: Received PUBACK from stele-test-observer (Mid: 2, RC:0)
+1796701639: Received PUBLISH from stele-brg (d0, q1, r1, m20072, 'stele/brg/state/brg/out/status/mode', ... (0 bytes))
+1796701639: Sending PUBLISH to stele-test-observer (d0, q1, r0, m3, 'stele/brg/state/brg/out/status/mode', ... (0 bytes))
+1796701639: Sending PUBACK to stele-brg (m20072, rc0)
+1796701639: Received PUBACK from stele-test-observer (Mid: 3, RC:0)
+1796701639: New connection from 127.0.0.1:56220 on port 1883.
+1796701639: New client connected from 127.0.0.1:56220 as stele-test-snapshot (p2, c1, k60).
+1796701639: No will message specified.
+1796701639: Sending CONNACK to stele-test-snapshot (0, 0)
+1796701639: Received SUBSCRIBE from stele-test-snapshot
+1796701639: 	stele/# (QoS 0)
+1796701639: stele-test-snapshot 0 stele/#
+1796701639: Sending SUBACK to stele-test-snapshot
+1796701639: Sending PUBLISH to stele-test-snapshot (d0, q0, r1, m0, 'stele/brg/status', ... (6 bytes))
+1796701639: Sending PUBLISH to stele-test-snapshot (d0, q0, r1, m0, 'stele/brg/state/brg/out/status/temp_c', ... (4 bytes))
+1796701641: Received DISCONNECT from stele-test-snapshot
+1796701641: Client stele-test-snapshot disconnected.
+
+## T-BRG-004: bridge log
+stele-bridge: PPS available
+stele-bridge: br state=connecting published=0 acked=0 inflight=0 inbound=0 rejected=0 reconnects=0 purges=0
+stele-bridge: br state=connecting published=0 acked=0 inflight=0 inbound=0 rejected=0 reconnects=0 purges=0
+stele-bridge: connected to 10.0.2.2:1883 as stele-brg
+stele-bridge: br state=connected published=0 acked=0 inflight=0 inbound=0 rejected=0 reconnects=0 purges=0
+stele-bridge: resync of 1 objects
+stele-bridge: br state=connected published=2 acked=2 inflight=0 inbound=0 rejected=0 reconnects=0 purges=0
+stele-bridge: br state=connected published=3 acked=3 inflight=0 inbound=0 rejected=0 reconnects=0 purges=0
+
+ok 4 - T-BRG-004 attribute deletion publishes a zero-length retained payload
+## T-BRG-005: broker packets
+{"type": "CONNECT", "dir": "in", "client": "stele-brg", "level": 4, "clean": 1, "keepalive": 30, "t": 1796701646}
+{"type": "PUBLISH", "dir": "in", "qos": 0, "retain": true, "pid": 0, "topic": "stele/brg/status", "len": 6, "t": 1796701646, "payload": "online", "obs_qos": 0}
+{"type": "SUBSCRIBE", "dir": "in", "topic": "stele/brg/set/#", "qos": 1, "client": "stele-brg"}
+{"type": "PUBLISH", "dir": "in", "qos": 1, "retain": true, "pid": 22289, "topic": "stele/brg/state/brg/out/status/temp_c", "len": 4, "t": 1796701646, "payload": "22.0", "obs_qos": 1}
+{"type": "PUBACK", "dir": "out", "t": 1796701646}
+{"type": "PUBLISH", "dir": "out", "qos": 1, "retain": false, "pid": 1, "topic": "stele/brg/set/brg/in/control/setpoint_c", "len": 4, "t": 1796701647}
+{"type": "PUBACK", "dir": "in", "t": 1796701647}
+## T-BRG-005: mosquitto_sub -v observer (topic|qos|payload hex)
+stele/brg/status|0|6f6e6c696e65
+stele/brg/state/brg/out/status/temp_c|1|32322e30
+stele/brg/set/brg/in/control/setpoint_c|1|32312e35
+## T-BRG-005: the same messages as mosquitto_sub -v prints them (topic payload)
+stele/brg/status online
+stele/brg/state/brg/out/status/temp_c 22.0
+stele/brg/set/brg/in/control/setpoint_c 21.5
+## T-BRG-005: mosquitto log
+1796701643: mosquitto version 2.0.21 starting
+1796701643: Config loaded from /tmp/stele-brg-mosq-_j1khxyc/mosquitto-5.conf.
+1796701643: Opening ipv4 listen socket on port 1883.
+1796701643: mosquitto version 2.0.21 running
+1796701643: New connection from 127.0.0.1:56232 on port 1883.
+1796701643: Client <unknown> closed its connection.
+1796701643: New connection from 127.0.0.1:56234 on port 1883.
+1796701643: New client connected from 127.0.0.1:56234 as stele-test-observer (p2, c1, k60).
+1796701643: No will message specified.
+1796701643: Sending CONNACK to stele-test-observer (0, 0)
+1796701643: Received SUBSCRIBE from stele-test-observer
+1796701643: 	stele/# (QoS 1)
+1796701643: stele-test-observer 1 stele/#
+1796701643: Sending SUBACK to stele-test-observer
+1796701646: New connection from 127.0.0.1:56244 on port 1883.
+1796701646: New client connected from 127.0.0.1:56244 as stele-brg (p2, c1, k30).
+1796701646: Will message specified (7 bytes) (r1, q1).
+1796701646: 	stele/brg/status
+1796701646: Sending CONNACK to stele-brg (0, 0)
+1796701646: Received PUBLISH from stele-brg (d0, q0, r1, m0, 'stele/brg/status', ... (6 bytes))
+1796701646: Sending PUBLISH to stele-test-observer (d0, q0, r0, m0, 'stele/brg/status', ... (6 bytes))
+1796701646: Received SUBSCRIBE from stele-brg
+1796701646: 	stele/brg/set/# (QoS 1)
+1796701646: stele-brg 1 stele/brg/set/#
+1796701646: Sending SUBACK to stele-brg
+1796701646: Received PUBLISH from stele-brg (d0, q1, r1, m22289, 'stele/brg/state/brg/out/status/temp_c', ... (4 bytes))
+1796701646: Sending PUBLISH to stele-test-observer (d0, q1, r0, m1, 'stele/brg/state/brg/out/status/temp_c', ... (4 bytes))
+1796701646: Sending PUBACK to stele-brg (m22289, rc0)
+1796701646: Received PUBACK from stele-test-observer (Mid: 1, RC:0)
+1796701647: New connection from 127.0.0.1:56912 on port 1883.
+1796701647: New client connected from 127.0.0.1:56912 as stele-test-injector (p2, c1, k60).
+1796701647: No will message specified.
+1796701647: Sending CONNACK to stele-test-injector (0, 0)
+1796701647: Received PUBLISH from stele-test-injector (d0, q1, r0, m1, 'stele/brg/set/brg/in/control/setpoint_c', ... (4 bytes))
+1796701647: Sending PUBLISH to stele-brg (d0, q1, r0, m1, 'stele/brg/set/brg/in/control/setpoint_c', ... (4 bytes))
+1796701647: Sending PUBLISH to stele-test-observer (d0, q1, r0, m2, 'stele/brg/set/brg/in/control/setpoint_c', ... (4 bytes))
+1796701647: Sending PUBACK to stele-test-injector (m1, rc0)
+1796701647: Received PUBACK from stele-test-observer (Mid: 2, RC:0)
+1796701647: Received DISCONNECT from stele-test-injector
+1796701647: Client stele-test-injector disconnected.
+1796701647: Received PUBACK from stele-brg (Mid: 1, RC:0)
+
+## T-BRG-005: bridge log
+stele-bridge: PPS available
+stele-bridge: br state=connecting published=0 acked=0 inflight=0 inbound=0 rejected=0 reconnects=0 purges=0
+stele-bridge: br state=connecting published=0 acked=0 inflight=0 inbound=0 rejected=0 reconnects=0 purges=0
+stele-bridge: connected to 10.0.2.2:1883 as stele-brg
+stele-bridge: br state=connected published=0 acked=0 inflight=0 inbound=0 rejected=0 reconnects=0 purges=0
+stele-bridge: resync of 1 objects
+stele-bridge: br state=connected published=1 acked=1 inflight=0 inbound=0 rejected=0 reconnects=0 purges=0
+stele-bridge: br state=connected published=1 acked=1 inflight=0 inbound=1 rejected=0 reconnects=0 purges=0
+
+ok 5 - T-BRG-005 allowlisted inbound message writes to /pps
+# last br event: {"state": "connected", "published": 1, "acked": 1, "inflight": 0, "inbound": 0, "rejected": 3, "reconnects": 0, "purges": 0, "error": "inbound"}
+## T-BRG-006: broker packets
+{"type": "CONNECT", "dir": "in", "client": "stele-brg", "level": 4, "clean": 1, "keepalive": 30, "t": 1796701652}
+{"type": "PUBLISH", "dir": "in", "qos": 0, "retain": true, "pid": 0, "topic": "stele/brg/status", "len": 6, "t": 1796701652, "payload": "online", "obs_qos": 0}
+{"type": "SUBSCRIBE", "dir": "in", "topic": "stele/brg/set/#", "qos": 1, "client": "stele-brg"}
+{"type": "PUBLISH", "dir": "in", "qos": 1, "retain": true, "pid": 6180, "topic": "stele/brg/state/brg/out/status/temp_c", "len": 4, "t": 1796701652, "payload": "22.0", "obs_qos": 1}
+{"type": "PUBACK", "dir": "out", "t": 1796701652}
+{"type": "PUBLISH", "dir": "out", "qos": 1, "retain": false, "pid": 1, "topic": "stele/brg/set/brg/out/status/temp_c", "len": 2, "t": 1796701654}
+{"type": "PUBLISH", "dir": "out", "qos": 1, "retain": false, "pid": 2, "topic": "stele/brg/set/brg/other/thing/x", "len": 1, "t": 1796701654}
+{"type": "PUBACK", "dir": "in", "t": 1796701654}
+{"type": "PUBLISH", "dir": "out", "qos": 1, "retain": false, "pid": 3, "topic": "stele/brg/set/brg/in/control/setpoint_c", "len": 11, "t": 1796701654}
+{"type": "PUBACK", "dir": "in", "t": 1796701654}
+{"type": "PUBACK", "dir": "in", "t": 1796701654}
+## T-BRG-006: mosquitto_sub -v observer (topic|qos|payload hex)
+stele/brg/status|0|6f6e6c696e65
+stele/brg/state/brg/out/status/temp_c|1|32322e30
+stele/brg/set/brg/out/status/temp_c|1|3939
+stele/brg/set/brg/other/thing/x|1|31
+stele/brg/set/brg/in/control/setpoint_c|1|350a7365637265743a3a78
+## T-BRG-006: the same messages as mosquitto_sub -v prints them (topic payload)
+stele/brg/status online
+stele/brg/state/brg/out/status/temp_c 22.0
+stele/brg/set/brg/out/status/temp_c 99
+stele/brg/set/brg/other/thing/x 1
+stele/brg/set/brg/in/control/setpoint_c 5
+secret::x
+## T-BRG-006: mosquitto log
+1796701649: mosquitto version 2.0.21 starting
+1796701649: Config loaded from /tmp/stele-brg-mosq-_j1khxyc/mosquitto-6.conf.
+1796701649: Opening ipv4 listen socket on port 1883.
+1796701649: mosquitto version 2.0.21 running
+1796701649: New connection from 127.0.0.1:56930 on port 1883.
+1796701649: Client <unknown> closed its connection.
+1796701649: New connection from 127.0.0.1:56946 on port 1883.
+1796701649: New client connected from 127.0.0.1:56946 as stele-test-observer (p2, c1, k60).
+1796701649: No will message specified.
+1796701649: Sending CONNACK to stele-test-observer (0, 0)
+1796701649: Received SUBSCRIBE from stele-test-observer
+1796701649: 	stele/# (QoS 1)
+1796701649: stele-test-observer 1 stele/#
+1796701649: Sending SUBACK to stele-test-observer
+1796701652: New connection from 127.0.0.1:56956 on port 1883.
+1796701652: New client connected from 127.0.0.1:56956 as stele-brg (p2, c1, k30).
+1796701652: Will message specified (7 bytes) (r1, q1).
+1796701652: 	stele/brg/status
+1796701652: Sending CONNACK to stele-brg (0, 0)
+1796701652: Received PUBLISH from stele-brg (d0, q0, r1, m0, 'stele/brg/status', ... (6 bytes))
+1796701652: Sending PUBLISH to stele-test-observer (d0, q0, r0, m0, 'stele/brg/status', ... (6 bytes))
+1796701652: Received SUBSCRIBE from stele-brg
+1796701652: 	stele/brg/set/# (QoS 1)
+1796701652: stele-brg 1 stele/brg/set/#
+1796701652: Sending SUBACK to stele-brg
+1796701652: Received PUBLISH from stele-brg (d0, q1, r1, m6180, 'stele/brg/state/brg/out/status/temp_c', ... (4 bytes))
+1796701652: Sending PUBLISH to stele-test-observer (d0, q1, r0, m1, 'stele/brg/state/brg/out/status/temp_c', ... (4 bytes))
+1796701652: Sending PUBACK to stele-brg (m6180, rc0)
+1796701652: Received PUBACK from stele-test-observer (Mid: 1, RC:0)
+1796701654: New connection from 127.0.0.1:56958 on port 1883.
+1796701654: New client connected from 127.0.0.1:56958 as stele-test-injector (p2, c1, k60).
+1796701654: No will message specified.
+1796701654: Sending CONNACK to stele-test-injector (0, 0)
+1796701654: Received PUBLISH from stele-test-injector (d0, q1, r0, m1, 'stele/brg/set/brg/out/status/temp_c', ... (2 bytes))
+1796701654: Sending PUBLISH to stele-brg (d0, q1, r0, m1, 'stele/brg/set/brg/out/status/temp_c', ... (2 bytes))
+1796701654: Sending PUBLISH to stele-test-observer (d0, q1, r0, m2, 'stele/brg/set/brg/out/status/temp_c', ... (2 bytes))
+1796701654: Sending PUBACK to stele-test-injector (m1, rc0)
+1796701654: Received DISCONNECT from stele-test-injector
+1796701654: Client stele-test-injector disconnected.
+1796701654: Received PUBACK from stele-test-observer (Mid: 2, RC:0)
+1796701654: New connection from 127.0.0.1:56960 on port 1883.
+1796701654: New client connected from 127.0.0.1:56960 as stele-test-injector (p2, c1, k60).
+1796701654: No will message specified.
+1796701654: Sending CONNACK to stele-test-injector (0, 0)
+1796701654: Received PUBLISH from stele-test-injector (d0, q1, r0, m1, 'stele/brg/set/brg/other/thing/x', ... (1 bytes))
+1796701654: Sending PUBLISH to stele-brg (d0, q1, r0, m2, 'stele/brg/set/brg/other/thing/x', ... (1 bytes))
+1796701654: Sending PUBLISH to stele-test-observer (d0, q1, r0, m3, 'stele/brg/set/brg/other/thing/x', ... (1 bytes))
+1796701654: Sending PUBACK to stele-test-injector (m1, rc0)
+1796701654: Received PUBACK from stele-test-observer (Mid: 3, RC:0)
+1796701654: Received DISCONNECT from stele-test-injector
+1796701654: Client stele-test-injector disconnected.
+1796701654: New connection from 127.0.0.1:56968 on port 1883.
+1796701654: New client connected from 127.0.0.1:56968 as stele-test-injector (p2, c1, k60).
+1796701654: No will message specified.
+1796701654: Sending CONNACK to stele-test-injector (0, 0)
+1796701654: Received PUBACK from stele-brg (Mid: 1, RC:0)
+1796701654: Received PUBLISH from stele-test-injector (d0, q1, r0, m1, 'stele/brg/set/brg/in/control/setpoint_c', ... (11 bytes))
+1796701654: Sending PUBLISH to stele-brg (d0, q1, r0, m3, 'stele/brg/set/brg/in/control/setpoint_c', ... (11 bytes))
+1796701654: Sending PUBLISH to stele-test-observer (d0, q1, r0, m4, 'stele/brg/set/brg/in/control/setpoint_c', ... (11 bytes))
+1796701654: Sending PUBACK to stele-test-injector (m1, rc0)
+1796701654: Received PUBACK from stele-test-observer (Mid: 4, RC:0)
+1796701654: Received DISCONNECT from stele-test-injector
+1796701654: Client stele-test-injector disconnected.
+1796701654: Received PUBACK from stele-brg (Mid: 2, RC:0)
+1796701654: Received PUBACK from stele-brg (Mid: 3, RC:0)
+
+## T-BRG-006: bridge log
+stele-bridge: PPS available
+stele-bridge: br state=connecting published=0 acked=0 inflight=0 inbound=0 rejected=0 reconnects=0 purges=0
+stele-bridge: br state=connecting published=0 acked=0 inflight=0 inbound=0 rejected=0 reconnects=0 purges=0
+stele-bridge: connected to 10.0.2.2:1883 as stele-brg
+stele-bridge: br state=connected published=0 acked=0 inflight=0 inbound=0 rejected=0 reconnects=0 purges=0
+stele-bridge: resync of 1 objects
+stele-bridge: br state=connected published=1 acked=1 inflight=0 inbound=0 rejected=0 reconnects=0 purges=0
+stele-bridge: inbound rejected: not allowlisted (stele/brg/set/brg/out/status/temp_c)
+stele-bridge: inbound rejected: not allowlisted (stele/brg/set/brg/other/thing/x)
+stele-bridge: inbound rejected: payload has a newline or NUL (stele/brg/set/brg/in/control/setpoint_c)
+stele-bridge: br state=connected published=1 acked=1 inflight=0 inbound=0 rejected=3 reconnects=0 purges=0 error=inbound rejected: payload has a newline or NUL (stele/brg/set/brg/in/control/setpoint_c)
+
+ok 6 - T-BRG-006 non-allowlisted inbound message is rejected and counted
+# broker down (Mosquitto stopped, a listener that accepts and closes in its place); waiting 80 s
+# connection attempts seen at (s after the outage began): [1.2, 2.8, 7.4, 16.7, 34.2, 65.6]
+# broker restarted 80 s after it went down
+# bridge connected 13.8 s after the broker came back
+## T-BRG-007/008: broker packets
+{"type": "CONNECT", "dir": "in", "client": "stele-brg", "level": 4, "clean": 1, "keepalive": 30, "t": 1796701759}
+{"type": "PUBLISH", "dir": "in", "qos": 0, "retain": true, "pid": 0, "topic": "stele/brg/status", "len": 6, "t": 1796701759, "payload": "online", "obs_qos": 0}
+{"type": "SUBSCRIBE", "dir": "in", "topic": "stele/brg/set/#", "qos": 1, "client": "stele-brg"}
+{"type": "PUBLISH", "dir": "in", "qos": 1, "retain": true, "pid": 27647, "topic": "stele/brg/state/brg/out/status/temp_c", "len": 4, "t": 1796701759, "payload": "22.0", "obs_qos": 1}
+{"type": "PUBACK", "dir": "out", "t": 1796701759}
+{"type": "PUBLISH", "dir": "in", "qos": 1, "retain": true, "pid": 27648, "topic": "stele/brg/state/brg/out/status/mode", "len": 4, "t": 1796701759, "payload": "auto", "obs_qos": 1}
+{"type": "PUBACK", "dir": "out", "t": 1796701759}
+{"type": "PUBLISH", "dir": "in", "qos": 1, "retain": true, "pid": 27649, "topic": "stele/brg/state/brg/out/zone/temp_c", "len": 4, "t": 1796701759, "payload": "20.8", "obs_qos": 1}
+{"type": "PUBACK", "dir": "out", "t": 1796701759}
+## T-BRG-007/008: mosquitto_sub -v observer (topic|qos|payload hex)
+stele/brg/status|0|6f6e6c696e65
+stele/brg/state/brg/out/status/temp_c|1|32322e30
+stele/brg/state/brg/out/status/mode|1|6175746f
+stele/brg/state/brg/out/zone/temp_c|1|32302e38
+## T-BRG-007/008: the same messages as mosquitto_sub -v prints them (topic payload)
+stele/brg/status online
+stele/brg/state/brg/out/status/temp_c 22.0
+stele/brg/state/brg/out/status/mode auto
+stele/brg/state/brg/out/zone/temp_c 20.8
+## T-BRG-007/008: mosquitto log
+1796701745: mosquitto version 2.0.21 starting
+1796701745: Config loaded from /tmp/stele-brg-mosq-_j1khxyc/mosquitto-8.conf.
+1796701745: Opening ipv4 listen socket on port 1883.
+1796701745: mosquitto version 2.0.21 running
+1796701745: New connection from 127.0.0.1:49030 on port 1883.
+1796701745: Client <unknown> closed its connection.
+1796701745: New connection from 127.0.0.1:49038 on port 1883.
+1796701745: New client connected from 127.0.0.1:49038 as stele-test-observer (p2, c1, k60).
+1796701745: No will message specified.
+1796701745: Sending CONNACK to stele-test-observer (0, 0)
+1796701745: Received SUBSCRIBE from stele-test-observer
+1796701745: 	stele/# (QoS 1)
+1796701745: stele-test-observer 1 stele/#
+1796701745: Sending SUBACK to stele-test-observer
+1796701759: New connection from 127.0.0.1:49858 on port 1883.
+1796701759: New client connected from 127.0.0.1:49858 as stele-brg (p2, c1, k30).
+1796701759: Will message specified (7 bytes) (r1, q1).
+1796701759: 	stele/brg/status
+1796701759: Sending CONNACK to stele-brg (0, 0)
+1796701759: Received PUBLISH from stele-brg (d0, q0, r1, m0, 'stele/brg/status', ... (6 bytes))
+1796701759: Sending PUBLISH to stele-test-observer (d0, q0, r0, m0, 'stele/brg/status', ... (6 bytes))
+1796701759: Received SUBSCRIBE from stele-brg
+1796701759: 	stele/brg/set/# (QoS 1)
+1796701759: stele-brg 1 stele/brg/set/#
+1796701759: Sending SUBACK to stele-brg
+1796701759: Received PUBLISH from stele-brg (d0, q1, r1, m27647, 'stele/brg/state/brg/out/status/temp_c', ... (4 bytes))
+1796701759: Sending PUBLISH to stele-test-observer (d0, q1, r0, m1, 'stele/brg/state/brg/out/status/temp_c', ... (4 bytes))
+1796701759: Sending PUBACK to stele-brg (m27647, rc0)
+1796701759: Received PUBLISH from stele-brg (d0, q1, r1, m27648, 'stele/brg/state/brg/out/status/mode', ... (4 bytes))
+1796701759: Sending PUBLISH to stele-test-observer (d0, q1, r0, m2, 'stele/brg/state/brg/out/status/mode', ... (4 bytes))
+1796701759: Sending PUBACK to stele-brg (m27648, rc0)
+1796701759: Received PUBLISH from stele-brg (d0, q1, r1, m27649, 'stele/brg/state/brg/out/zone/temp_c', ... (4 bytes))
+1796701759: Sending PUBLISH to stele-test-observer (d0, q1, r0, m3, 'stele/brg/state/brg/out/zone/temp_c', ... (4 bytes))
+1796701759: Sending PUBACK to stele-brg (m27649, rc0)
+1796701759: Received PUBACK from stele-test-observer (Mid: 1, RC:0)
+1796701759: Received PUBACK from stele-test-observer (Mid: 2, RC:0)
+1796701759: Received PUBACK from stele-test-observer (Mid: 3, RC:0)
+1796701759: New connection from 127.0.0.1:49860 on port 1883.
+1796701759: New client connected from 127.0.0.1:49860 as stele-test-snapshot (p2, c1, k60).
+1796701759: No will message specified.
+1796701759: Sending CONNACK to stele-test-snapshot (0, 0)
+1796701759: Received SUBSCRIBE from stele-test-snapshot
+1796701759: 	stele/# (QoS 0)
+1796701759: stele-test-snapshot 0 stele/#
+1796701759: Sending SUBACK to stele-test-snapshot
+1796701759: Sending PUBLISH to stele-test-snapshot (d0, q0, r1, m0, 'stele/brg/status', ... (6 bytes))
+1796701759: Sending PUBLISH to stele-test-snapshot (d0, q0, r1, m0, 'stele/brg/state/brg/out/status/temp_c', ... (4 bytes))
+1796701759: Sending PUBLISH to stele-test-snapshot (d0, q0, r1, m0, 'stele/brg/state/brg/out/status/mode', ... (4 bytes))
+1796701759: Sending PUBLISH to stele-test-snapshot (d0, q0, r1, m0, 'stele/brg/state/brg/out/zone/temp_c', ... (4 bytes))
+1796701761: Received DISCONNECT from stele-test-snapshot
+1796701761: Client stele-test-snapshot disconnected.
+
+## T-BRG-007/008: bridge log
+stele-bridge: PPS available
+stele-bridge: br state=connecting published=0 acked=0 inflight=0 inbound=0 rejected=0 reconnects=0 purges=0
+stele-bridge: br state=connecting published=0 acked=0 inflight=0 inbound=0 rejected=0 reconnects=0 purges=0
+stele-bridge: connected to 10.0.2.2:1883 as stele-brg
+stele-bridge: br state=connected published=0 acked=0 inflight=0 inbound=0 rejected=0 reconnects=0 purges=0
+stele-bridge: resync of 2 objects
+stele-bridge: br state=connected published=3 acked=3 inflight=0 inbound=0 rejected=0 reconnects=0 purges=0
+stele-bridge: MQTT connection lost: connection closed by broker; retry in 1152 ms
+stele-bridge: br state=backoff published=3 acked=3 inflight=0 inbound=0 rejected=0 reconnects=0 purges=0 error=connection closed by broker
+stele-bridge: br state=connecting published=3 acked=3 inflight=0 inbound=0 rejected=0 reconnects=0 purges=0 error=connection closed by broker
+stele-bridge: MQTT connection lost: connection closed by broker; retry in 1638 ms
+stele-bridge: br state=backoff published=3 acked=3 inflight=0 inbound=0 rejected=0 reconnects=0 purges=0 error=connection closed by broker
+stele-bridge: br state=connecting published=3 acked=3 inflight=0 inbound=0 rejected=0 reconnects=0 purges=0 error=connection closed by broker
+stele-bridge: MQTT connection lost: connection closed by broker; retry in 4124 ms
+stele-bridge: br state=backoff published=3 acked=3 inflight=0 inbound=0 rejected=0 reconnects=0 purges=0 error=connection closed by broker
+stele-bridge: br state=connecting published=3 acked=3 inflight=0 inbound=0 rejected=0 reconnects=0 purges=0 error=connection closed by broker
+stele-bridge: MQTT connection lost: connection closed by broker; retry in 8344 ms
+stele-bridge: br state=backoff published=3 acked=3 inflight=0 inbound=0 rejected=0 reconnects=0 purges=0 error=connection closed by broker
+stele-bridge: br state=connecting published=3 acked=3 inflight=0 inbound=0 rejected=0 reconnects=0 purges=0 error=connection closed by broker
+stele-bridge: MQTT connection lost: connection closed by broker; retry in 17520 ms
+stele-bridge: br state=backoff published=3 acked=3 inflight=0 inbound=0 rejected=0 reconnects=0 purges=0 error=connection closed by broker
+stele-bridge: br state=connecting published=3 acked=3 inflight=0 inbound=0 rejected=0 reconnects=0 purges=0 error=connection closed by broker
+stele-bridge: MQTT connection lost: connection closed by broker; retry in 31350 ms
+stele-bridge: br state=backoff published=3 acked=3 inflight=0 inbound=0 rejected=0 reconnects=0 purges=0 error=connection closed by broker
+stele-bridge: br state=connecting published=3 acked=3 inflight=0 inbound=0 rejected=0 reconnects=0 purges=0 error=connection closed by broker
+stele-bridge: MQTT connection lost: connection closed by broker; retry in 28230 ms
+stele-bridge: br state=backoff published=3 acked=3 inflight=0 inbound=0 rejected=0 reconnects=0 purges=0 error=connection closed by broker
+stele-bridge: br state=connecting published=3 acked=3 inflight=0 inbound=0 rejected=0 reconnects=0 purges=0 error=connection closed by broker
+stele-bridge: connected to 10.0.2.2:1883 as stele-brg
+stele-bridge: br state=connected published=3 acked=3 inflight=0 inbound=0 rejected=0 reconnects=1 purges=0
+stele-bridge: resync of 2 objects
+stele-bridge: br state=connected published=6 acked=6 inflight=0 inbound=0 rejected=0 reconnects=1 purges=0
+
+ok 7 - T-BRG-007 broker restart: backoff schedule followed, reconnect succeeds
+ok 8 - T-BRG-008 after reconnect every exported attribute is republished
+## T-BRG-034: broker packets
+{"type": "CONNECT", "dir": "in", "client": "stele-brg", "level": 4, "clean": 1, "keepalive": 30, "t": 1796701766}
+{"type": "PUBLISH", "dir": "in", "qos": 0, "retain": true, "pid": 0, "topic": "stele/brg/status", "len": 6, "t": 1796701766, "payload": "online", "obs_qos": 0}
+{"type": "SUBSCRIBE", "dir": "in", "topic": "stele/brg/set/#", "qos": 1, "client": "stele-brg"}
+{"type": "PUBLISH", "dir": "in", "qos": 1, "retain": true, "pid": 27078, "topic": "stele/brg/state/brg/mix/status/temp_c", "len": 4, "t": 1796701766, "payload": "22.0", "obs_qos": 1}
+{"type": "PUBACK", "dir": "out", "t": 1796701766}
+{"type": "PUBLISH", "dir": "in", "qos": 1, "retain": true, "pid": 27079, "topic": "stele/brg/state/brg/mix/status/temp_c", "len": 0, "t": 1796701768, "payload": "", "obs_qos": 1}
+{"type": "PUBACK", "dir": "out", "t": 1796701768}
+{"type": "PUBLISH", "dir": "in", "qos": 1, "retain": true, "pid": 27080, "topic": "stele/brg/state/brg/mix/status/temp_c", "len": 4, "t": 1796701768, "payload": "23.5", "obs_qos": 1}
+{"type": "PUBACK", "dir": "out", "t": 1796701768}
+{"type": "PUBLISH", "dir": "out", "qos": 1, "retain": false, "pid": 1, "topic": "stele/brg/set/brg/mix/control/setpoint_c", "len": 4, "t": 1796701770}
+{"type": "PUBACK", "dir": "in", "t": 1796701770}
+{"type": "PUBLISH", "dir": "out", "qos": 1, "retain": false, "pid": 2, "topic": "stele/brg/set/brg/mix/status/temp_c", "len": 2, "t": 1796701771}
+{"type": "PUBLISH", "dir": "out", "qos": 1, "retain": false, "pid": 3, "topic": "stele/brg/set/brg/mix/other/x", "len": 1, "t": 1796701771}
+{"type": "PUBACK", "dir": "in", "t": 1796701771}
+{"type": "PUBACK", "dir": "in", "t": 1796701771}
+## T-BRG-034: mosquitto_sub -v observer (topic|qos|payload hex)
+stele/brg/status|0|6f6e6c696e65
+stele/brg/state/brg/mix/status/temp_c|1|32322e30
+stele/brg/state/brg/mix/status/temp_c|1|
+stele/brg/state/brg/mix/status/temp_c|1|32332e35
+stele/brg/set/brg/mix/control/setpoint_c|1|31392e35
+stele/brg/set/brg/mix/status/temp_c|1|3939
+stele/brg/set/brg/mix/other/x|1|39
+## T-BRG-034: the same messages as mosquitto_sub -v prints them (topic payload)
+stele/brg/status online
+stele/brg/state/brg/mix/status/temp_c 22.0
+stele/brg/state/brg/mix/status/temp_c 
+stele/brg/state/brg/mix/status/temp_c 23.5
+stele/brg/set/brg/mix/control/setpoint_c 19.5
+stele/brg/set/brg/mix/status/temp_c 99
+stele/brg/set/brg/mix/other/x 9
+## T-BRG-034: mosquitto log
+1796701763: mosquitto version 2.0.21 starting
+1796701763: Config loaded from /tmp/stele-brg-mosq-_j1khxyc/mosquitto-9.conf.
+1796701763: Opening ipv4 listen socket on port 1883.
+1796701763: mosquitto version 2.0.21 running
+1796701763: New connection from 127.0.0.1:49874 on port 1883.
+1796701763: Client <unknown> closed its connection.
+1796701763: New connection from 127.0.0.1:49886 on port 1883.
+1796701763: New client connected from 127.0.0.1:49886 as stele-test-observer (p2, c1, k60).
+1796701763: No will message specified.
+1796701763: Sending CONNACK to stele-test-observer (0, 0)
+1796701763: Received SUBSCRIBE from stele-test-observer
+1796701763: 	stele/# (QoS 1)
+1796701763: stele-test-observer 1 stele/#
+1796701763: Sending SUBACK to stele-test-observer
+1796701766: New connection from 127.0.0.1:49890 on port 1883.
+1796701766: New client connected from 127.0.0.1:49890 as stele-brg (p2, c1, k30).
+1796701766: Will message specified (7 bytes) (r1, q1).
+1796701766: 	stele/brg/status
+1796701766: Sending CONNACK to stele-brg (0, 0)
+1796701766: Received PUBLISH from stele-brg (d0, q0, r1, m0, 'stele/brg/status', ... (6 bytes))
+1796701766: Sending PUBLISH to stele-test-observer (d0, q0, r0, m0, 'stele/brg/status', ... (6 bytes))
+1796701766: Received SUBSCRIBE from stele-brg
+1796701766: 	stele/brg/set/# (QoS 1)
+1796701766: stele-brg 1 stele/brg/set/#
+1796701766: Sending SUBACK to stele-brg
+1796701766: Received PUBLISH from stele-brg (d0, q1, r1, m27078, 'stele/brg/state/brg/mix/status/temp_c', ... (4 bytes))
+1796701766: Sending PUBLISH to stele-test-observer (d0, q1, r0, m1, 'stele/brg/state/brg/mix/status/temp_c', ... (4 bytes))
+1796701766: Sending PUBACK to stele-brg (m27078, rc0)
+1796701766: Received PUBACK from stele-test-observer (Mid: 1, RC:0)
+1796701768: Received PUBLISH from stele-brg (d0, q1, r1, m27079, 'stele/brg/state/brg/mix/status/temp_c', ... (0 bytes))
+1796701768: Sending PUBLISH to stele-test-observer (d0, q1, r0, m2, 'stele/brg/state/brg/mix/status/temp_c', ... (0 bytes))
+1796701768: Sending PUBACK to stele-brg (m27079, rc0)
+1796701768: Received PUBACK from stele-test-observer (Mid: 2, RC:0)
+1796701768: Received PUBLISH from stele-brg (d0, q1, r1, m27080, 'stele/brg/state/brg/mix/status/temp_c', ... (4 bytes))
+1796701768: Sending PUBLISH to stele-test-observer (d0, q1, r0, m3, 'stele/brg/state/brg/mix/status/temp_c', ... (4 bytes))
+1796701768: Sending PUBACK to stele-brg (m27080, rc0)
+1796701768: Received PUBACK from stele-test-observer (Mid: 3, RC:0)
+1796701770: New connection from 127.0.0.1:55358 on port 1883.
+1796701770: New client connected from 127.0.0.1:55358 as stele-test-injector (p2, c1, k60).
+1796701770: No will message specified.
+1796701770: Sending CONNACK to stele-test-injector (0, 0)
+1796701770: Received PUBLISH from stele-test-injector (d0, q1, r0, m1, 'stele/brg/set/brg/mix/control/setpoint_c', ... (4 bytes))
+1796701770: Sending PUBLISH to stele-brg (d0, q1, r0, m1, 'stele/brg/set/brg/mix/control/setpoint_c', ... (4 bytes))
+1796701770: Sending PUBLISH to stele-test-observer (d0, q1, r0, m4, 'stele/brg/set/brg/mix/control/setpoint_c', ... (4 bytes))
+1796701770: Sending PUBACK to stele-test-injector (m1, rc0)
+1796701770: Received PUBACK from stele-test-observer (Mid: 4, RC:0)
+1796701770: Received DISCONNECT from stele-test-injector
+1796701770: Client stele-test-injector disconnected.
+1796701770: Received PUBACK from stele-brg (Mid: 1, RC:0)
+1796701771: New connection from 127.0.0.1:55364 on port 1883.
+1796701771: New client connected from 127.0.0.1:55364 as stele-test-injector (p2, c1, k60).
+1796701771: No will message specified.
+1796701771: Sending CONNACK to stele-test-injector (0, 0)
+1796701771: Received PUBLISH from stele-test-injector (d0, q1, r0, m1, 'stele/brg/set/brg/mix/status/temp_c', ... (2 bytes))
+1796701771: Sending PUBLISH to stele-brg (d0, q1, r0, m2, 'stele/brg/set/brg/mix/status/temp_c', ... (2 bytes))
+1796701771: Sending PUBLISH to stele-test-observer (d0, q1, r0, m5, 'stele/brg/set/brg/mix/status/temp_c', ... (2 bytes))
+1796701771: Sending PUBACK to stele-test-injector (m1, rc0)
+1796701771: Received DISCONNECT from stele-test-injector
+1796701771: Client stele-test-injector disconnected.
+1796701771: Received PUBACK from stele-test-observer (Mid: 5, RC:0)
+1796701771: New connection from 127.0.0.1:55380 on port 1883.
+1796701771: New client connected from 127.0.0.1:55380 as stele-test-injector (p2, c1, k60).
+1796701771: No will message specified.
+1796701771: Sending CONNACK to stele-test-injector (0, 0)
+1796701771: Received PUBLISH from stele-test-injector (d0, q1, r0, m1, 'stele/brg/set/brg/mix/other/x', ... (1 bytes))
+1796701771: Sending PUBLISH to stele-brg (d0, q1, r0, m3, 'stele/brg/set/brg/mix/other/x', ... (1 bytes))
+1796701771: Sending PUBLISH to stele-test-observer (d0, q1, r0, m6, 'stele/brg/set/brg/mix/other/x', ... (1 bytes))
+1796701771: Sending PUBACK to stele-test-injector (m1, rc0)
+1796701771: Received DISCONNECT from stele-test-injector
+1796701771: Client stele-test-injector disconnected.
+1796701771: Received PUBACK from stele-test-observer (Mid: 6, RC:0)
+1796701771: Received PUBACK from stele-brg (Mid: 2, RC:0)
+1796701771: Received PUBACK from stele-brg (Mid: 3, RC:0)
+
+## T-BRG-034: bridge log
+stele-bridge: PPS available
+stele-bridge: br state=connecting published=0 acked=0 inflight=0 inbound=0 rejected=0 reconnects=0 purges=0
+stele-bridge: br state=connecting published=0 acked=0 inflight=0 inbound=0 rejected=0 reconnects=0 purges=0
+stele-bridge: connected to 10.0.2.2:1883 as stele-brg
+stele-bridge: br state=connected published=0 acked=0 inflight=0 inbound=0 rejected=0 reconnects=0 purges=0
+stele-bridge: resync of 1 objects
+stele-bridge: br state=connected published=1 acked=1 inflight=0 inbound=0 rejected=0 reconnects=0 purges=0
+stele-bridge: br state=connected published=3 acked=3 inflight=0 inbound=0 rejected=0 reconnects=0 purges=0
+stele-bridge: br state=connected published=3 acked=3 inflight=0 inbound=1 rejected=0 reconnects=0 purges=0
+stele-bridge: inbound rejected: not allowlisted (stele/brg/set/brg/mix/status/temp_c)
+stele-bridge: inbound rejected: not allowlisted (stele/brg/set/brg/mix/other/x)
+stele-bridge: br state=connected published=3 acked=3 inflight=0 inbound=1 rejected=2 reconnects=0 purges=0 error=inbound rejected: not allowlisted (stele/brg/set/brg/mix/other/x)
+
+ok 9 - T-BRG-034 one directory with an exported object and an inbound object
+# T-BRG-033: 7 datagrams from the guest, kinds ['br', 'map'], largest 307 bytes
+# event: {"v":1,"src":"brg/bridge","seq":1,"t":1796701777.003,"k":"br","link":"mqtt","state":"connecting","broker":"10.0.2.2:1883","client_id":"stele-brg","root":null,"published":0,"acked":0,"inflight":0,"inbound":0,"rejected":0,"reconnects":0,"purges":0,"type_conflicts":0,"stale":0,"last_error":null,"backoff_s":0}
+# event: {"v":1,"src":"brg/bridge","seq":2,"t":1796701777.008,"k":"br","link":"mqtt","state":"connecting","broker":"10.0.2.2:1883","client_id":"stele-brg","root":null,"published":0,"acked":0,"inflight":0,"inbound":0,"rejected":0,"reconnects":0,"purges":0,"type_conflicts":0,"stale":0,"last_error":null,"backoff_s":0}
+# event: {"v":1,"src":"brg/bridge","seq":3,"t":1796701777.017,"k":"br","link":"mqtt","state":"connected","broker":"10.0.2.2:1883","client_id":"stele-brg","root":null,"published":0,"acked":0,"inflight":0,"inbound":0,"rejected":0,"reconnects":0,"purges":0,"type_conflicts":0,"stale":0,"last_error":null,"backoff_s":0}
+# event: {"v":1,"src":"brg/bridge","seq":4,"t":1796701777.032,"k":"map","p":"/pps/brg/out/status","attr":"temp_c","topic":"stele/brg/state/brg/out/status/temp_c","retain":true,"qos":1,"qpp_type":null}
+# event: {"v":1,"src":"brg/bridge","seq":5,"t":1796701777.033,"k":"map","p":"/pps/brg/out/status","attr":"mode","topic":"stele/brg/state/brg/out/status/mode","retain":true,"qos":1,"qpp_type":null}
+# event: {"v":1,"src":"brg/bridge","seq":6,"t":1796701778.086,"k":"br","link":"mqtt","state":"connected","broker":"10.0.2.2:1883","client_id":"stele-brg","root":null,"published":2,"acked":2,"inflight":0,"inbound":0,"rejected":0,"reconnects":0,"purges":0,"type_conflicts":0,"stale":0,"last_error":null,"backoff_s":0}
+# event: {"v":1,"src":"brg/bridge","seq":7,"t":1796701778.535,"k":"br","link":"mqtt","state":"off","broker":"10.0.2.2:1883","client_id":"stele-brg","root":null,"published":2,"acked":2,"inflight":0,"inbound":0,"rejected":0,"reconnects":0,"purges":0,"type_conflicts":0,"stale":0,"last_error":null,"backoff_s":0}
+ok 10 - T-BRG-033 the bridge sends its br and map events to the host over UDP

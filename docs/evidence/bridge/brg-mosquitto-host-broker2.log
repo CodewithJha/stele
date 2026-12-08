@@ -1,0 +1,72 @@
+1796701797: mosquitto version 2.0.21 starting
+1796701797: Config loaded from /tmp/tmpodlgrdd_/broker/mosquitto-2.conf.
+1796701797: Opening ipv4 listen socket on port 58763.
+1796701797: mosquitto version 2.0.21 running
+1796701797: New connection from 127.0.0.1:43072 on port 58763.
+1796701797: Client <unknown> closed its connection.
+1796701797: New connection from 127.0.0.1:43086 on port 58763.
+1796701797: New client connected from 127.0.0.1:43086 as stele-test-observer (p2, c1, k60).
+1796701797: No will message specified.
+1796701797: Sending CONNACK to stele-test-observer (0, 0)
+1796701797: Received SUBSCRIBE from stele-test-observer
+1796701797: 	stele/# (QoS 1)
+1796701797: stele-test-observer 1 stele/#
+1796701797: Sending SUBACK to stele-test-observer
+1796701798: New connection from 127.0.0.1:43088 on port 58763.
+1796701798: New client connected from 127.0.0.1:43088 as stele-m32 (p2, c1, k5).
+1796701798: Will message specified (7 bytes) (r1, q1).
+1796701798: 	stele/m32/status
+1796701798: Sending CONNACK to stele-m32 (0, 0)
+1796701798: Received PUBLISH from stele-m32 (d0, q0, r1, m0, 'stele/m32/status', ... (6 bytes))
+1796701798: Sending PUBLISH to stele-test-observer (d0, q0, r0, m0, 'stele/m32/status', ... (6 bytes))
+1796701798: Received SUBSCRIBE from stele-m32
+1796701798: 	stele/m32/set/# (QoS 1)
+1796701798: stele-m32 1 stele/m32/set/#
+1796701798: Sending SUBACK to stele-m32
+1796701798: Received PUBLISH from stele-m32 (d0, q1, r1, m30308, 'stele/m32/state/hvac/status/temp_c', ... (4 bytes))
+1796701798: Sending PUBLISH to stele-test-observer (d0, q1, r0, m1, 'stele/m32/state/hvac/status/temp_c', ... (4 bytes))
+1796701798: Sending PUBACK to stele-m32 (m30308, rc0)
+1796701798: Received PUBACK from stele-test-observer (Mid: 1, RC:0)
+1796701798: New connection from 127.0.0.1:43090 on port 58763.
+1796701798: New client connected from 127.0.0.1:43090 as stele-test-snapshot (p2, c1, k60).
+1796701798: No will message specified.
+1796701798: Sending CONNACK to stele-test-snapshot (0, 0)
+1796701798: Received SUBSCRIBE from stele-test-snapshot
+1796701798: 	stele/# (QoS 0)
+1796701798: stele-test-snapshot 0 stele/#
+1796701798: Sending SUBACK to stele-test-snapshot
+1796701798: Sending PUBLISH to stele-test-snapshot (d0, q0, r1, m0, 'stele/m32/status', ... (6 bytes))
+1796701798: Sending PUBLISH to stele-test-snapshot (d0, q0, r1, m0, 'stele/m32/state/hvac/status/temp_c', ... (4 bytes))
+1796701799: Received DISCONNECT from stele-test-snapshot
+1796701799: Client stele-test-snapshot disconnected.
+1796701799: New connection from 127.0.0.1:43094 on port 58763.
+1796701799: New client connected from 127.0.0.1:43094 as stele-test-snapshot (p2, c1, k60).
+1796701799: No will message specified.
+1796701799: Sending CONNACK to stele-test-snapshot (0, 0)
+1796701799: Received SUBSCRIBE from stele-test-snapshot
+1796701799: 	stele/# (QoS 0)
+1796701799: stele-test-snapshot 0 stele/#
+1796701799: Sending SUBACK to stele-test-snapshot
+1796701799: Sending PUBLISH to stele-test-snapshot (d0, q0, r1, m0, 'stele/m32/status', ... (6 bytes))
+1796701799: Sending PUBLISH to stele-test-snapshot (d0, q0, r1, m0, 'stele/m32/state/hvac/status/temp_c', ... (4 bytes))
+1796701801: Received DISCONNECT from stele-test-snapshot
+1796701801: Client stele-test-snapshot disconnected.
+1796701801: Received PUBLISH from stele-m32 (d0, q0, r1, m0, 'stele/m32/status', ... (7 bytes))
+1796701801: Sending PUBLISH to stele-test-observer (d0, q0, r0, m0, 'stele/m32/status', ... (7 bytes))
+1796701801: Received DISCONNECT from stele-m32
+1796701801: Client stele-m32 disconnected.
+1796701801: New connection from 127.0.0.1:43102 on port 58763.
+1796701801: New client connected from 127.0.0.1:43102 as stele-test-snapshot (p2, c1, k60).
+1796701801: No will message specified.
+1796701801: Sending CONNACK to stele-test-snapshot (0, 0)
+1796701801: Received SUBSCRIBE from stele-test-snapshot
+1796701801: 	stele/# (QoS 0)
+1796701801: stele-test-snapshot 0 stele/#
+1796701801: Sending SUBACK to stele-test-snapshot
+1796701801: Sending PUBLISH to stele-test-snapshot (d0, q0, r1, m0, 'stele/m32/status', ... (7 bytes))
+1796701801: Sending PUBLISH to stele-test-snapshot (d0, q0, r1, m0, 'stele/m32/state/hvac/status/temp_c', ... (4 bytes))
+1796701803: Received DISCONNECT from stele-test-snapshot
+1796701803: Client stele-test-snapshot disconnected.
+1796701803: Received DISCONNECT from stele-test-observer
+1796701803: Client stele-test-observer disconnected.
+1796701803: mosquitto version 2.0.21 terminating
