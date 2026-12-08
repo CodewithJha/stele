@@ -28,6 +28,7 @@ This folder will hold raw output from real runs of Stele on QNX SDP 8.0 (QEMU x8
 | `target/torture-verifier-negative-2026-12-07.log` | the verifier reporting a fake acknowledged write as lost | Dec 7 (done) |
 | `target/udp-events-2026-12-07.sse`, `target/udp-events-restart-2026-12-07.sse` | raw `/api/events` output of the host inspector fed by the guest over UDP | Dec 7 (done) |
 | `target/conformance-final.tap` | Phase H: the full runner on the final build, 84 lines, 84 pass, 0 fail, 0 skip (T-OPT-001 and T-OPT-002 now run) | Dec 7 (done) |
+| `target/conformance-opens.tap`, `pps-docs/opens-notes.md` | Phase I4: full conformance runner on the guest after the `?opens` alignment (85 of 85, adds T-OPT-008); the notes quote the public 7.1 pages that each `?opens` behaviour rests on and classify every behaviour as explicit or interpretation |
 | `target/lim-final.tap`, `target/rpl-final.tap`, `target/rpl-phaseh.tap` | Phase H: `lim.sh` 10 of 10; `rpl.sh` 6 of 6 (adds T-RPL-007); `rpl-phaseh.tap` is the same suite before `?opens` was added | Dec 7 (done) |
 | `bridge/brg-final.tap`, `bridge/brg-final-packets.log` | Phase H: `brg_target.py --long`, 10 of 10 (T-BRG-001 to 008, 034, 033) | Dec 7 (done) |
 | `bridge/brg-phaseh.tap`, `bridge/brg-phaseh-packets.log`, `bridge/brg-events-phaseh.tap`, `bridge/brg-events-phaseh-packets.log` | Phase H runs taken when T-BRG-034 and T-BRG-033 were added (the SDP line in the `brg-phaseh.tap` header is wrong, `qcc` was not on the path; `brg-final.tap` has it right) | Dec 7 (done) |

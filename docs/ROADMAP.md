@@ -178,7 +178,7 @@ If time runs short, features are cut in this order (first line is cut first). Cu
 | 6 | Inspector Subscribers screen | subscriber counts on Board tiles |
 | 7 | MQTT inbound writes | outbound state only |
 | 8 | `.notify` groups | `.all` |
-| 9 | `?opens` (done, D-93) and `[i]` item sets | the rest of the option set |
+| 9 | `?opens` (done, D-93; aligned to the public text in D-98 to D-100) and `[i]` item sets | the rest of the option set |
 | 10 | `?f=` filters | unfiltered delta |
 | 11 | Soak length | whatever duration fits, reported honestly |
 

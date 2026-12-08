@@ -146,12 +146,14 @@ The conformance suite runs on the QNX 8.0 guest against a fresh `steled` with a 
 | ID | Test | Compat row |
 |---|---|---|
 | T-OPT-001 | `?opens` maintains `_opens::r,w` for `O_RDONLY`, `O_WRONLY`, `O_RDWR` | C-35 |
-| T-OPT-002 | `%@name.r,w` notifications on open and close | C-35 |
+| T-OPT-002 | `%@name.r,w` notifications on open and close, the opener's own open included | C-35 |
 | T-OPT-003 | comma-separated options combine | C-39 |
 | T-OPT-004 | `?reflect` delivers the descriptor's own changes | C-25 |
 | T-OPT-005 | `?nopersist` object is gone after restart | C-37 |
 | T-OPT-006 | `?backlog=<n>` sets the limit; values above 4096 KiB fail | C-26 |
 | T-OPT-007 | `?verbose=3` is accepted and appears in the `open` event | C-38 |
+| T-OPT-008 | the 7.1 example: `O_RDWR` with `?opens` reads `%@test_obj.1,1`, then an `O_WRONLY` open gives `%@test_obj.1,2` | C-35 |
+| T-OPT-009 | host only: `.all` gets no `%@` line, none after delete, counts do not bump the version | C-35 |
 | T-OPT-010 | unknown options fail with `EINVAL`; `crypt`, `server`, `flow`, `cred`, `hiwater`, `critical` fail with `ENOTSUP` | C-31, C-40 to C-45 |
 | T-FLT-001 | `f=temp_c` delivers only changes to `temp_c` | C-36 |
 | T-FLT-002 | `f=-temp_c` delivers deletions of `temp_c` | C-36 |
