@@ -28,6 +28,7 @@ BUILD     := build
 CORE_SRC  := $(wildcard src/*.c)
 SUPPORT   := $(wildcard tests/support/*.c)
 BRG_ALL   := $(wildcard tools/stele-bridge/*.c)
+SOAK_SRC  := $(wildcard tests/soak/*.c)
 BRG_LIB   := $(filter-out tools/stele-bridge/main.c,$(BRG_ALL))
 RPL_ALL   := $(wildcard tools/stele-replay/*.c)
 RPL_LIB   := $(filter-out tools/stele-replay/main.c,$(RPL_ALL))
@@ -107,6 +108,10 @@ $$($(1)_DIR)/bin/stele-sim: $$($(1)_DIR)/obj/sim_main.o $$($(1)_LIBS)
 	@mkdir -p $$(dir $$@)
 	$(CC) $$($(1)_CFLAGS) $$< $$($(1)_LIBS) $$($(1)_LDFLAGS) -o $$@
 
+$$($(1)_DIR)/bin/soak: $(SOAK_SRC) tests/soak/soak.h $$($(1)_DIR)/libstelecore.a $$($(1)_DIR)/.cc
+	@mkdir -p $$(dir $$@)
+	$(CC) $(WARN) $(2) $(INC) -Itests/soak -pthread $(SOAK_SRC) $$($(1)_DIR)/libstelecore.a $(3) -o $$@
+
 $$($(1)_DIR)/libstelecore.a: $$($(1)_CORE)
 	@rm -f $$@
 	$(AR) rcs $$@ $$^
@@ -126,15 +131,15 @@ FORCE:
 
 all: host
 
-host: $(host_DIR)/libstelecore.a $(host_DIR)/bin/stele-bridge $(host_DIR)/bin/stele-replay $(host_TESTS)
+host: $(host_DIR)/libstelecore.a $(host_DIR)/bin/soak $(host_DIR)/bin/stele-bridge $(host_DIR)/bin/stele-replay $(host_TESTS)
 
 sim: $(host_DIR)/bin/stele-sim $(host_DIR)/bin/stele-replay
 
 test: host $(host_DIR)/bin/stele-sim
-	@STELE_BRIDGE_BIN=$(host_DIR)/bin/stele-bridge STELE_REPLAY_BIN=$(host_DIR)/bin/stele-replay STELE_SIM_BIN=$(host_DIR)/bin/stele-sim STELE_EVENTS_BIN=$(host_DIR)/bin/events/test_events sh tests/run-tests.sh $(host_DIR)/tap $(host_TESTS)
+	@STELE_BRIDGE_BIN=$(host_DIR)/bin/stele-bridge STELE_REPLAY_BIN=$(host_DIR)/bin/stele-replay STELE_SIM_BIN=$(host_DIR)/bin/stele-sim STELE_SOAK_BIN=$(host_DIR)/bin/soak STELE_EVENTS_BIN=$(host_DIR)/bin/events/test_events sh tests/run-tests.sh $(host_DIR)/tap $(host_TESTS)
 
-asan: $(asan_DIR)/libstelecore.a $(asan_DIR)/bin/stele-bridge $(asan_DIR)/bin/stele-replay $(asan_DIR)/bin/stele-sim $(asan_TESTS)
-	@STELE_BRIDGE_BIN=$(asan_DIR)/bin/stele-bridge STELE_REPLAY_BIN=$(asan_DIR)/bin/stele-replay STELE_SIM_BIN=$(asan_DIR)/bin/stele-sim STELE_EVENTS_BIN=$(asan_DIR)/bin/events/test_events sh tests/run-tests.sh $(asan_DIR)/tap $(asan_TESTS)
+asan: $(asan_DIR)/libstelecore.a $(asan_DIR)/bin/soak $(asan_DIR)/bin/stele-bridge $(asan_DIR)/bin/stele-replay $(asan_DIR)/bin/stele-sim $(asan_TESTS)
+	@STELE_BRIDGE_BIN=$(asan_DIR)/bin/stele-bridge STELE_REPLAY_BIN=$(asan_DIR)/bin/stele-replay STELE_SIM_BIN=$(asan_DIR)/bin/stele-sim STELE_SOAK_BIN=$(asan_DIR)/bin/soak STELE_EVENTS_BIN=$(asan_DIR)/bin/events/test_events sh tests/run-tests.sh $(asan_DIR)/tap $(asan_TESTS)
 
 ui-test:
 	@mkdir -p $(host_DIR)/tap
@@ -227,7 +232,7 @@ QNX_RPL    := $(patsubst tools/stele-replay/%.c,$(QNX_DIR)/obj/rpl_%.o,$(RPL_LIB
 QNX_SIM    := $(patsubst tools/stele-sim/%.c,$(QNX_DIR)/obj/sim_%.o,$(SIM_LIB))
 QNX_RMO    := $(patsubst src/qnx/%.c,$(QNX_DIR)/obj/qnx_%.o,$(QNX_RM_SRC))
 QNX_LIBA   := $(QNX_DIR)/libstelesim.a $(QNX_DIR)/libstelereplay.a $(QNX_DIR)/libstelebridge.a $(QNX_DIR)/libstelecore.a
-QNX_BINS   := $(QNX_DIR)/bin/steled $(QNX_DIR)/bin/stele-bridge $(QNX_DIR)/bin/stele-replay $(QNX_DIR)/bin/stele-sim \
+QNX_BINS   := $(QNX_DIR)/bin/steled $(QNX_DIR)/bin/soak $(QNX_DIR)/bin/stele-bridge $(QNX_DIR)/bin/stele-replay $(QNX_DIR)/bin/stele-sim \
               $(patsubst tests/conformance/%.c,$(QNX_DIR)/bin/%,$(PROBE_SRC)) \
               $(foreach d,$(DEMO_SRC),$(QNX_DIR)/bin/demo-$(subst /,-,$(patsubst demo/%.c,%,$(d))))
 # demo/<name>/<prog>.c builds to bin/demo-<name>-<prog>
@@ -278,6 +283,9 @@ $(QNX_DIR)/bin/stele-replay: $(QNX_DIR)/obj/rpl_main.o $(QNX_LIBA)
 $(QNX_DIR)/bin/stele-sim: $(QNX_DIR)/obj/sim_main.o $(QNX_LIBA)
 	@mkdir -p $(dir $@)
 	$(QNX_CC) $(QNX_CFLAGS) $< $(QNX_LIBA) $(QNX_LIBS) -o $@
+$(QNX_DIR)/bin/soak: $(SOAK_SRC) tests/soak/soak.h $(QNX_DIR)/libstelecore.a
+	@mkdir -p $(dir $@)
+	$(QNX_CC) $(QNX_GFLAGS) -Itests/soak $(SOAK_SRC) $(QNX_DIR)/libstelecore.a $(QNX_LIBS) -o $@
 $(QNX_DIR)/bin/%: tests/conformance/%.c $(QNX_DIR)/libstelecore.a
 	@mkdir -p $(dir $@)
 	$(QNX_CC) $(QNX_GFLAGS) $< $(QNX_DIR)/libstelecore.a $(QNX_LIBS) -o $@
