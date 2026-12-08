@@ -636,6 +636,8 @@ static int pread_full(rd_t *r, uint64_t off, uint8_t *dst, size_t n)
 
 static int rd_at(rd_t *r, uint64_t off, void *dst, size_t n)
 {
+    if (n == 0)
+        return 0;
     if (off + n > r->size)
         return EIO;
     if (n >= WIN_SIZE)
