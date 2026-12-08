@@ -7,7 +7,9 @@
 #                    needs python3 with playwright and Chrome, prints TAP SKIP without them;
 #                    STELE_UI_PYTHON picks the interpreter, STELE_CHROME the browser)
 #   make fuzz        build the libFuzzer targets (needs clang with libFuzzer)
-#   make fuzz-run T=attr SECONDS=60
+#   make fuzz-run T=attr SECONDS=60   (targets: attr opts tree journal replay mqtt
+#                    bridge_config bridge_json bridge_stream; details in docs/TESTING.md section 8)
+#   make fuzz-check  replay the committed seeds and regress/ inputs once
 #   make qnx         cross-build steled, tools, ppsprobe and demo apps with qcc into
 #                    build/qnx-$(QNX_ARCH)/ (source the SDP environment first;
 #                    QNX_ARCH=x86_64 is the target of record, aarch64le is a build check)
@@ -119,7 +121,7 @@ endef
 $(eval $(call rules,host,-g,))
 $(eval $(call rules,asan,-g -fsanitize=address$(COMMA)undefined -fno-sanitize-recover=undefined -fno-omit-frame-pointer,-fsanitize=address$(COMMA)undefined))
 
-.PHONY: all host sim test asan ui-test fuzz fuzz-run clean FORCE qnx qnx-clean
+.PHONY: all host sim test asan ui-test fuzz fuzz-run fuzz-check fuzz-seeds clean FORCE qnx qnx-clean
 FORCE:
 
 all: host
@@ -140,21 +142,67 @@ ui-test:
 	! grep -q '^not ok ' $(host_DIR)/tap/inspector-ui.tap
 
 # Fuzz targets are optional: without clang's libFuzzer the target only says so.
+# Every target is built from source with ASan + UBSan + libFuzzer in one step
+# (no separate instrumented library), so FUZZ_CC compiles the sources itself.
+#   make fuzz                          build every target into build/fuzz/
+#   make fuzz-run T=journal SECONDS=1800   run one target; generated corpus and
+#                                      crash files go to $(FUZZ_WORK)/
+#   make fuzz-check                    replay committed seeds and regress/ inputs
+#                                      (a single pass, no new inputs)
+#   make fuzz-seeds                    regenerate tests/fuzz/corpus/journal/
+FUZZ_WORK ?= /tmp/stele-fuzz
+FUZZ_RSS  ?= 2048
+FUZZ_ARGS ?=
+FUZZ_FLAGS := -std=c11 -Wall -Wextra -Werror -O1 -g -fsanitize=fuzzer,address,undefined -fno-sanitize-recover=undefined -fno-omit-frame-pointer
 FUZZ_OK := $(shell echo 'int LLVMFuzzerTestOneInput(const unsigned char *d, unsigned long n) { (void)d; (void)n; return 0; }' | $(FUZZ_CC) -x c -fsanitize=fuzzer - -o /dev/null 2>/dev/null && echo yes)
 FUZZ_BINS := $(patsubst tests/fuzz/%.c,$(BUILD)/fuzz/%,$(FUZZ_SRC))
+FUZZ_NAMES := $(patsubst tests/fuzz/fuzz_%.c,%,$(FUZZ_SRC))
+# largest input worth generating per target (bytes)
+FZ_LEN_attr := 2048
+FZ_LEN_opts := 1024
+FZ_LEN_tree := 4096
+FZ_LEN_journal := 8192
+FZ_LEN_replay := 8192
+FZ_LEN_mqtt := 2048
+FZ_LEN_bridge_config := 4096
+FZ_LEN_bridge_json := 512
+FZ_LEN_bridge_stream := 4096
+FZ_DICT = $(wildcard tests/fuzz/dict/$(T).dict)
 
 ifeq ($(FUZZ_OK),yes)
 fuzz: $(FUZZ_BINS)
 
-$(BUILD)/fuzz/%: tests/fuzz/%.c $(CORE_SRC) $(BRG_LIB) $(SUPPORT) FORCE
+FUZZ_HDRS := $(wildcard include/stele/*.h tools/stele-bridge/*.h tools/stele-replay/*.h tests/support/*.h tests/bridge/*.h tests/fuzz/*.h)
+
+$(BUILD)/fuzz/%: tests/fuzz/%.c $(CORE_SRC) $(BRG_LIB) $(RPL_LIB) $(SUPPORT) $(FUZZ_HDRS) Makefile
 	@mkdir -p $(dir $@)
-	$(FUZZ_CC) -std=c11 -Wall -Wextra -Werror -O1 -g -fsanitize=fuzzer,address,undefined -fno-sanitize-recover=undefined $(INC) $< $(CORE_SRC) $(BRG_LIB) $(SUPPORT) -o $@
+	$(FUZZ_CC) $(FUZZ_FLAGS) $(INC) $< $(CORE_SRC) $(BRG_LIB) $(RPL_LIB) $(SUPPORT) -o $@
 
 fuzz-run: $(BUILD)/fuzz/fuzz_$(T)
-	@mkdir -p $(BUILD)/fuzz/corpus/$(T)
-	$(BUILD)/fuzz/fuzz_$(T) -max_total_time=$(SECONDS) $(BUILD)/fuzz/corpus/$(T)
+	@mkdir -p $(FUZZ_WORK)/corpus/$(T) $(FUZZ_WORK)/artifacts/$(T) $(FUZZ_WORK)/logs
+	$(BUILD)/fuzz/fuzz_$(T) -max_total_time=$(SECONDS) -rss_limit_mb=$(FUZZ_RSS) \
+	    -max_len=$(or $(FZ_LEN_$(T)),4096) -timeout=10 -print_final_stats=1 \
+	    -artifact_prefix=$(FUZZ_WORK)/artifacts/$(T)/ $(if $(FZ_DICT),-dict=$(FZ_DICT)) $(FUZZ_ARGS) \
+	    $(FUZZ_WORK)/corpus/$(T) $(wildcard tests/fuzz/corpus/$(T))
+
+fuzz-check: $(FUZZ_BINS)
+	@for t in $(FUZZ_NAMES); do \
+	    set -e; \
+	    files=$$(find tests/fuzz/corpus/$$t tests/fuzz/regress/$$t -type f 2>/dev/null || true); \
+	    [ -n "$$files" ] || { echo "fuzz-check: $$t: no inputs"; continue; }; \
+	    $(BUILD)/fuzz/fuzz_$$t -rss_limit_mb=$(FUZZ_RSS) -runs=0 $$files >/dev/null 2>$(BUILD)/fuzz/check-$$t.log \
+	        && echo "fuzz-check: $$t ok ($$(echo $$files | wc -w) inputs)" \
+	        || { echo "fuzz-check: $$t FAILED, see $(BUILD)/fuzz/check-$$t.log"; exit 1; }; \
+	done
+
+fuzz-seeds: $(BUILD)/fuzz/mkseeds
+	$(BUILD)/fuzz/mkseeds tests/fuzz/corpus/journal
+
+$(BUILD)/fuzz/mkseeds: tests/fuzz/mkseeds.c $(CORE_SRC) $(BRG_LIB) $(SUPPORT)
+	@mkdir -p $(dir $@)
+	$(CC) $(WARN) $(INC) $< $(CORE_SRC) $(BRG_LIB) $(SUPPORT) -o $@
 else
-fuzz fuzz-run:
+fuzz fuzz-run fuzz-check fuzz-seeds:
 	@echo "fuzz: $(FUZZ_CC) with -fsanitize=fuzzer not available, skipping"
 endif
 
