@@ -107,7 +107,7 @@ make fuzz-run T=attr SECONDS=600    # runs one fuzz target for 10 minutes (targe
 make clean           # removes build/
 ```
 
-`make test` and `make asan` print one count line per test program and a `TOTAL tests run ...` line. On the last fresh run (gcc) the total was 182 tests, 179 passed, 0 failed, 3 skipped: T-PER-017 and T-PER-018 need the QNX target, and T-BRG-032 needs a real Mosquitto broker. Without Mosquitto installed it is skipped.
+`make test` and `make asan` print one count line per test program and a `TOTAL tests run ...` line. On the last fresh run (gcc) the total was 222 tests, 220 passed, 0 failed, 2 skipped: T-PER-017 and T-PER-018 need the QNX target. T-BRG-032 needs a `mosquitto` binary (with `mosquitto_sub` and `mosquitto_pub`; `/usr/sbin` is searched too) and is skipped without one; it starts its own broker from `tests/support/mosquitto-test.conf` on a free loopback port and stops it again.
 
 Compiler flags for every C file: `-std=c11 -Wall -Wextra -Werror -O2`, plus `-g` for test builds. The core compiles without warnings with gcc and with clang (NFR-10 in [PRD.md](PRD.md)); `make CC=clang host test` was run.
 
@@ -236,11 +236,11 @@ The torture runs: `BUDGET=900 sh /tmp/killtorture.sh` on the guest (T-PC-010, ne
 
 ### 7.3 The bridge
 
-Mosquitto is not installed on the development host. The bridge was run on the guest against `tests/support/minibroker.py`, a small MQTT 3.1.1 test broker (D-86). **It is not Mosquitto.** With a real broker the commands would be:
+The bridge was run on the guest against `tests/support/minibroker.py` (D-86) and, in Phase I1, against Mosquitto 2.0.21 installed with `sudo apt-get install -y mosquitto mosquitto-clients` (the package's system service is not needed; run the broker yourself). The guest suite against Mosquitto: `tests/conformance/brg_target.py --broker mosquitto --long` (port 1883). By hand:
 
 ```sh
 # Host
-mosquitto -c demo/mosquitto.conf        # demo/mosquitto.conf does not exist yet: "listener 1883" and "allow_anonymous true"
+mosquitto -c tests/support/mosquitto-test.conf   # listener 1883 0.0.0.0 and allow_anonymous true (Mosquitto 2.x needs both); test only
 mosquitto_sub -h 127.0.0.1 -t 'stele/qemu1/state/#' -v
 
 # Guest

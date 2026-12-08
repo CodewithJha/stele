@@ -1,6 +1,6 @@
 # Stele bridges
 
-Status: MQTT bridge **implemented on the host** (2026-12-07): packet codec, bridge logic, command line, tested against an in-process fake broker and a loopback TCP peer. On a QNX 8.0 guest T-BRG-001 to 008, 033 and 034 pass against a test broker written for this project (10 of 10, [brg-final.tap](evidence/bridge/brg-final.tap)); it has not run against a real Mosquitto broker. Phase H: `-e` sends the `br` and `map` events (D-91) and one directory can hold exported and inbound objects through `object =` (D-92). QPP mirror (§4) **not implemented** (stretch). Where the code differs from this text, see [DECISIONS](DECISIONS.md) D-19 to D-34.
+Status: MQTT bridge **implemented on the host** (2026-12-07): packet codec, bridge logic, command line, tested against an in-process fake broker and a loopback TCP peer. On a QNX 8.0 guest T-BRG-001 to 008, 033 and 034 pass against a test broker written for this project (10 of 10, [brg-final.tap](evidence/bridge/brg-final.tap)); Phase I1: the same tests also pass against **Mosquitto 2.0.21** (10 of 10 on the guest, [brg-mosquitto-target.tap](evidence/bridge/brg-mosquitto-target.tap); 19 of 19 for T-BRG-032 on the host). Not verified: other brokers, TLS, MQTT 5, user name and password. Phase H: `-e` sends the `br` and `map` events (D-91) and one directory can hold exported and inbound objects through `object =` (D-92). QPP mirror (§4) **not implemented** (stretch). Where the code differs from this text, see [DECISIONS](DECISIONS.md) D-19 to D-34.
 
 `stele-bridge` is the migration half of Stele. Existing 7.1-style programs keep writing to `/pps`. The bridge copies the same state to MQTT, and optionally to QNX's POSIX Publish/Subscribe service (QPP), so new code can consume it the new way. Old and new code can then coexist while a team moves one program at a time.
 
@@ -176,7 +176,7 @@ Resync reads each exported object in full mode, so it also corrects anything los
 
 ```sh
 # Host: a local broker for the demo (Mosquitto 2.x needs an explicit listener)
-mosquitto -c demo/mosquitto.conf                          # planned file: listener 1883, allow_anonymous true
+mosquitto -c tests/support/mosquitto-test.conf            # listener 1883 0.0.0.0, allow_anonymous true, test only
 
 # Host: watch every state change
 mosquitto_sub -h 127.0.0.1 -t 'stele/qemu1/state/#' -v
