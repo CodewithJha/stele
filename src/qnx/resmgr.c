@@ -17,6 +17,9 @@
 static resmgr_connect_funcs_t connect_funcs;
 static resmgr_io_funcs_t io_funcs;
 static iofunc_attr_t root_attr;
+/* IOFUNC_PC_SYNC_IO is what makes iofunc_sync_verify() accept a client fsync(); with no
+ * mount structure every fsync() on the mount failed with EINVAL (docs/DECISIONS.md D-105). */
+static iofunc_mount_t sr_mount = { .conf = IOFUNC_PC_SYNC_IO };
 
 /* ---- reply batches ------------------------------------------------------- */
 
@@ -325,6 +328,7 @@ static int sr_open(resmgr_context_t *ctp, io_open_t *msg, void *handle, void *ex
     }
     IOFUNC_NOTIFY_INIT(o->notify);
     iofunc_attr_init(o->attr, S_IFREG | 0644, NULL, NULL);
+    o->attr->mount = &sr_mount;
     attr_fill(o->attr, node, kind);
     /* O_EXCL was checked above against the tree. iofunc_open() would fail it with EEXIST for
      * the object that was just created, because the attribute it sees is always "existing". */
@@ -838,6 +842,7 @@ int sr_resmgr_attach(void)
     io_funcs.chmod = sr_chmod;
     io_funcs.chown = sr_chown;
     iofunc_attr_init(&root_attr, S_IFDIR | 0755, NULL, NULL);
+    root_attr.mount = &sr_mount;
     G.resmgr_id = resmgr_attach(G.dpp, &rattr, G.cfg.mount, _FTYPE_ANY, _RESMGR_FLAG_DIR,
                                 &connect_funcs, &io_funcs, &root_attr);
     return G.resmgr_id == -1 ? errno : 0;
