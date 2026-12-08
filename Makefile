@@ -153,6 +153,7 @@ ui-test:
 FUZZ_WORK ?= /tmp/stele-fuzz
 FUZZ_RSS  ?= 2048
 FUZZ_ARGS ?=
+FUZZ_TIMEOUT ?= 10
 FUZZ_FLAGS := -std=c11 -Wall -Wextra -Werror -O1 -g -fsanitize=fuzzer,address,undefined -fno-sanitize-recover=undefined -fno-omit-frame-pointer
 FUZZ_OK := $(shell echo 'int LLVMFuzzerTestOneInput(const unsigned char *d, unsigned long n) { (void)d; (void)n; return 0; }' | $(FUZZ_CC) -x c -fsanitize=fuzzer - -o /dev/null 2>/dev/null && echo yes)
 FUZZ_BINS := $(patsubst tests/fuzz/%.c,$(BUILD)/fuzz/%,$(FUZZ_SRC))
@@ -181,7 +182,7 @@ $(BUILD)/fuzz/%: tests/fuzz/%.c $(CORE_SRC) $(BRG_LIB) $(RPL_LIB) $(SUPPORT) $(F
 fuzz-run: $(BUILD)/fuzz/fuzz_$(T)
 	@mkdir -p $(FUZZ_WORK)/corpus/$(T) $(FUZZ_WORK)/artifacts/$(T) $(FUZZ_WORK)/logs
 	$(BUILD)/fuzz/fuzz_$(T) -max_total_time=$(SECONDS) -rss_limit_mb=$(FUZZ_RSS) \
-	    -max_len=$(or $(FZ_LEN_$(T)),4096) -timeout=10 -print_final_stats=1 \
+	    -max_len=$(or $(FZ_LEN_$(T)),4096) -timeout=$(FUZZ_TIMEOUT) -print_final_stats=1 \
 	    -artifact_prefix=$(FUZZ_WORK)/artifacts/$(T)/ $(if $(FZ_DICT),-dict=$(FZ_DICT)) $(FUZZ_ARGS) \
 	    $(FUZZ_WORK)/corpus/$(T) $(wildcard tests/fuzz/corpus/$(T))
 
