@@ -841,13 +841,15 @@ open R r $MNT/oo1
 open W w $MNT/oo1
 open M rw $MNT/oo1?opens
 read M
+read M
 write M _opens::5,5\n
 close W
 read M
 read R
 EOF
-    # R is O_RDONLY, W is O_WRONLY, M is O_RDWR: 2 readers, 2 writers, then 2,1
-    printf '%s\n' '[M read]' '@oo1' 'a:n:1' '_opens::2,2' \
+    # R is O_RDONLY, W is O_WRONLY, M is O_RDWR: 2 readers and 2 writers, then 2,1.
+    # M's first read is the notice for its own open, then comes the object.
+    printf '%s\n' '[M read]' '%@oo1.2,2' '[M read]' '@oo1' 'a:n:1' '_opens::2,2' \
         '[M write err=EPERM]' '[M read]' '%@oo1.2,1' '[R read]' '@oo1' 'a:n:1' '_opens::2,1' > "$T/exp"
     cmp -s "$T/exp" "$T/o" || { WHY=$(cat "$T/o"); return 1; }
 }
@@ -856,6 +858,7 @@ t_opt_002() {
     printf 'a:n:1\n' > "$MNT/oo2" || return 1
     "$PROBE" script > "$T/o" 2> /dev/null <<EOF
 open F r $MNT/oo2?opens
+read F
 read F
 open A rw $MNT/oo2
 read F
@@ -867,9 +870,27 @@ close B
 read F
 read F
 EOF
-    printf '%s\n' '[F read]' '@oo2' 'a:n:1' '_opens::1,0' \
+    printf '%s\n' '[F read]' '%@oo2.1,0' '[F read]' '@oo2' 'a:n:1' '_opens::1,0' \
         '[F read]' '%@oo2.2,1' '[F read]' '%@oo2.2,2' \
         '[F read]' '%@oo2.1,1' '[F read]' '%@oo2.1,0' '[F empty]' > "$T/exp"
+    cmp -s "$T/exp" "$T/o" || { WHY=$(cat "$T/o"); return 1; }
+}
+
+# the two examples of the "opens" option in the 7.1 text: O_RDWR with ?opens gives %@name.1,1
+# on the first read, then an O_WRONLY open gives %@name.1,2
+t_opt_008() {
+    printf 'a:n:1\n' > "$MNT/oo8" || return 1
+    "$PROBE" script > "$T/o" 2> /dev/null <<EOF
+open M rw $MNT/oo8?opens
+read M
+read M
+open W w $MNT/oo8
+read M
+close W
+read M
+EOF
+    printf '%s\n' '[M read]' '%@oo8.1,1' '[M read]' '@oo8' 'a:n:1' '_opens::1,1' \
+        '[M read]' '%@oo8.1,2' '[M read]' '%@oo8.1,1' > "$T/exp"
     cmp -s "$T/exp" "$T/o" || { WHY=$(cat "$T/o"); return 1; }
 }
 
@@ -1242,7 +1263,8 @@ t T-NTF-003 "closing the member makes -<id>:<value> readable" t_ntf_003
 t T-NTF-004 "three members in one group are indicated independently" t_ntf_004
 t T-NTF-005 "an unknown group ID fails with EINVAL" t_ntf_005
 t T-OPT-001 "?opens maintains _opens::r,w" t_opt_001
-t T-OPT-002 "%@name.r,w notifications on open and close" t_opt_002
+t T-OPT-002 "%@name.r,w notifications on open and close, the opener's own open included" t_opt_002
+t T-OPT-008 "the documented ?opens example gives %@name.1,1 and then %@name.1,2" t_opt_008
 t T-OPT-003 "comma-separated options combine" t_opt_003
 t T-OPT-004 "?reflect delivers the descriptor's own changes" t_opt_004
 t T-OPT-006 "?backlog sets the limit; values above 4096 KiB fail" t_opt_006

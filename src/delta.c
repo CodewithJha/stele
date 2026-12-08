@@ -210,7 +210,7 @@ static void wake_if(stele_ocb_t *o, int was, uint64_t v1, stele_wakelist_t *w);
 static void notify_opens(stele_node_t *node, const stele_ocb_t *skip, stele_wakelist_t *w)
 {
     char line[STELE_NAME_MAX + 32];
-    if (!node->nopens_sub)
+    if (!node->nopens_sub || node->deleted)
         return;
     size_t n = (size_t)snprintf(line, sizeof line, "%%@%s.%u,%u\n", node->name,
                                 node->opens_r, node->opens_w);
@@ -232,7 +232,9 @@ void stele_ocb_set_access(stele_ocb_t *o, int rd, int wr, stele_wakelist_t *wake
     o->acc_w = wr != 0;
     node->opens_r += o->acc_r;
     node->opens_w += o->acc_w;
-    /* The opener's own first read renders the new counts. */
+    /* The opener is told by its first read (stele_ocb_read), with the counts
+     * of that moment. */
+    o->opens_first = o->kind == STELE_OCB_OBJ && o->opts.opens;
     notify_opens(node, o, wake);
 }
 
@@ -488,6 +490,17 @@ int stele_ocb_read(stele_ocb_t *o, char *buf, size_t cap, size_t *len)
     if (node->deleted)
         return drain(o, buf, cap, len, 0);
 
+    if (o->opens_first) {
+        char ln[STELE_NAME_MAX + 32];
+        size_t ln_n = (size_t)snprintf(ln, sizeof ln, "%%@%s.%u,%u\n", node->name,
+                                       node->opens_r, node->opens_w);
+        if (ln_n > cap)
+            return EMSGSIZE;
+        memcpy(buf, ln, ln_n);
+        o->opens_first = 0;
+        *len = ln_n;
+        return 0;
+    }
     if (o->need_full) {
         char pl[STELE_NAME_MAX + 4];
         size_t plen = 0;

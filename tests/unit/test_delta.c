@@ -429,7 +429,8 @@ static void unit_013(void)
     T_END();
 }
 
-/* T-OPT-001: ?opens maintains _opens::r,w; T-OPT-002: %@name.r,w on changes */
+/* T-OPT-001: ?opens maintains _opens::r,w; T-OPT-002: %@name.r,w on changes;
+ * T-OPT-008: the example of the public 7.1 text; T-OPT-009: what the text does not say */
 static void opens_001_002(void)
 {
     T_BEGIN("T-OPT-001", "?opens: _opens counts readers and writers, read-only, never persisted");
@@ -444,12 +445,14 @@ static void opens_001_002(void)
     CHECK_STR(rd(plain), "@a\nx::0\n");                   /* no ?opens: no _opens */
 
     stele_ocb_t *m = open_ocb(t, a, "opens");
-    stele_ocb_set_access(m, 1, 1, &wl);                    /* O_RDWR */
+    stele_ocb_set_access(m, 1, 1, &wl);                    /* O_RDWR: reader and writer */
+    CHECK_STR(rd(m), "%@a.2,1\n");                         /* its own open, counting itself */
     CHECK_STR(rd(m), "@a\nx::0\n_opens::2,1\n");
     stele_ocb_t *wo = open_ocb(t, a, "");
     stele_ocb_set_access(wo, 0, 1, &wl);                   /* O_WRONLY */
     CHECK_EQ(a->opens_r, 2);
     CHECK_EQ(a->opens_w, 2);
+    CHECK_STR(rd(m), "%@a.2,2\n");                         /* a plain open counts too */
     CHECK_EQ(th_write(t, a, "_opens::9,9\n"), EPERM);       /* read-only */
     CHECK_EQ(th_write(t, a, "-_opens\n"), EPERM);
     CHECK_EQ(a->opens_w, 2);
@@ -468,22 +471,25 @@ static void opens_001_002(void)
     CHECK(strstr(full, "_opens") == NULL);
     T_END();
 
-    T_BEGIN("T-OPT-002", "?opens: %@name.r,w queued for the other ?opens descriptors on open and close");
+    T_BEGIN("T-OPT-002", "?opens: %@name.r,w for every ?opens descriptor on each open and close, its own open included");
     stele_ocb_t *f1 = open_ocb(t, a, "opens");
     stele_ocb_set_access(f1, 1, 0, &wl);
+    CHECK_STR(rd(f1), "%@a.1,0\n");
     CHECK_STR(rd(f1), "@a\nx::0\n_opens::1,0\n");
     CHECK(!stele_ocb_readable(f1));
     stele_ocb_t *f2 = open_ocb(t, a, "opens,delta");
     stele_ocb_set_access(f2, 0, 1, &wl);
     CHECK(stele_ocb_readable(f1));
     CHECK_STR(rd(f1), "%@a.1,1\n");
-    CHECK_STR(rd(f2), "@a\nx::0\n_opens::1,1\n");   /* the opener's own open is not announced */
+    CHECK_STR(rd(f2), "%@a.1,1\n");
+    CHECK_STR(rd(f2), "@a\nx::0\n_opens::1,1\n");
     CHECK(!stele_ocb_readable(f2));
     stele_ocb_t *plain2 = open_ocb(t, a, "");
     stele_ocb_set_access(plain2, 1, 1, &wl);
-    CHECK_STR(rd(f1), "%@a.2,2\n");
+    CHECK_STR(rd(f1), "%@a.2,2\n");                        /* one line for one O_RDWR open */
     CHECK_STR(rd(f2), "%@a.2,2\n");
-    CHECK(!stele_ocb_readable(plain2) || strstr(rd(plain2), "%@") == NULL);
+    CHECK_STR(rd(plain2), "@a\nx::0\n_opens::2,2\n");     /* no ?opens: no %@ line */
+    CHECK(!stele_ocb_readable(plain2));
     stele_ocb_close(plain2);
     CHECK_STR(rd(f1), "%@a.1,1\n");
     CHECK_STR(rd(f2), "%@a.1,1\n");
@@ -497,8 +503,55 @@ static void opens_001_002(void)
     stele_wakelist_free(&wl);
     stele_tree_free(t);
     T_END();
-}
 
+    /* The two examples of the "opens" option in the 7.1 text. */
+    T_BEGIN("T-OPT-008", "?opens: the documented example gives %@test_obj.1,1 and then %@test_obj.1,2");
+    t = stele_tree_new(NULL);
+    stele_wakelist_init(&wl);
+    stele_node_t *o = mk(t, "test_obj");
+    stele_ocb_t *fd = open_ocb(t, o, "opens");
+    stele_ocb_set_access(fd, 1, 1, &wl);                  /* O_CREAT|O_RDWR */
+    CHECK_STR(rd(fd), "%@test_obj.1,1\n");                 /* "after reading from this file descriptor" */
+    CHECK_STR(rd(fd), "@test_obj\n_opens::1,1\n");
+    stele_ocb_t *fw = open_ocb(t, o, "");
+    stele_ocb_set_access(fw, 0, 1, &wl);                  /* O_WRONLY, without ?opens */
+    CHECK_STR(rd(fd), "%@test_obj.1,2\n");
+    stele_ocb_close(fw);
+    CHECK_STR(rd(fd), "%@test_obj.1,1\n");                 /* decreases on close() */
+    stele_ocb_close(fd);
+    stele_wakelist_free(&wl);
+    stele_tree_free(t);
+    T_END();
+
+    T_BEGIN("T-OPT-009", "?opens: no notice for .all, none after the object is deleted, counts do not bump the version");
+    t = stele_tree_new(NULL);
+    stele_wakelist_init(&wl);
+    stele_tree_mkdir(t, "d", 0755, 0, 0, NULL, NULL);
+    o = mk(t, "d/a");
+    th_write(t, o, "x::0\n");
+    stele_ocb_t *all = open_ocb(t, o->parent, "");
+    CHECK_STR(rd(all), "@a\nx::0\n");
+    stele_ocb_t *ob = open_ocb(t, o, "opens");
+    stele_ocb_set_access(ob, 1, 0, &wl);
+    CHECK_STR(rd(ob), "%@a.1,0\n");
+    CHECK_STR(rd(ob), "@a\nx::0\n_opens::1,0\n");
+    uint64_t v = o->version;
+    stele_ocb_t *w2 = open_ocb(t, o, "");
+    stele_ocb_set_access(w2, 0, 1, &wl);
+    CHECK_EQ(o->version, v);
+    CHECK(!stele_ocb_readable(all));                      /* .all hears of changes, not of opens */
+    CHECK_STR(rd(ob), "%@a.1,1\n");
+    CHECK_EQ(stele_tree_unlink(t, "d/a", &wl), 0);
+    CHECK_STR(rd(ob), "-@a\n");                            /* a single -@a ... */
+    stele_ocb_close_w(w2, &wl);
+    CHECK_STR(rd(ob), "");                                 /* ... and nothing after it */
+    CHECK_STR(rd(all), "-@a\n");
+    stele_ocb_close(ob);
+    stele_ocb_close(all);
+    stele_wakelist_free(&wl);
+    stele_tree_free(t);
+    T_END();
+}
 int main(void)
 {
     TAP_START("delta");

@@ -36,6 +36,7 @@ struct stele_ocb {
     stele_open_opts_t opts;
     uint64_t seen_version;       /* last object version this OCB is up to date with */
     unsigned acc_r, acc_w;       /* counted in node->opens_r / opens_w */
+    int opens_first;             /* ?opens: first read starts with "%@name.r,w" */
     int need_full;               /* first read or after a purge */
     int purged;
     stele_dblock_t *head, *tail;
@@ -56,7 +57,9 @@ int stele_ocb_open(stele_tree_t *t, stele_node_t *node, stele_open_opts_t *opts,
 void stele_ocb_close(stele_ocb_t *ocb);
 /* ?opens: records the access mode of an object OCB (rd for O_RDONLY and
  * O_RDWR, wr for O_WRONLY and O_RDWR) and queues "%@name.r,w" for the other
- * OCBs of the object that were opened with ?opens. Call once, after open. */
+ * OCBs of the object that were opened with ?opens. An OCB opened with ?opens
+ * also gets the line for its own open, as the first thing its first read
+ * returns (the full object follows on the next read). Call once, after open. */
 void stele_ocb_set_access(stele_ocb_t *ocb, int rd, int wr, stele_wakelist_t *wake);
 /* Like stele_ocb_close(), and wakes the readers that get a notification. */
 void stele_ocb_close_w(stele_ocb_t *ocb, stele_wakelist_t *wake);
