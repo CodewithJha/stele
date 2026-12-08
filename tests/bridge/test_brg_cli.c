@@ -239,26 +239,12 @@ static void test_tcp(void)
     T_END();
 }
 
-static void test_mosquitto(void)
-{
-    if (system("command -v mosquitto >/dev/null 2>&1 && command -v mosquitto_sub >/dev/null 2>&1") != 0) {
-        T_SKIP("T-BRG-032", "smoke test against a real mosquitto broker", "mosquitto is not installed");
-        return;
-    }
-    T_BEGIN("T-BRG-032", "smoke test against a real mosquitto broker");
-    char cmd[600];
-    snprintf(cmd, sizeof cmd, "sh tests/bridge/mosquitto_smoke.sh '%s' '%s' >&2", bin, tmp);
-    CHECK_EQ(system(cmd), 0);
-    T_END();
-}
-
 int main(void)
 {
     TAP_START("test_brg_cli");
     bin = getenv("STELE_BRIDGE_BIN");
     if (!bin || !*bin) {
         T_SKIP("T-BRG-031", "stele-bridge program tests", "STELE_BRIDGE_BIN is not set (run through make test)");
-        T_SKIP("T-BRG-032", "smoke test against a real mosquitto broker", "STELE_BRIDGE_BIN is not set");
         return tap_finish();
     }
     const char *base = getenv("TMPDIR");
@@ -280,7 +266,6 @@ int main(void)
     test_options(conf);
     test_dry(conf);
     test_tcp();
-    test_mosquitto();
     {
         char cmd[400];
         snprintf(cmd, sizeof cmd, "rm -rf '%s'", tmp);

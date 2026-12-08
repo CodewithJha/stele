@@ -4,6 +4,9 @@
 The broker runs on this host and listens on all interfaces; the guest reaches it at 10.0.2.2 (QEMU
 user-mode networking). The guest is driven over ssh. Run after booting a qnx/build-image.sh image:
   tests/conformance/brg_target.py [--port 2222] [--key KEY] [--broker-port 18830] [--log FILE]
+With --broker mosquitto (needs Mosquitto 2.x on this host, found by tests/support/mosqbroker.py) the
+same tests run against a real Mosquitto started from tests/support/mosquitto-test.conf on port 1883
+(--broker-port) and observed with mosquitto_sub, mosquitto_pub and the broker's own packet log.
 Prints TAP. Expected values come from this script (what it writes, and the topics and payloads
 BRIDGES.md prescribes), not from the bridge.
 """
@@ -13,22 +16,29 @@ import os
 import socket
 import subprocess
 import sys
+import tempfile
 import threading
 import time
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "support"))
 from minibroker import Broker  # noqa: E402
+import mosqbroker  # noqa: E402
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "py"))
 import stele_schema as S  # noqa: E402
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--port", type=int, default=2222)
 ap.add_argument("--key", default=os.path.expanduser("~/.ssh/stele_vm_key"))
-ap.add_argument("--broker-port", type=int, default=18830)
+ap.add_argument("--broker", choices=("minibroker", "mosquitto"), default="minibroker")
+ap.add_argument("--broker-port", type=int, default=None, help="default 18830, or 1883 with --broker mosquitto")
 ap.add_argument("--log", default=None, help="write the packet log and bridge events here")
 ap.add_argument("--event-port", type=int, default=18831, help="T-BRG-033: UDP port of the event listener")
 ap.add_argument("--long", action="store_true", help="T-BRG-007: wait through the 30 s backoff step")
 args = ap.parse_args()
+MOSQ = args.broker == "mosquitto"
+if args.broker_port is None:
+    args.broker_port = 1883 if MOSQ else 18830
+workdir = None
 
 PREFIX = "stele/brg"
 ST = PREFIX + "/state/"
@@ -113,11 +123,28 @@ broker = None
 
 
 def new_broker():
-    global broker
+    global broker, workdir
     if broker:
         broker.stop()
-    broker = Broker(args.broker_port).start()
+    if MOSQ:
+        if not workdir:
+            workdir = tempfile.mkdtemp(prefix="stele-brg-mosq-")
+        broker = mosqbroker.MosqBroker(args.broker_port, workdir, bridge_client="stele-brg").start()
+    else:
+        broker = Broker(args.broker_port).start()
     return broker
+
+
+def snapshot_ok(why, label):
+    """Mosquitto only: what a new mosquitto_sub receives as retained state must equal the retained
+    state worked out from the broker's packet log."""
+    if not MOSQ:
+        return
+    snap = {k: v for k, v in broker.snapshot().items() if k.startswith(ST)}
+    mine = {k: v for k, v in broker.retained.items() if k.startswith(ST)}
+    if snap != mine:
+        why.append("%s: retained state seen by a new mosquitto_sub differs from the packet log: %r vs %r" %
+                   (label, snap, mine))
 
 
 def dump_log(title):
@@ -129,6 +156,14 @@ def dump_log(title):
         if isinstance(d.get("payload"), bytes):
             d["payload"] = d["payload"].decode("utf-8", "replace")
         logf.write(json.dumps(d) + "\n")
+    if MOSQ:
+        logf.write("## %s: mosquitto_sub -v observer (topic|qos|payload hex)\n" % title)
+        logf.write("\n".join(broker.obs_raw) + "\n")
+        logf.write("## %s: the same messages as mosquitto_sub -v prints them (topic payload)\n" % title)
+        for line in broker.obs_raw:
+            t, _, x = line.split("|", 2)
+            logf.write("%s %s\n" % (t, bytes.fromhex(x).decode("utf-8", "replace")))
+        logf.write("## %s: mosquitto log\n%s\n" % (title, open(broker.logpath, errors="replace").read()))
     logf.write("## %s: bridge log\n%s\n" % (title, guest("cat /tmp/brg.log")))
     logf.flush()
 
@@ -199,7 +234,8 @@ def first_connect_ok():
 
 # ------------------------------------------------------------------------------------------------
 print("TAP version 13", flush=True)
-note("broker on port %d, bridge on the guest at 10.0.2.2:%d" % (args.broker_port, args.broker_port))
+note("broker %s on port %d, bridge on the guest at 10.0.2.2:%d" % (
+    mosqbroker.version() if MOSQ else "minibroker (not Mosquitto)", args.broker_port, args.broker_port))
 
 
 def t001():
@@ -233,6 +269,7 @@ def t001():
         why.append("publication of the change: %r" % new)
     # the status topic is also retained by the bridge
     note("retained topics: %s" % sorted(broker.retained))
+    snapshot_ok(why, "T-BRG-001")
     dump_log("T-BRG-001")
     return not why, "\n".join(why)
 
@@ -279,14 +316,23 @@ def t003():
     broker.hold_acks = True
     body = "".join("a%02d::v%d\\n" % (i, i) for i in range(30))
     guest("printf '%s' >> /pps/brg/out/big" % body)
-    wait(lambda: len(broker.publishes("in", None, m)) >= 16, 20)
-    time.sleep(4)
-    seen = broker.publishes("in", None, m)
-    pids = {e["pid"] for e in seen}
-    if len(seen) != 16 or len(pids) != 16:
-        why.append("with PUBACKs held expected 16 distinct unacked PUBLISH, saw %d (%d ids)" %
-                   (len(seen), len(pids)))
-    inf = ev.last_br().get("inflight")
+    if MOSQ:
+        # Mosquitto is stopped (SIGSTOP), so it logs nothing while the window is full: the window is
+        # read from the bridge's own inflight counter, and the 30 publishes are counted after SIGCONT.
+        wait(lambda: ev.last_br().get("inflight") == 16, 20)
+        time.sleep(4)
+        inf = ev.last_br().get("inflight")
+        if inf != 16:
+            why.append("with Mosquitto stopped the bridge should report inflight=16, reports %r" % inf)
+    else:
+        wait(lambda: len(broker.publishes("in", None, m)) >= 16, 20)
+        time.sleep(4)
+        seen = broker.publishes("in", None, m)
+        pids = {e["pid"] for e in seen}
+        if len(seen) != 16 or len(pids) != 16:
+            why.append("with PUBACKs held expected 16 distinct unacked PUBLISH, saw %d (%d ids)" %
+                       (len(seen), len(pids)))
+        inf = ev.last_br().get("inflight")
     note("bridge reports inflight=%s with the window full" % inf)
     broker.release_acks()
     ok_all = wait(lambda: all(retained_text(ST + "brg/out/big/a%02d" % i) == "v%d" % i for i in range(30)), 20)
@@ -296,6 +342,7 @@ def t003():
     seen2 = broker.publishes("in", None, m)
     if len(seen2) != 30:
         why.append("expected 30 publications in total, saw %d" % len(seen2))
+    snapshot_ok(why, "T-BRG-003")
     dump_log("T-BRG-003")
     return not why, "\n".join(why)
 
@@ -317,6 +364,7 @@ def t004():
         why.append("zero-length retained publication expected: %r" % dele)
     if retained_text(ST + "brg/out/status/temp_c") != "22.0":
         why.append("temp_c must be untouched: %r" % retained_text(ST + "brg/out/status/temp_c"))
+    snapshot_ok(why, "T-BRG-004")
     dump_log("T-BRG-004")
     return not why, "\n".join(why)
 
@@ -390,7 +438,9 @@ def t007_008():
     ref = Refuser(args.broker_port)       # reachable, but it closes every connection
     t_down = time.monotonic()
     outage = 80 if args.long else 40
-    note("broker down (connections accepted and closed); waiting %d s" % outage)
+    note("broker down (%s); waiting %d s" % (
+        "Mosquitto stopped, a listener that accepts and closes in its place" if MOSQ
+        else "connections accepted and closed", outage))
     time.sleep(outage)
     ref.stop()
     t = [x - t_down for x in ref.times]
@@ -426,6 +476,7 @@ def t007_008():
     st = ev.last_br()
     if st.get("reconnects", 0) < rc0 + 1:
         why8.append("reconnects counter %r (was %r)" % (st.get("reconnects"), rc0))
+    snapshot_ok(why8, "T-BRG-008")
     dump_log("T-BRG-007/008")
     return (not why7, "\n".join(why7)), (not why8, "\n".join(why8))
 
