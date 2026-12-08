@@ -40,7 +40,7 @@ gantt
   Day 3 bridges and inspector and replay :d3, 2026-12-09, 1d
   Day 4 hardening and torture and docs   :d4, 2026-12-10, 1d
   section Background runs
-  Fuzz campaign                          :fz, 2026-12-10, 1d
+  Fuzz campaign (host part done 2026-12-08)  :fz, 2026-12-10, 1d
   Overnight soak                         :sk, 2026-12-10, 1d
   section Buffer and submission
   Video                                  :v1, 2026-12-11, 1d
@@ -109,6 +109,8 @@ Exit criteria: an HVAC change made on the target appears on the Board and in `mo
 | 10 to 12 | 19:00 to 21:00 | Clean-up, README evidence map with line references, optional `aarch64le` build check; start the overnight soak T-SOAK-001 | release candidate |
 
 **Day 4 status (2026-12-07):** done: `qnx/secpol/stele.secpol` with T-SEC tests (compiled, loaded in a `secure` image, `steled` runs as `stele_t`; the policy cannot remove the SDP's default unprivileged abilities, D-78); the T-LIM suite on the target (10 of 10), which found two `steled` bugs that are fixed (D-80, D-81); `qnx/build-image.sh`, `qnx/check-image.sh` and a boot check (D-88); `stele-replay` T-RPL-001 to 005 and `stele-bridge` T-BRG-001 to 008 on the guest (the broker is a test fixture, not Mosquitto, D-86); the codelab target steps with real output (step 9, QPP, not implemented); a full conformance run on the final guest (84 lines, 82 pass, 2 skipped; Phase H reran it with 84 pass, see below); PPS-COMPAT rows C-26, C-57 and C-58 verified. Done earlier: reduced `kill -9` and QEMU kill torture (D-74). Not done then: fuzz campaign, full-count torture, priority demo, soak, QPP mirror, any run against Mosquitto (the last one was done in Phase I1).
+
+**Phase I2 status (2026-12-08, host only):** the fuzz campaign was run on the host: 9 libFuzzer targets (attr, opts, tree, journal, replay, mqtt, bridge_config, bridge_json, bridge_stream) under ASan and UBSan, 30 to 60 minutes each, 351 705 058 executions in total, 1 finding in a smoke run (fixed, D-101), 0 in the timed runs ([summary](evidence/fuzz/SUMMARY.md)). Still pending: runs of the planned 1 hour per target, AFL++, fuzzing of the event serialiser and of anything that needs the QNX target.
 
 **Phase H status (2026-12-07):** done: the replay creates missing target directories (D-90, T-RPL-007); `stele-bridge -e` sends `br` and `map` events (D-91, T-BRG-033, UDP from the guest to the host); object-level export for directories with exported and inbound objects (D-92, T-BRG-034); `?opens`, `_opens` and `%@name.r,w` (D-93, T-OPT-001, T-OPT-002). Target reruns on the final build: conformance 84 of 84 ([conformance-final.tap](evidence/target/conformance-final.tap)), T-LIM 10 of 10, T-RPL 6 of 6, T-BRG 10 of 10 ([brg-final.tap](evidence/bridge/brg-final.tap)). Still not done: the items listed in D-94, except the run against Mosquitto.
 

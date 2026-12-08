@@ -103,7 +103,9 @@ make CC=clang host test   # same with clang
 make ui-test         # headless-browser tests of the inspector; needs the Python package playwright and Chrome,
                      # otherwise prints 4 TAP SKIP lines and exits 0
 make fuzz            # builds the libFuzzer targets in build/fuzz/ (needs clang with libFuzzer; says so and skips otherwise)
-make fuzz-run T=attr SECONDS=600    # runs one fuzz target for 10 minutes (target names: the fuzz_*.c files in tests/fuzz/)
+make fuzz-run T=attr SECONDS=600    # runs one fuzz target for 10 minutes (target names: the fuzz_*.c files in tests/fuzz/;
+                                    # work files go to /tmp/stele-fuzz, change with FUZZ_WORK=)
+make fuzz-check      # replays the committed fuzz seeds and regression inputs once (see docs/TESTING.md section 8)
 make clean           # removes build/
 ```
 

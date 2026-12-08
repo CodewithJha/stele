@@ -250,18 +250,37 @@ This test measures how Stele's own programs behave. It is not a benchmark of QNX
 
 ## 8. Fuzzing
 
-| ID | Target | Input | Seeds |
-|---|---|---|---|
-| T-FZ-001 | `fuzz_write_parser` | arbitrary bytes as a `write()` payload, applied to a scratch tree | examples from the conformance suite and PPS-COMPAT |
-| T-FZ-002 | `fuzz_open_opts` | arbitrary bytes as an open-option suffix | every option string in the conformance suite |
-| T-FZ-003 | `fuzz_journal_recover` | arbitrary bytes as a journal file (header and records), recovered into a scratch tree | journals produced by T-PC-001 |
-| T-FZ-004 | `fuzz_filter` | arbitrary filter expression and attribute batch | filter strings from T-FLT tests |
+Nine libFuzzer targets in `tests/fuzz/`. The first four rows are the targets of the original plan (T-FZ-001 to T-FZ-004); the harness names differ from the plan's names and two plan targets share a harness.
 
-- Built with `clang -fsanitize=fuzzer,address,undefined` on the host (`make fuzz`); AFL++ can run the same entry points.
-- Dictionaries contain the tokens `@`, `:n:`, `:b:`, `:json:`, `[n]`, `[-i]`, `?wait`, `delta`, `f=`, `SREC`, `STELEJNL`.
-- Each target runs for at least 1 hour on Day 4 (in the background while other work continues). The MQTT packet decoder is added as a fifth target if time allows.
-- Every crash becomes a regression input in `tests/fuzz/regress/` and a unit test.
-- Reported as: hours run, executions, final corpus size, crashes found and fixed (counts only).
+| ID | Harness (`make fuzz-run T=...`) | Input | What it checks |
+|---|---|---|---|
+| T-FZ-001 | `fuzz_attr` (`T=attr`; plan name `fuzz_write_parser`) | arbitrary bytes as a `write()` payload and, line by line, as single lines | every encoding and qualifier form (`[n]`, `[-n]`, `[i]`, `[-i]`, `[n,-i]`), `@object` lines, deletions, limits; a line that parses renders to text that parses to the same line; a parsed write survives the journal record encoder and decoder; item-set arithmetic is idempotent |
+| T-FZ-002 | `fuzz_opts` (`T=opts`; plan name `fuzz_open_opts`) | the text after the `?` of an open path, then NUL-separated attribute lines | `stele_parse_opts`, the same text behind `f=`, `stele_split_open_path`, `stele_parse_int`; options that fail leave nothing allocated |
+| T-FZ-004 | `fuzz_opts` (plan name `fuzz_filter`) | the same bytes as a `?f=` filter and as a batch of attribute changes | `stele_filter_parse`, `stele_filter_match` (integer and text comparison, deletions) |
+| T-FZ-003 | `fuzz_journal` (`T=journal`; plan name `fuzz_journal_recover`) | a mode byte and a file image; see below | recovery of journals and snapshots, including images with valid CRCs |
+| T-FZ-005 | `fuzz_tree` (`T=tree`) | an op script (opcode bytes, paths from a small pool or raw bytes) | the object tree: mkdir, rmdir, create, unlink, write (merge, delete, item sets), truncate, nopersist, open with options (`delta`, `.all`, `opens`, `f=`, `notify=`, `backlog=`), reads of the delta queues, close, with small limits and a journal hook that can fail. A failed call must leave the object unchanged; every object's full rendering must parse as a write; node counters and queued-byte counters must match a walk |
+| T-FZ-006 | `fuzz_replay` (`T=replay`) | a selector byte and an input | the `.stelerec` loader (and a dry and in-tree replay of what loads), the header and line parsers, the JSON reader, the event-stream converter, the delta-stream converter, the journal reader of `stele-replay -j` |
+| T-FZ-007 | `fuzz_mqtt` (`T=mqtt`) | bytes as a stream of MQTT packets | decoder bounds, the re-encode and prefix checks |
+| T-FZ-008 | `fuzz_bridge_config`, `fuzz_bridge_json` | bridge configuration text and events specs; the `json` payload mode | parsers and path matchers |
+| T-FZ-009 | `fuzz_bridge_stream` | arbitrary bytes from the broker after a valid CONNACK, inbound writes enabled | the whole bridge against the in-memory tree |
+
+IDs T-FZ-005 to T-FZ-009 were added by Stele (the plan listed four targets and the MQTT decoder "if time allows"). T-FZ-011 to T-FZ-019 are the host tests that run each target's seeds and regression inputs under `make test` and `make asan` (`tests/host/test_fz_*.c`); T-FZ-020 is the deterministic regression test of the first finding (D-101).
+
+### The journal harness
+
+Flipping bytes in a file with CRC32 on every record stops at the first record, so the plain approach only reaches the rejection paths. `fuzz_journal` takes a mode byte and an image and, depending on mode bits, repairs the image before recovery: header CRC, record CRCs, the sequence numbers (renumbered to have no gaps), and for a snapshot the counts, the trailer and the body CRC. The repair is optional per input, so inputs that keep a wrong CRC still test rejection. The image is used as a journal, as a snapshot, as the records of a journal over a valid snapshot, or as a snapshot plus the records of a matching journal. Recovery with `-R` is selected by a bit. With another bit the recovered tree is compared with the tree recovered from what recovery left behind (the second recovery must succeed with the same objects). The mutation is the stock libFuzzer one on the image; there is no custom mutator. `tests/fuzz/mkseeds.c` writes the seed journals and snapshots from a real run on the in-memory file system (`make fuzz-seeds`).
+
+### Running
+
+- `make fuzz` builds all targets into `build/fuzz/` with `clang -fsanitize=fuzzer,address,undefined` (each target is compiled from source in one step, so `fuzzer-no-link` was not needed). Without clang and libFuzzer it prints that and skips.
+- `make fuzz-run T=<name> SECONDS=<n>` runs one target. The generated corpus and crash files go to `/tmp/stele-fuzz/` (`FUZZ_WORK=`), the committed seeds in `tests/fuzz/corpus/<name>/` and the dictionary `tests/fuzz/dict/<name>.dict` are used, with `-rss_limit_mb=2048`, a per-target `-max_len` (see the Makefile) and `-timeout=10` (`FUZZ_TIMEOUT=`). `FUZZ_ARGS=` adds libFuzzer options.
+- `make fuzz-check` replays the committed seeds and the files of `tests/fuzz/regress/<name>/` once under the fuzz build.
+- Dictionaries hold the tokens `@`, `:n:`, `:b:`, `:json:`, `[n]`, `[-i]`, `wait`, `delta`, `f=`, `SREC`, `STELEJNL` and the format-specific ones. AFL++ can run the same entry points; that was not tried.
+- Every finding becomes a regression input in `tests/fuzz/regress/<name>/`, a deterministic test and a DECISIONS entry. A finding is never silenced by weakening the harness; harness mistakes that were found and fixed during the work are listed in the results.
+
+### Results
+
+Counts, logs and what was not fuzzed: [evidence/fuzz/SUMMARY.md](evidence/fuzz/SUMMARY.md). The raw (trimmed) libFuzzer logs are `docs/evidence/fuzz/<target>.log`.
 
 ## 9. Limits, security, bridge and tools
 
