@@ -1,0 +1,6 @@
+[n]a:n:1
+[-n]a::x
+[i]set::a,
+[-i]set::a,
+[n,-i]x::y
+[n]@obj

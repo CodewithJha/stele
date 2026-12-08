@@ -1,0 +1,9 @@
+[bridge
+label
+[unknown]
+x = y
+[mqtt]
+qos = 7
+broker = h
+[export]
+path = relative

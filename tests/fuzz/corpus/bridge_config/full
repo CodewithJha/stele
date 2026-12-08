@@ -1,0 +1,29 @@
+# comment
+[bridge]
+mount = /pps
+label = qemu1
+events = udp:10.0.2.2:5599
+
+[export]
+path = /pps/demo/hvac/**
+path = /pps/demo/media
+
+[mqtt]
+enabled = yes
+broker = 10.0.2.2:1883
+client_id = stele-qemu1
+prefix = stele/qemu1
+qos = 0
+retain = no
+payload = json
+object_topics = yes
+keepalive = 60
+username = bob
+
+[inbound]
+allow = /pps/demo/ctl/hvac enc=n
+allow = /pps/demo/ctl2/**
+
+[qpp]
+enabled = no
+root = /dev/qpp/x

@@ -1,0 +1,4 @@
+[bridge]
+events = udp:1.2.3.4:99
+[mqtt]
+enabled=no

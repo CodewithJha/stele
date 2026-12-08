@@ -1,0 +1,8 @@
+[bridge]
+label=a
+[export]
+path=/pps/x/**
+[mqtt]
+broker=h:1
+[inbound]
+allow=/pps/x/y

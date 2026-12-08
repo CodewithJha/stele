@@ -1,0 +1,4 @@
+[bridge]
+label = lab
+[mqtt]
+broker = h:1

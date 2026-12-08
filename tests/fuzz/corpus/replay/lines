@@ -1,0 +1,8 @@
+{"dt":0.000,"k":"cr","p":"/pps/demo","type":"dir","ocb":0,"pid":4100}
+{"dt":0.000,"k":"cr","p":"/pps/demo/hvac","type":"dir","ocb":0,"pid":4100}
+{"dt":0.000,"k":"cr","p":"/pps/demo/hvac/control","type":"obj","ocb":0,"pid":4100}
+{"dt":0.000,"k":"w","p":"/pps/demo/hvac/control","cseq":0,"a":[["setpoint_c","n","22.0",""],["fan","n","1",""],["mode","","auto",""]],"d":[],"ocb":0,"pid":4102,"prio":11,"np":false}
+{"dt":0.000,"k":"cr","p":"/pps/demo/hvac/status","type":"obj","ocb":0,"pid":4102}
+{"dt":0.000,"k":"w","p":"/pps/demo/hvac/status","cseq":0,"a":[["temp_c","n","21.5",""],["setpoint_c","n","22.0",""],["fan","n","1",""],["mode","","auto",""],["ac","b","false",""]],"d":[],"ocb":0,"pid":4101,"prio":10,"np":false}
+{"dt":0.000,"k":"cr","p":"/pps/demo/hvac/zone2","type":"obj","ocb":0,"pid":4101}
+{"dt":0.000,"k":"w","p":"/pps/demo/hvac/zone2","cseq":0,"a":[["temp_c","n","20.8",""]],"d":[],"ocb":0,"pid":4101,"prio":10,"np":false}
