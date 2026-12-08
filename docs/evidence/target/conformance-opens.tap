@@ -1,0 +1,100 @@
+# stele conformance run on QNX 8.0.0 x86pc, Tue Dec  8 04:10:59 UTC 2026
+# steled: serving /pps-test (uid 450, sync group:50, recovery clean)
+ok 1 - T-OBJ-001 /pps-test is attached and listable
+ok 2 - T-OBJ-002 cat of an object prints @name and one line per attribute
+ok 3 - T-OBJ-003 values with every documented encoding and a custom one round-trip
+ok 4 - T-OBJ-004 invalid object and attribute names are rejected
+ok 5 - T-OBJ-005 create and delete produce +@name and -@name for openers
+ok 6 - T-OBJ-006 mkdir creates a directory with .all
+ok 7 - T-OBJ-007 rmdir works on empty and fails on non-empty directories
+ok 8 - T-OBJ-008 rm deletes an object
+ok 9 - T-OBJ-009 ls -a lists objects, .all and .notify at the root
+ok 10 - T-OBJ-010 stat reports size and modification time
+ok 11 - T-OBJ-011 attribute order is not relied on (sorted comparison)
+ok 12 - T-OBJ-012 names starting with . are rejected
+ok 13 - T-OBJ-013 O_CREAT|O_EXCL creates a missing object and fails with EEXIST on an existing one
+ok 14 - T-WR-001 echo >> adds and replaces attributes, keeps others
+ok 15 - T-WR-002 a multi-line write() is applied as one unit
+ok 16 - T-WR-003 a write with one invalid line changes nothing and fails with EINVAL
+# writes=600 failed=0
+# writes=600 failed=0
+# reads=600 consistent=600 torn=0 empty=0
+ok 17 - T-WR-004 two writers in tight loops never produce a mixed object
+ok 18 - T-WR-005 -name deletes an attribute
+ok 19 - T-WR-006 O_TRUNC clears the object and sends #@name
+ok 20 - T-WR-007 ftruncate() clears the object
+ok 21 - T-WR-008 writes larger than the write or value limit fail with EFBIG
+ok 22 - T-WR-009 shell > truncates then writes; >> merges
+ok 23 - T-WR-010 writes to .all fail; @name lines follow C-62
+ok 24 - T-RD-001 a too small read buffer fails with EMSGSIZE, the next read returns the full unit
+ok 25 - T-RD-002 a second read with no change returns 0; cat terminates
+# reads=10000 consistent=10000 torn=0 empty=0
+ok 26 - T-RD-003 10000 reads during concurrent writes never return a torn object
+ok 27 - T-RD-004 lseek() succeeds and does not change what is read
+ok 28 - T-RD-005 after deletion reads return 0 and writes fail with ENOENT
+ok 29 - T-WAIT-001 ?wait read blocks until a change
+ok 30 - T-WAIT-002 clearing O_NONBLOCK with fcntl() makes reads block
+ok 31 - T-WAIT-003 ioctl(FIONBIO, 0) makes reads block
+ok 32 - T-WAIT-004 a change wakes every waiting reader exactly once
+ok 33 - T-WAIT-005 truncation and deletion wake waiting readers with #@name and -@name
+ok 34 - T-WAIT-006 a signal ends a waiting read with EINTR
+# steled wake order (priorities): 21 15 10 
+# readers' own order: p21 p15 p10 
+ok 35 - T-WAIT-007 waiting readers at priorities 10, 21, 15 are woken in order 21, 15, 10
+# ARMED ready=0
+# PULSE1 ms=530
+# NOPULSE2 (r=-1 errno=ETIMEDOUT code=-1)
+# REARM ready=1
+ok 36 - T-ION-001 ionotify() pulse fires on a change; no second pulse until re-armed (T-ION-002)
+ok 37 - T-ION-003 poll() returns POLLIN and POLLRDNORM when readable, times out when not
+ok 38 - T-ION-004 select() behaves the same
+ok 39 - T-ION-005 two descriptors on one object have independent readiness
+ok 40 - T-DELTA-001 the first delta read returns all attributes
+ok 41 - T-DELTA-002 later delta reads return only changed attributes
+ok 42 - T-DELTA-003 deleted attributes appear as -name
+ok 43 - T-DELTA-004 each write produces one block, in order
+ok 44 - T-DELTA-005 several blocks are returned in one read when they fit
+ok 45 - T-DELTA-006 a descriptor does not receive its own changes without ?reflect
+ok 46 - T-DELTA-007 exceeding ?backlog=1 produces |@name followed by the full object
+ok 47 - T-DELTA-008 full and delta descriptors on one object each follow their mode
+ok 48 - T-ALL-001 .all in full mode returns one changed object per read, in change order
+ok 49 - T-ALL-002 .all?delta returns blocks for several objects
+ok 50 - T-ALL-003 .all receives +@, -@ and #@ for objects in its directory
+ok 51 - T-ALL-004 ?deltadir returns +name and -name only
+ok 52 - T-ALL-005 .all ignores directories and objects in subdirectories
+ok 53 - T-ALL-006 .all?delta,f=temp_c filters across objects
+ok 54 - T-NTF-001 the first read of .notify returns a short group ID
+ok 55 - T-NTF-002 a member makes <id>:<value> readable when it has data
+ok 56 - T-NTF-003 closing the member makes -<id>:<value> readable
+ok 57 - T-NTF-004 three members in one group are indicated independently
+ok 58 - T-NTF-005 an unknown group ID fails with EINVAL
+ok 59 - T-OPT-001 ?opens maintains _opens::r,w
+ok 60 - T-OPT-002 %@name.r,w notifications on open and close, the opener's own open included
+ok 61 - T-OPT-008 the documented ?opens example gives %@name.1,1 and then %@name.1,2
+ok 62 - T-OPT-003 comma-separated options combine
+ok 63 - T-OPT-004 ?reflect delivers the descriptor's own changes
+ok 64 - T-OPT-006 ?backlog sets the limit; values above 4096 KiB fail
+ok 65 - T-OPT-007 ?verbose=3 is accepted and appears in the open event
+ok 66 - T-OPT-010 unknown options fail with EINVAL; documented but unsupported options fail with ENOTSUP
+ok 67 - T-FLT-001 f=temp_c delivers only changes to temp_c
+ok 68 - T-FLT-002 f=-temp_c delivers deletions of temp_c
+ok 69 - T-FLT-003 f=temp_c<20 integer comparison
+ok 70 - T-FLT-004 <=, > and >=
+ok 71 - T-FLT-005 string =, == and !=
+ok 72 - T-FLT-006 backslash-plus escape in a compared value
+ok 73 - T-FLT-007 several attrspecs joined with +
+ok 74 - T-FLT-008 full mode with a matching filter returns the whole object; delta mode only the listed attributes
+ok 75 - T-QUAL-004 reads show [n] only when set
+ok 76 - T-QUAL-005 [i]tools::hammer, adds an item
+ok 77 - T-QUAL-006 [-i]tools::hammer, removes an item
+ok 78 - T-QUAL-007 duplicate items are ignored
+ok 79 - T-QUAL-008 null items are allowed
+ok 80 - T-OPT-005 ?nopersist object is gone after a restart
+ok 81 - T-QUAL-001 [n] attribute is gone after a restart; others remain
+ok 82 - T-QUAL-002 [n] on the object line makes the object non-persistent
+ok 83 - T-QUAL-003 [-n] makes the object persistent again
+ok 84 - T-PER-017 -S none writes nothing under the state directory
+# second steled exit code 2: steled: /tmp/stele-run.651287/lock-state: locked by another steled
+ok 85 - T-PER-018 a second steled on the same directory exits with the lock error (exit code 2)
+1..85
+# tests 85, pass 85, fail 0, skip 0
