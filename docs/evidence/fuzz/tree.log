@@ -1,0 +1,37 @@
+# fuzz_tree: libFuzzer + ASan + UBSan, trimmed log (pulse lines, last status line of each segment, final stats)
+# built by: make fuzz  /  run by: make fuzz-run T=tree SECONDS=<remaining> FUZZ_TIMEOUT=30 (see docs/TESTING.md section 8)
+## segment 1
+Dictionary: 50 entries
+INFO: Seed: 3937349735
+INFO: Loaded 1 modules   (9344 inline 8-bit counters): 9344 [0x55a844a18720, 0x55a844a1aba0), 
+INFO: Loaded 1 PC tables (9344 PCs): 9344 [0x55a844a1aba0,0x55a844a3f3a0), 
+INFO:        0 files found in /tmp/stele-fuzz/corpus/tree
+INFO:        9 files found in tests/fuzz/corpus/tree
+INFO: seed corpus: files: 9 min: 23b max: 438b total: 915b rss: 33Mb
+ALARM: working on the last Unit for 32 seconds
+==3477553== ERROR: libFuzzer: timeout after 32 seconds
+SUMMARY: libFuzzer: timeout
+stat::number_of_executed_units: 8102737
+stat::average_exec_per_sec:     6456
+stat::new_units_added:          19875
+stat::slowest_unit_time_sec:    30
+stat::peak_rss_mb:              637
+exit=2 wall_seconds=1264
+last status: #8102496	REDUCE cov: 1098 ft: 7444 corp: 2218/1000Kb lim: 4096 exec/s: 6663 rss: 637Mb L: 1609/4086 MS: 5 ChangeBinInt-ChangeASCIIInt-ChangeASCIIInt-CMP-EraseBytes- DE: "\377\377\000\220"-
+## segment 2
+Dictionary: 50 entries
+INFO: Seed: 2414904188
+INFO: Loaded 1 modules   (9344 inline 8-bit counters): 9344 [0x565038b55720, 0x565038b57ba0), 
+INFO: Loaded 1 PC tables (9344 PCs): 9344 [0x565038b57ba0,0x565038b7c3a0), 
+INFO:     2231 files found in /tmp/stele-fuzz/corpus/tree
+INFO:        9 files found in tests/fuzz/corpus/tree
+INFO: seed corpus: files: 2240 min: 1b max: 4086b total: 1025362b rss: 35Mb
+Done 10715519 runs in 1437 second(s)
+stat::number_of_executed_units: 10715519
+stat::average_exec_per_sec:     7456
+stat::new_units_added:          7651
+stat::slowest_unit_time_sec:    0
+stat::peak_rss_mb:              598
+exit=0 wall_seconds=1439
+last status: #10715519	DONE   cov: 1100 ft: 7540 corp: 1868/774Kb lim: 4096 exec/s: 7456 rss: 598Mb
+## totals: executions 18818256, wall 2703 s (45.0 min), segments 2, stalls restarted 1, findings 0, cov 1100, ft 7540, corpus in libFuzzer status 1868 files / 774Kb, corpus dir 9810 files / 4362634 bytes before merge, peak rss 637 MB

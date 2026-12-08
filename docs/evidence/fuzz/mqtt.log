@@ -1,0 +1,19 @@
+# fuzz_mqtt: libFuzzer + ASan + UBSan, trimmed log (pulse lines, last status line of each segment, final stats)
+# built by: make fuzz  /  run by: make fuzz-run T=mqtt SECONDS=<remaining> FUZZ_TIMEOUT=30 (see docs/TESTING.md section 8)
+## segment 1
+Dictionary: 17 entries
+INFO: Seed: 3731612467
+INFO: Loaded 1 modules   (9139 inline 8-bit counters): 9139 [0x55da138c8fa0, 0x55da138cb353), 
+INFO: Loaded 1 PC tables (9139 PCs): 9139 [0x55da138cb358,0x55da138eee88), 
+INFO:        0 files found in /tmp/stele-fuzz/corpus/mqtt
+INFO:        8 files found in tests/fuzz/corpus/mqtt
+INFO: seed corpus: files: 8 min: 4b max: 32b total: 111b rss: 33Mb
+Done 28917163 runs in 1801 second(s)
+stat::number_of_executed_units: 28917163
+stat::average_exec_per_sec:     16056
+stat::new_units_added:          1641
+stat::slowest_unit_time_sec:    30
+stat::peak_rss_mb:              845
+exit=0 wall_seconds=1810
+last status: #28917163	DONE   cov: 208 ft: 1112 corp: 355/42Kb lim: 2048 exec/s: 16056 rss: 845Mb
+## totals: executions 28917163, wall 1810 s (30.2 min), segments 1, stalls restarted 0, findings 0, cov 208, ft 1112, corpus in libFuzzer status 355 files / 42Kb, corpus dir 359 files / 43424 bytes before merge, peak rss 845 MB

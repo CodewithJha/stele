@@ -1,0 +1,19 @@
+# fuzz_bridge_stream: libFuzzer + ASan + UBSan, trimmed log (pulse lines, last status line of each segment, final stats)
+# built by: make fuzz  /  run by: make fuzz-run T=bridge_stream SECONDS=<remaining> FUZZ_TIMEOUT=30 (see docs/TESTING.md section 8)
+## segment 1
+Dictionary: 17 entries
+INFO: Seed: 4212459710
+INFO: Loaded 1 modules   (9153 inline 8-bit counters): 9153 [0x55b3ddfdb0c0, 0x55b3ddfdd481), 
+INFO: Loaded 1 PC tables (9153 PCs): 9153 [0x55b3ddfdd488,0x55b3de001098), 
+INFO:        0 files found in /tmp/stele-fuzz/corpus/bridge_stream
+INFO:        6 files found in tests/fuzz/corpus/bridge_stream
+INFO: seed corpus: files: 6 min: 7b max: 93b total: 341b rss: 35Mb
+Done 1713639 runs in 1801 second(s)
+stat::number_of_executed_units: 1713639
+stat::average_exec_per_sec:     951
+stat::new_units_added:          1562
+stat::slowest_unit_time_sec:    291
+stat::peak_rss_mb:              95
+exit=0 wall_seconds=1812
+last status: #1713639	DONE   cov: 981 ft: 2587 corp: 349/111Kb lim: 4096 exec/s: 951 rss: 95Mb
+## totals: executions 1713639, wall 1812 s (30.2 min), segments 1, stalls restarted 0, findings 0, cov 981, ft 2587, corpus in libFuzzer status 349 files / 111Kb, corpus dir 348 files / 114092 bytes before merge, peak rss 95 MB

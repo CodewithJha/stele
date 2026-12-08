@@ -1,0 +1,37 @@
+# fuzz_opts: libFuzzer + ASan + UBSan, trimmed log (pulse lines, last status line of each segment, final stats)
+# built by: make fuzz  /  run by: make fuzz-run T=opts SECONDS=<remaining> FUZZ_TIMEOUT=30 (see docs/TESTING.md section 8)
+## segment 1
+Dictionary: 34 entries
+INFO: Seed: 4280901265
+INFO: Loaded 1 modules   (9184 inline 8-bit counters): 9184 [0x563a960602c0, 0x563a960626a0), 
+INFO: Loaded 1 PC tables (9184 PCs): 9184 [0x563a960626a0,0x563a960864a0), 
+INFO:        0 files found in /tmp/stele-fuzz/corpus/opts
+INFO:       11 files found in tests/fuzz/corpus/opts
+INFO: seed corpus: files: 11 min: 10b max: 72b total: 427b rss: 33Mb
+ALARM: working on the last Unit for 32 seconds
+==3477561== ERROR: libFuzzer: timeout after 32 seconds
+SUMMARY: libFuzzer: timeout
+stat::number_of_executed_units: 18640865
+stat::average_exec_per_sec:     14853
+stat::new_units_added:          11324
+stat::slowest_unit_time_sec:    30
+stat::peak_rss_mb:              680
+exit=2 wall_seconds=1264
+last status: #18635276	REDUCE cov: 382 ft: 2047 corp: 866/66Kb lim: 1024 exec/s: 15337 rss: 680Mb L: 110/980 MS: 1 EraseBytes-
+## segment 2
+Dictionary: 34 entries
+INFO: Seed: 2569836529
+INFO: Loaded 1 modules   (9184 inline 8-bit counters): 9184 [0x55bfb18102c0, 0x55bfb18126a0), 
+INFO: Loaded 1 PC tables (9184 PCs): 9184 [0x55bfb18126a0,0x55bfb18364a0), 
+INFO:      894 files found in /tmp/stele-fuzz/corpus/opts
+INFO:       11 files found in tests/fuzz/corpus/opts
+INFO: seed corpus: files: 905 min: 1b max: 980b total: 69809b rss: 34Mb
+Done 18464209 runs in 1437 second(s)
+stat::number_of_executed_units: 18464209
+stat::average_exec_per_sec:     12849
+stat::new_units_added:          2131
+stat::slowest_unit_time_sec:    0
+stat::peak_rss_mb:              608
+exit=0 wall_seconds=1439
+last status: #18464209	DONE   cov: 382 ft: 2059 corp: 768/51Kb lim: 1024 exec/s: 12849 rss: 608Mb
+## totals: executions 37105074, wall 2703 s (45.0 min), segments 2, stalls restarted 1, findings 0, cov 382, ft 2059, corpus in libFuzzer status 768 files / 51Kb, corpus dir 2898 files / 477387 bytes before merge, peak rss 680 MB
