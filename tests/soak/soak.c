@@ -39,6 +39,7 @@ static const char *stop_reason = "duration elapsed";
 static FILE *WLOG, *ALOG;
 static pthread_mutex_t LOGM = PTHREAD_MUTEX_INITIALIZER;
 static long anomaly_lines, anomaly_total;
+static int target_gone;
 
 static double now_s(void)
 {
@@ -389,6 +390,10 @@ static void sample(FILE *csv, double t0, long long *gens)
     uint64_t comp = 0;
 
     sk_proc_stats(C.proc_cmd, C.pid, &pr);
+    if (C.pid && pr.threads < 0 && !target_gone) {
+        target_gone = 1;
+        anomaly("the process under test (pid %ld) is gone", C.pid);
+    }
     sk_disk_stats(C.persist, &j, &s, &tot, &gen);
     if (gen >= 0 && *gens >= 0)
         comp = (uint64_t)(gen - *gens);

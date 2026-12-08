@@ -7,6 +7,11 @@
 #include <sys/stat.h>
 #include <unistd.h>
 
+#ifdef __QNXNTO__
+#include <devctl.h>
+#include <fcntl.h>
+#include <sys/procfs.h>
+#endif
 #include "soak.h"
 #include "stele/journal.h"
 
@@ -37,6 +42,27 @@ static long count_dir(const char *path)
 void sk_proc_stats(const char *proc_cmd, long pid, sk_proc_t *out)
 {
     out->rss_kb = out->fds = out->threads = -1;
+#ifdef __QNXNTO__
+    /* The process manager's figures: MAP_PRIVATE bytes (reported as rss_kb), open
+     * connections to servers and files (fds) and threads. Only built for the guest. */
+    if (pid && !proc_cmd) {
+        char path[48];
+        procfs_info info;
+        int fd;
+
+        snprintf(path, sizeof path, "/proc/%ld/as", pid);
+        fd = open(path, O_RDONLY);
+        if (fd >= 0) {
+            if (devctl(fd, DCMD_PROC_INFO, &info, sizeof info, NULL) == 0) {
+                out->rss_kb = (long)(info.private_mem / 1024);
+                out->fds = (long)info.num_fdcons;
+                out->threads = (long)info.num_threads;
+            }
+            close(fd);
+        }
+        return;
+    }
+#endif
     if (proc_cmd) {
         FILE *p = popen(proc_cmd, "r");
         long a = -1, b = -1, c = -1;
