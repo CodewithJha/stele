@@ -1,0 +1,37 @@
+qcc -Vgcc_ntox86_64 -std=gnu11 -Wall -Wextra -Werror -O2 -g -Iinclude -Itools/stele-bridge -Itools/stele-replay -Itools/stele-sim -Isrc/qnx -MMD -MP -c src/qnx/resmgr.c -o build/qnx-x86_64/obj/qnx_resmgr.o
+qcc -Vgcc_ntox86_64 -std=gnu11 -Wall -Wextra -Werror -O2 -g -Iinclude -Itools/stele-bridge -Itools/stele-replay -Itools/stele-sim -Isrc/qnx -MMD -MP build/qnx-x86_64/obj/qnx_main.o build/qnx-x86_64/obj/qnx_notify.o build/qnx-x86_64/obj/qnx_resmgr.o build/qnx-x86_64/libstelecore.a -lsocket -lm -o build/qnx-x86_64/bin/steled
+build-image: mkqnximage --type=qemu --arch=x86_64 --noprompt --users=root:qnxuser --ssh-ident=/home/box/.ssh/stele_vm_key.pub --secpol=no --build (in /tmp/stele-soak.rWwlng/image)
+Options changed
+Generating output/build/mount_fs.sh
+Generating output/build/expandfs.sh
+Generating output/build/post_startup.sh
+Generating output/build/start_net.sh
+Generating output/build/startup.sh
+Generating output/build/passwd
+Generating output/build/group
+Generating output/build/shadow
+Generating output/build/ifs.build
+Generating output/build/system.build
+Generating output/build/data.build
+Generating output/build/qemu_options
+Building disk
+Generating system partition . . .
+Generating data partition . . .
+Generating ifs . . .
+Building boot partition . . .
+Building disk . . .
+Target type: qemu
+Architecture: x86_64
+Security: no
+Repositories:
+    
+    /home/box/qnx800/target/qnx
+
+Options with non-default values:
+
+--users='root:qnxuser'
+
+For full list of options, run "mkqnximage --options"
+-rw-r--r-- 1 box box 159912448 Dec  8 11:59 /tmp/stele-soak.rWwlng/image/output/disk-qemu
+-rw-r--r-- 1 box box  10932052 Dec  8 11:59 /tmp/stele-soak.rWwlng/image/output/ifs.bin
+build-image: done. Boot: qnx/run-qemu.sh /tmp/stele-soak.rWwlng/image 2222 ; check: qnx/check-image.sh /tmp/stele-soak.rWwlng/image 2222
