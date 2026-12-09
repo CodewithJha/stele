@@ -117,8 +117,8 @@ def chart_writes(g, h):
     c = Chart("Acknowledged writes, cumulative", "writes acknowledged", top,
               "docs/evidence/soak/guest-soak.csv, host-soak.csv (column acked_writes)",
               "The guest drives steled over /pps under QEMU software emulation, the host drives the core in-process: not a speed comparison.")
-    c.line(g, "acked_writes", AMBER, (c.x(1.9), c.y(g[-1]["acked_writes"]) + 22), "QNX 8.0 guest: %s" % format(g[-1]["acked_writes"], ","))
-    c.line(h, "acked_writes", TEAL, (c.x(1.9), c.y(h[-1]["acked_writes"]) - 10), "Linux host: %s" % format(h[-1]["acked_writes"], ","))
+    c.line(g, "acked_writes", AMBER, (L + 12, T + 42), "QNX 8.0 guest: %s" % format(g[-1]["acked_writes"], ","))
+    c.line(h, "acked_writes", TEAL, (L + 12, T + 24), "Linux host: %s" % format(h[-1]["acked_writes"], ","))
     return c
 
 
