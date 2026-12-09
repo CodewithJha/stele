@@ -332,7 +332,7 @@ Open work, in the order it would be tackled: a longer soak that includes the bri
 
 ## Contributing
 
-Bug reports, conformance gaps and patches are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) covers the build, the tests, commit style and how to add a conformance test. Please read the clean-room rule there first: no QNX source, headers or binaries go into the repository. Security reports go through [SECURITY.md](SECURITY.md). This project follows the [Code of Conduct](CODE_OF_CONDUCT.md).
+Bug reports, conformance gaps and patches are welcome, and most of the open work needs no QNX: start with the [good first issues](https://github.com/CodewithJha/stele/labels/good%20first%20issue) or the pinned roadmap issue. [CONTRIBUTING.md](CONTRIBUTING.md) covers the build, the tests, commit style and how to add a conformance test. Please read the clean-room rule there first: no QNX source, headers or binaries go into the repository. Security reports go through [SECURITY.md](SECURITY.md). This project follows the [Code of Conduct](CODE_OF_CONDUCT.md).
 
 Further reading: [ARCHITECTURE](docs/ARCHITECTURE.md), [PERSISTENCE](docs/PERSISTENCE.md), [BRIDGES](docs/BRIDGES.md), [INSPECTOR-UI](docs/INSPECTOR-UI.md), [TESTING](docs/TESTING.md), [BUILDING](docs/BUILDING.md), [PRD](docs/PRD.md), [codelab](codelab/README.md).
 

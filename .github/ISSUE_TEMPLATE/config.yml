@@ -3,3 +3,12 @@ contact_links:
   - name: Security problem
     url: https://github.com/CodewithJha/stele/security/advisories/new
     about: Report vulnerabilities privately. Do not open a public issue.
+  - name: Where do I start?
+    url: https://github.com/CodewithJha/stele/blob/master/CONTRIBUTING.md
+    about: Build the project on a plain Linux host, run the tests and find a good first issue.
+  - name: Behaviour that the public PPS documentation does not settle
+    url: https://github.com/CodewithJha/stele/blob/master/docs/PPS-COMPAT.md#known-deviations-and-open-questions
+    about: Check the list of open questions first. If you know the answer, open a conformance gap issue.
+  - name: Build and run problems
+    url: https://github.com/CodewithJha/stele/blob/master/docs/BUILDING.md#11-troubleshooting
+    about: Troubleshooting steps for the host build and the QNX guest.
