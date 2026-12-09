@@ -1,0 +1,22 @@
+name: Feature request
+description: Suggest something Stele should do.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: What are you trying to do?
+      description: Describe the application or workflow, not only the feature.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like Stele to do?
+    validations:
+      required: true
+  - type: textarea
+    id: source
+    attributes:
+      label: Public documentation
+      description: If this is about PPS behaviour, link the public QNX documentation page. Stele is written from public documentation only; please do not paste QNX source code.

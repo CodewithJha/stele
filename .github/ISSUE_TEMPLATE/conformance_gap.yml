@@ -1,0 +1,39 @@
+name: Conformance gap
+description: Stele behaves differently from the 7.x PPS behaviour described in the public documentation.
+labels: [conformance]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Stele is a clean-room implementation. Base this report on public documentation or on your own observation of a PPS system you are allowed to test. Do not paste QNX source code, and do not reverse engineer QNX binaries.
+        Please do not post performance results from QNX-provided software.
+  - type: input
+    id: row
+    attributes:
+      label: Row in docs/PPS-COMPAT.md
+      description: For example C-17, or "none" if the behaviour is not listed.
+  - type: input
+    id: doc
+    attributes:
+      label: Documentation page
+      description: URL of the public page that describes the behaviour.
+    validations:
+      required: true
+  - type: textarea
+    id: documented
+    attributes:
+      label: What the documentation says
+    validations:
+      required: true
+  - type: textarea
+    id: steled
+    attributes:
+      label: What Stele does
+      description: The writes you made and the bytes you read back, as plain text.
+    validations:
+      required: true
+  - type: textarea
+    id: observed
+    attributes:
+      label: What a 7.x PPS does, if you have seen it
+      description: Say so if the documentation is silent and this is your observation.

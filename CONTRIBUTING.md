@@ -1,6 +1,6 @@
 # Contributing to Stele
 
-Thank you for your interest. Stele is in its design phase: the documents in `docs/` exist, the code does not yet. Until the first code lands (planned for Dec 7 to 10, 2026), the most useful contributions are answers to the open questions in [docs/PPS-COMPAT.md](docs/PPS-COMPAT.md#known-deviations-and-open-questions) from people who have used QNX 7.1 PPS, and corrections to anything in the docs that is wrong.
+Thank you for your interest. Stele is a working hackathon-stage project: `steled` runs on QNX 8.0 under QEMU, and the host tools and tests are in the repository. The README's [Status and limits](README.md#status-and-limits) lists what is not done. The most useful contributions are: answers to the open questions in [docs/PPS-COMPAT.md](docs/PPS-COMPAT.md#known-deviations-and-open-questions) from people who have used QNX 7.1 PPS, conformance gaps (a behaviour of 7.1 PPS that Stele gets wrong), tests, and corrections to the docs.
 
 Maintainer: Priyanshu Jha (<https://github.com/CodewithJha>)
 
@@ -17,11 +17,13 @@ Stele is a clean-room implementation of behaviour described in public QNX docume
 
 If you have had access to QNX PPS source code, please do not contribute code to the PPS-compatible parts of Stele. Documentation fixes and tests based on public docs are still welcome.
 
-## 2. Development setup (planned)
+## 2. Development setup
 
 Follow [docs/BUILDING.md](docs/BUILDING.md). In short:
 
-- host build and tests: `make host test asan` (no QNX needed);
+- host build and tests: `make host sim test asan` (no QNX needed); `make CC=clang host test` also has to pass;
+- fuzz targets (needs clang): `make fuzz-check` replays the regression inputs; `make fuzz-run T=journal SECONDS=600` runs one target;
+- Inspector browser tests: `make ui-test` (needs Playwright);
 - cross-build: `source ~/qnx800/qnxsdp-env.sh && make qnx ARCH=x86_64`;
 - conformance tests: run `tests/conformance/run.sh` in a QNX 8.0 QEMU guest.
 
@@ -65,8 +67,9 @@ You need your own QNX SDP 8.0. The free QNX Everywhere programme provides it for
 ## 5. Commits and pull requests
 
 - Small commits, one logical change each.
-- Conventional Commits style: `<type>: <summary>`, where type is one of `feat`, `fix`, `docs`, `test`, `build`, `refactor`, `chore`. The summary is imperative, lower case, at most 72 characters, with no trailing full stop. Examples: `feat: add deferred replies for ?wait`, `docs: add PRD`.
-- The commit body explains why, not what.
+- The subject is one imperative sentence, capitalised, at most 72 characters, no trailing full stop and no type prefix. Look at `git log --oneline` for the tone: `Make client fsync() work on the steled mount`, `Add the detached soak driver and result generator`.
+- The body, when there is one, explains why, not what.
+- Evidence files committed under `docs/evidence/` are raw output; say in the commit which command produced them.
 - Pull requests describe the change, link the documentation used, list the tests added, and say how they were run.
 
 ### Developer Certificate of Origin
@@ -79,6 +82,6 @@ Stele is licensed under the Apache License 2.0. By contributing, you agree that 
 
 ## 7. Conduct and security
 
-Be respectful and specific. Assume good faith. Keep discussions about the code and the documentation.
+This project follows the [Code of Conduct](CODE_OF_CONDUCT.md). Be respectful and specific, assume good faith, and keep discussions about the code and the documentation.
 
 Do not report security problems in public issues. Follow [SECURITY.md](SECURITY.md).

@@ -1,0 +1,37 @@
+name: Bug report
+description: Stele does something it should not, or fails to do something it should.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please do not report security problems here. See SECURITY.md.
+        Report results as counts from Stele's own tests. Do not post benchmarks or comparisons of QNX-provided software.
+  - type: dropdown
+    id: component
+    attributes:
+      label: Component
+      options: [steled, stele-bridge, stele-replay, stele-sim, stele-inspect, qnx image scripts, docs, other]
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+      description: Paste real output. For PPS objects, the exact bytes you wrote and read.
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Steps to reproduce
+      description: Shell commands or a short C program that use only open, read and write on /pps if you can.
+    validations:
+      required: true
+  - type: input
+    id: env
+    attributes:
+      label: Environment
+      description: "Linux host or QNX 8.0 target (QEMU or hardware), steled options, git commit."
+    validations:
+      required: true
