@@ -1,245 +1,347 @@
-# Stele
+<div align="center">
 
-**PPS, restored for QNX 8.0.** Stele is a clean-room, open-source resource manager (in development; crash safety is tested on the host, and checked by hand on the QNX guest with an orderly restart and `kill -9`) that brings back the `/pps` file interface that QNX SDP 8.0 discontinued. The design goal is that a 7.1-era cockpit or HMI application that talks to `/pps` through `open()`, `read()` and `write()` can run on QNX 8.0 without source changes. That goal is partly demonstrated: `steled` runs as a non-root resource manager on QNX 8.0 in QEMU and passes Stele's own 40 target tests; no real 7.1 application has been run against it yet. Built-in bridges then let the same data flow to MQTT and to QNX's new open-source POSIX Publish/Subscribe service (QPP), so teams can migrate on their own schedule.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/logo-wordmark-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="docs/assets/logo-wordmark-light.svg">
+  <img alt="Stele" src="docs/assets/logo-wordmark-light.svg" width="360">
+</picture>
 
-> **Status (2026-12-07): `steled` runs on QNX 8.0 in QEMU (TCG, no KVM on this host).** On the guest, the full conformance runner passed **84 of 84** TAP lines with 0 failures and 0 skips, including T-OPT-001 and T-OPT-002 for `?opens` ([docs/evidence/target/conformance-final.tap](docs/evidence/target/conformance-final.tap)); after the Phase I4 alignment of `?opens` the runner passed 85 of 85 ([docs/evidence/target/conformance-opens.tap](docs/evidence/target/conformance-opens.tap)). `?opens`, `_opens` and `%@name.r,w` are implemented from the public documentation, with interpretation where the documentation is silent; they are not verified against a real QNX 7.1 PPS ([docs/evidence/pps-docs/opens-notes.md](docs/evidence/pps-docs/opens-notes.md)). The limits suite T-LIM passed 10 of 10, the replay tests T-RPL-001 to 005 and T-RPL-007 6 of 6 against a real `/pps`, the bridge tests T-BRG-001 to 008, 033 and 034 10 of 10 against a test broker written for this project and again 10 of 10 against **Mosquitto 2.0.21** on the host (Phase I1, [evidence](docs/evidence/bridge/brg-mosquitto-target.tap)), and the security tests passed with and without a compiled `secpol` policy (`stele_t`, uid 450; [docs/evidence/secpol/](docs/evidence/secpol/)). An image with `steled` built in is built by `qnx/build-image.sh` and boots with `steled` running ([qnx/README.md](qnx/README.md)). Persistence: orderly restart and `kill -9` pass. Raw logs: [docs/evidence/](docs/evidence/README.md). The SDP check found **no `pps` binary, `libpps` or `pps.h`** in SDP 8.0 ([docs/evidence/day1/sdp-check.log](docs/evidence/day1/sdp-check.log)). A fresh `make clean && make host test asan` ran 222 tests in each of the two builds (gcc): 220 passed, 0 failed, 2 skipped (T-PER-017 and T-PER-018 are target-only and passed on the guest). T-BRG-032 (19 checks) runs when a `mosquitto` binary is installed (Phase I1; Mosquitto 2.0.21 here) and prints TAP SKIP otherwise. `make CC=clang host test` gives the same 222 / 220 / 0 / 2. See [docs/BUILDING.md](docs/BUILDING.md) and the clean-clone log [docs/evidence/day3/clean-clone-host.log](docs/evidence/day3/clean-clone-host.log). The host counts in this paragraph were re-run at the end of Phase H; the logs are in [docs/evidence/phaseh/](docs/evidence/phaseh/) (Day 4: [docs/evidence/day4/](docs/evidence/day4/)).
->
-> **Built and run on QNX:** `steled` (`src/qnx/`), the `qcc` cross-build (`make qnx`), `tests/conformance/` (`run.sh`, `persist.sh`, `lim.sh`, `sec.sh`, `rpl.sh`, `brg_target.py`, `ppsprobe.c`), the `qnx/` image and boot-check scripts, `stele-replay` and `stele-bridge` (on the guest, Day 4), and the demo apps in `demo/` (HVAC trio ran in the codelab, [docs/evidence/codelab/step5-hvac.log](docs/evidence/codelab/step5-hvac.log)). `stele-sim` and `stele-inspect` are host tools; the inspector was fed by the guest over UDP once (D-76).
->
-> **Not done or not run:** the full torture counts of TESTING §6.2 (T-PC-010 ran 334 cycles instead of 500, T-PC-020 and T-PC-021 ran 34 and 33 QEMU process kills instead of 200 each, see D-74; no real power cut, no KVM run); the bridge against a real Mosquitto broker; the QPP mirror (stretch, not built); fuzz runs longer than 30 to 60 minutes per target and the areas listed under "NOT fuzzed" in [docs/evidence/fuzz/SUMMARY.md](docs/evidence/fuzz/SUMMARY.md); the priority demo and soak; a 7.1 application against a real 7.1 PPS. The security policy cannot remove the SDP's default unprivileged abilities (D-78) and the bridge type was not run with a live bridge. Statements about what Stele does on QNX that are not backed by a file in `docs/evidence/` are **Designed** or **Planned**. Choices and gaps are in [docs/DECISIONS.md](docs/DECISIONS.md).
+**A persistent publish/subscribe service for QNX 8.0 that speaks the `/pps` file interface.**
 
-Maintainer: Priyanshu Jha (<https://github.com/CodewithJha>)
+[![License](https://img.shields.io/badge/license-Apache--2.0-c9b38a?style=flat-square&labelColor=1d2125)](LICENSE)
+[![QNX](https://img.shields.io/badge/QNX-8.0%20(QEMU%20x86__64)-c9b38a?style=flat-square&labelColor=1d2125)](docs/BUILDING.md)
+[![Language](https://img.shields.io/badge/core-C11-c9b38a?style=flat-square&labelColor=1d2125)](src/)
+[![Host tests](https://img.shields.io/badge/host%20tests-240%20pass%2C%202%20skipped-c9b38a?style=flat-square&labelColor=1d2125)](docs/TESTING.md)
+[![Guest conformance](https://img.shields.io/badge/QNX%20guest%20conformance-85%20of%2085-c9b38a?style=flat-square&labelColor=1d2125)](docs/evidence/target/conformance-opens.tap)
+
+</div>
+
+<p align="center">
+  <img src="docs/assets/hero.svg" alt="A publisher writes /pps/hvac/zone1; steled appends the write to the journal and sends the changed attribute to waiting subscribers" width="860">
+</p>
+
+Stele is a from-scratch, open-source Persistent Publish/Subscribe service. It runs as a resource manager called `steled`, mounted at `/pps`, so applications written against the QNX 7.x PPS file interface can keep using `open()`, `read()` and `write()` on QNX 8.0. Around that core it adds a journal with crash recovery, a web inspector for developers, an MQTT bridge and a record/replay tool.
+
+The name: a stele is a carved stone slab that publicly records an inscription meant to last. Stele keeps published state the same way, so it is still there after a crash.
+
+> [!NOTE]
+> Stele is an independent project. It is not affiliated with BlackBerry Limited or QNX Software Systems. It was written from the public QNX 7.1 PPS documentation only. [Status and limits](#status-and-limits) says what has and has not been verified.
 
 ## Contents
 
-- [Why Stele exists](#why-stele-exists)
+- [The problem](#the-problem)
 - [What Stele is](#what-stele-is)
-- [Features and status](#features-and-status)
-- [How it works in one paragraph](#how-it-works-in-one-paragraph)
-- [Quickstart](#quickstart)
-- [Repository map](#repository-map)
-- [Evidence](#evidence)
-- [Hackathon entry](#hackathon-entry)
-- [Documentation](#documentation)
-- [Licence](#licence)
-- [Legal notices](#legal-notices)
+- [A minute at the shell](#a-minute-at-the-shell)
+- [Architecture](#architecture)
+- [Evidence and testing](#evidence-and-testing)
+- [Quick start](#quick-start)
+- [The Inspector](#the-inspector)
+- [MQTT bridge](#mqtt-bridge)
+- [Record and replay](#record-and-replay)
+- [Compatibility with PPS 7.x](#compatibility-with-pps-7x)
+- [Status and limits](#status-and-limits)
+- [Roadmap](#roadmap)
+- [Contributing](#contributing)
+- [License and notices](#license-and-notices)
 
-## Why Stele exists
+## The problem
 
-### What PPS was
+QNX 7.x shipped PPS, mounted at `/pps`. Car software uses it to share state: an HVAC controller, a media player, an instrument cluster and a telematics app all read and write small text objects in one place, and the service remembers them across restarts. Code written for it needs only the POSIX file calls.
 
-PPS (Persistent Publish/Subscribe) was the QNX service that held system state as small text objects in a filesystem, normally mounted at `/pps`. It was the state backbone of many QNX 7.x digital cockpits and HMIs. The model is simple enough to use from a shell:
+The QNX SDP 8.0 discontinuation notice lists PPS as discontinued, with MQTT, RabbitMQ and FastDDS as the suggested alternatives.[^notice] A search of the SDP 8.0 install used for this project found no `pps` binary, no `libpps` and no `pps.h` ([log](docs/evidence/day1/sdp-check.log)). That covers one install only.
 
-```sh
-# Publish: append attributes to an object (creates it if needed)
-echo "temp_c:n:21.5" >> /pps/demo/hvac/status
-
-# Read the whole object
-cat /pps/demo/hvac/status
-@status
-temp_c:n:21.5
-
-# Subscribe: block until something changes, print only what changed
-cat "/pps/demo/hvac/status?wait,delta"
-```
-
-An object is a file. Reading it returns a header line `@name` followed by one `name:encoding:value` line per attribute. Writing merges attributes into the object. Opening with `?wait` makes `read()` block until the object changes, and `?delta` returns only the changes since the last read. Objects persist across reboots. Special files such as `.all` (every object in a directory) and `.notify` (notification groups) let one subscriber watch many objects. These behaviours are documented publicly in the QNX SDP 7.1 PPS Developer's Guide: <https://www.qnx.com/developers/docs/7.1/com.qnx.doc.pps.developer/>.
-
-### Why QNX 8.0 removed it
-
-The QNX SDP 8.0 discontinuation notice lists:
-
-> PPS and PiPS: Discontinued, alternative: MQTT, RabbitMQ and FastDDS
-
-Source: <https://qnx.com/developers/docs/relnotes8.0/com.qnx.doc.discontinuation_notice/topic/general.html>
-
-The notice gives no reason in that line. My reading is that QNX is steering new designs towards standard, network-capable middleware, and has published its own successor for file-based pub/sub, QPP (<https://github.com/qnx/qnx-posix-publish-subscribe>). On 2026-12-07 I searched the SDP 8.0 install I have: it contains no `pps` binary, no `libpps` and no `pps.h` ([log](docs/evidence/day1/sdp-check.log)). That covers this install only.
-
-### The gap
-
-Moving from PPS to MQTT, DDS or QPP means rewriting every publisher and subscriber, because none of them offers the `/pps` file API. QPP is also file-based, but its model (COVESA VSS signal catalogues, separate value, control and metadata files, typed signals) is different from PPS. Stele fills the gap in two steps:
-
-1. **Run unchanged.** `steled` provides a documented subset of the 7.1 PPS behaviour at `/pps` on QNX 8.0.
-2. **Migrate gradually.** `stele-bridge` mirrors the same objects to MQTT topics (and, as a stretch goal, to QPP), so new code can consume the data the new way while old code keeps working.
+So an application that moves from 7.x to 8.0 loses its state bus. The suggested replacements are not file-based, so every publisher and subscriber has to be rewritten. Stele covers the gap in two steps: run the old applications unchanged against `steled`, then migrate piece by piece, with the bridge mirroring the same objects to MQTT.
 
 ## What Stele is
 
-| Component | What it does | Runs on | Language | Status |
-|---|---|---|---|---|
-| `steled` | The resource manager mounted at `/pps`. Object tree, attribute merge, `?wait`, `?delta`, `.all`, `.notify`, filters, persistence through a checksummed write-ahead journal and snapshot | QNX 8.0 target (QEMU x86_64 first) | C11 | Implemented and run on QNX 8.0 in QEMU: 40 conformance tests pass; `?opens`, `_opens` and the target tests for delta, `.all`, `.notify`, filters and qualifiers are not done |
-| portable core (`src/attr.c`, `tree.c`, `delta.c`, `journal.c`, `opts.c`, `events.c`) | Everything that does not need QNX headers: parsing, object model, delta queues, journal, option parsing, the INSPECTOR-UI event serialiser. Unit-tested on a Linux host; `attr`, `journal` and `opts` also have fuzz targets | host and target | C11 | Implemented on the host; linked into `steled`, which runs on QNX |
-| `stele-bridge` | Mirrors PPS objects to MQTT 3.1.1 through its own small client, and optionally to QPP | QNX 8.0 target | C11 | MQTT: implemented on the host, fake-broker tested, not run on QNX or against a real broker. QPP: Stretch, not implemented |
-| `stele-replay` | Records a delta stream from `.all` into a `.stelerec` file and re-injects it into `/pps` with the original timing, for HMI testing | QNX 8.0 target | C11 | Host build implemented: record, replay, journal conversion tested against the in-process core; not run on QNX /pps |
-| `stele-sim` | Host simulator: scripted HVAC trio, media player and flood/gauge scenarios on an in-process Stele tree with a virtual clock; emits the INSPECTOR-UI event stream and `.stelerec` recordings, exercises the real journal, optional bridge to a real broker | Linux host | C11 | Implemented on the host (T-SIM-001 to 005) |
-| `stele-inspect` | Live web inspector on the host: board of objects, event stream, subscribers, journal health, bridges, replay | Linux host (Python 3 standard library + plain HTML/JS) | Python, JS | Implemented on the host |
-| `demo/` apps | 7.1-style HVAC, media and flood/gauge sample programs that only use `open`/`read`/`write` on `/pps` | QNX 8.0 target | C11 | Built with `qcc` and run once on the guest (HVAC trio, media, flood and gauge) |
+An object is a file under `/pps`. Reading it returns an `@name` header and one `name:encoding:value` line per attribute. Writing merges attributes into the object. Opening with `?wait` makes `read()` block until something changes, and `?delta` returns only what changed. `steled` serves that model on QNX 8.0 through the resource-manager framework. Every persistent change goes into a checksummed write-ahead journal before the writer gets its reply, and the journal is folded into a snapshot from time to time.
 
-## Features and status
-
-Status words: **Designed** means a written design exists in `docs/` and nothing is built. **Planned** means it is scheduled in the [roadmap](docs/ROADMAP.md) but the design is short. **Stretch** means it is only attempted if the schedule has slack. **Not planned** means it is out of scope for the hackathon.
-
-| Feature | Status | Where it is specified |
+| Component | What it does | Where it lives |
 |---|---|---|
-| Objects as files and directories under `/pps`, `@name` header, `attr:encoding:value` lines, encodings passed through uninterpreted | Designed | [PPS-COMPAT](docs/PPS-COMPAT.md) C-01 to C-06 |
-| Write merges attributes, `-attr` deletes, `O_TRUNC`/`ftruncate` clears, a single `write()` is atomic | Designed | PPS-COMPAT C-07 to C-10 |
-| `read()` fails instead of returning a partial object when the buffer is too small | Designed | PPS-COMPAT C-13 |
-| Non-blocking reads by default, `?wait` blocking reads through deferred `MsgReply` | Designed | [ARCHITECTURE](docs/ARCHITECTURE.md) §6, PPS-COMPAT C-17 to C-20 |
-| `?delta` per-subscriber change queues, backlog limit and purge notification | Designed | ARCHITECTURE §5, PPS-COMPAT C-22 to C-26 |
-| `ionotify()`, `poll()` and `select()` readiness | Designed | ARCHITECTURE §6.4 |
-| `.all`, `?deltadir`, `.notify` groups, `?opens`, `?reflect`, `?f=` filters, `[n]` and `[i]` qualifiers | Implemented; target tests T-ALL, T-NTF, T-OPT and T-FLT pass (`?opens`: D-93, D-98 to D-100: implemented from the public documentation, interpretation where it is silent, not verified against a real QNX 7.1 PPS); `[i]` item sets are not part of the target run | PPS-COMPAT |
-| Persistence by default: write-ahead journal with CRC32 per record, snapshot with atomic replace, torn-write recovery, compaction | Designed | [PERSISTENCE](docs/PERSISTENCE.md) |
-| Least privilege: starts with only the abilities it needs, runs as a non-root user, ships a `secpol` policy | Implemented and tested on the guest (policy loaded in a rebuilt image; default abilities remain, D-78) | [SECURITY](SECURITY.md), ARCHITECTURE §8 |
-| Resource limits so one noisy publisher cannot starve others | Implemented; T-LIM-001 to 010 pass on the guest | ARCHITECTURE §10 |
-| Boot image and start-up script for the QEMU target, restart on death | Implemented and run on the guest (`qnx/build-image.sh`, boot check passes, `kill -9` restart) | [BUILDING](docs/BUILDING.md) §6.3, [qnx/README.md](qnx/README.md) |
-| MQTT 3.1.1 bridge (own minimal client, QoS 0 and 1, retained state, reconnect with backoff) | Host: T-BRG-001 to 011 pass against a fake broker. Guest: T-BRG-001 to 008 pass (8 of 8) against `tests/support/minibroker.py`, a test broker written for this project, and again against Mosquitto 2.0.21 on the host (10 of 10, [brg-mosquitto-target.tap](docs/evidence/bridge/brg-mosquitto-target.tap)); host T-BRG-032 19 of 19 with the real binary. Not verified: other brokers, TLS, MQTT 5, user name and password | [BRIDGES](docs/BRIDGES.md) |
-| QPP mirror | Stretch, not implemented | BRIDGES §4 |
-| Event stream (INSPECTOR-UI §3): serialiser, UDP/file/stdout sinks, `,novalues`, 1 200-byte limit with splitting | Implemented on the host (T-INS-001, T-INS-002, T-INS-020 to 023); `steled -e udp:` ran on the QNX guest and the host inspector received and parsed `hello`, `obj`, `w`, `j` and others ([target/udp-events-2026-12-07.sse](docs/evidence/target/udp-events-2026-12-07.sse), [ui/board-guest.png](docs/evidence/ui/board-guest.png), D-76) | [INSPECTOR-UI](docs/INSPECTOR-UI.md) §3 |
-| `stele-replay` record and re-inject | Host build implemented (T-RPL-001 to 005 host variants, T-RPL-006, T-RPL-020, T-INS-010); on the guest T-RPL-001 to 005 and T-RPL-007 pass against a real `/pps` ([evidence](docs/evidence/target/rpl-final.tap)); the replay creates missing target directories (D-90) | [INSPECTOR-UI](docs/INSPECTOR-UI.md) §7 |
-| `stele-sim` host simulator with a committed sample recording | Implemented on the host (T-SIM-001 to 005, T-DAT-001) | [DECISIONS](docs/DECISIONS.md) D-40, D-41 |
-| `stele-inspect` host inspector | Implemented on the host (T-INS-003 to 009; browser tests via `make ui-test`); serial input and the rendering budget are not done | [INSPECTOR-UI](docs/INSPECTOR-UI.md), [DESIGN](docs/DESIGN.md) |
-| Conformance suite, parser fuzzing campaign, power-cut and `kill -9` torture | Target conformance: 84 of 84 pass, 0 fail, 0 skipped (Phase H, [evidence](docs/evidence/target/conformance-final.tap)); limits T-LIM 10 of 10 ([evidence](docs/evidence/target/lim-final.tap)). Torture on QNX 8.0 in QEMU (TCG), counts from the test logs: T-PC-010 `kill -9` 334 cycles, 0 corrupt, 0 lost acknowledged writes; T-PC-020 (`-S always`) 34 QEMU process kills, 2 112 object checks, 0 corrupt or lost; T-PC-021 (`-S group:50`) 33 kills, 2 048 object checks, 0 corrupt or backwards (D-74, [logs](docs/evidence/target/)). Fewer cycles than planned, process kill instead of a real power cut. Host: journal truncation and power-cut model tests (T-PC-001 to 007). Fuzzing (Phase I2, host, ASan and UBSan): 9 libFuzzer targets, one run each of 30 to 60 minutes, 352 million executions in 6.0 hours of target time (8 processes in parallel), 1 finding in a smoke run (an empty-payload record read into a NULL buffer, fixed, D-101), 0 findings in the timed runs; what was not fuzzed is listed in the summary ([evidence](docs/evidence/fuzz/SUMMARY.md)) | [TESTING](docs/TESTING.md) |
-| Migration codelab | Draft written; host and target steps run with real output, QPP step not implemented ([codelab/](codelab/README.md)) | [CODELAB-OUTLINE](docs/CODELAB-OUTLINE.md) |
-| `critical` publishers | Stretch | PPS-COMPAT C-31 |
-| `?crypt=` encryption domains, `?server` and `?flow` objects, `?cred`, `?hiwater`, binary compatibility with the QNX `libpps` encoder/decoder library | Not planned | PPS-COMPAT |
+| `steled` | The resource manager at `/pps`: objects, merge, `?wait`, `?delta`, `.all`, `.notify`, filters, `?opens`, persistence, limits, non-root operation | [src/qnx/](src/qnx/), core in [src/](src/) |
+| Journal and snapshot | CRC32 per record, atomic snapshot replace, torn-write recovery, compaction | [src/journal.c](src/journal.c), [docs/PERSISTENCE.md](docs/PERSISTENCE.md) |
+| Stele Inspector | Web dashboard for developers and reviewers (not for drivers): objects, event stream, subscribers, journal health, bridges, replay | [tools/stele-inspect/](tools/stele-inspect/) |
+| `stele-bridge` | Mirrors objects to MQTT 3.1.1 with its own small client | [tools/stele-bridge/](tools/stele-bridge/), [docs/BRIDGES.md](docs/BRIDGES.md) |
+| `stele-replay` | Records a delta stream and plays it back into `/pps` with the original timing | [tools/stele-replay/](tools/stele-replay/) |
+| `stele-sim` | Host simulator that drives the real core and journal with scripted HVAC, media and flood scenarios | [tools/stele-sim/](tools/stele-sim/) |
+| Demo apps | 7.1-style HVAC, media and flood/gauge programs that only use `open`, `read` and `write` | [demo/](demo/) |
 
-Stele does **not** claim byte-for-byte compatibility with the QNX PPS service. It implements a documented subset, and every place where Stele's behaviour differs from, or is not pinned down by, the public 7.1 documentation is listed in [docs/PPS-COMPAT.md](docs/PPS-COMPAT.md#known-deviations-and-open-questions).
+## A minute at the shell
 
-## How it works in one paragraph
-
-`steled` attaches a pathname with `resmgr_attach()` and serves POSIX file calls as QNX messages through the `dispatch`/`iofunc` framework. Each `open()` gets an extended open control block (OCB) that holds the subscriber's mode, filter and delta queue. A `write()` is parsed, appended to the journal, merged into the object, and copied into the delta queue of every other OCB on that object. A `?wait` reader with nothing to read is simply not replied to: `steled` keeps the receive ID and calls `MsgReply()` when a change arrives, so no thread is parked per subscriber. Because QNX message passing carries the client's priority to the server thread, a high-priority subscriber or publisher is served at its own priority. Full details are in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
-
-## Quickstart
-
-Steps 1, 2 and 4 below have been run (step 4 as the scripts in `docs/evidence/day2/`). Step 3 is run with `qnx/run-qemu.sh` instead of `make image`, which does not exist yet. The full guide, including how to obtain the QNX SDP, is in [docs/BUILDING.md](docs/BUILDING.md).
-
-**Prerequisites:** an x86-64 Linux host (Ubuntu 22.04 or 24.04 are the officially supported SDP 8.0 Linux hosts), QNX SDP 8.0 installed through QNX Software Center with a free QNX Everywhere non-commercial licence, QEMU, GNU make, a C compiler, Python 3.10 or newer, and optionally Mosquitto. This repository does not contain or redistribute any part of the QNX SDP.
+Output recorded on a QNX 8.0 guest (QEMU, software emulation) from [step 6 of the codelab run](docs/evidence/codelab/step6-crash.log). The image was built by `qnx/build-image.sh`; `steled` starts at boot.
 
 ```sh
-# 1. Host-only build and tests (no QNX needed)                       (run)
-git clone https://github.com/CodewithJha/stele.git
-cd stele
-make host sim test
+# write an attribute, then read the whole object back
+echo 'setpoint_c:n:21.0' >> /pps/demo/hvac/control
+cat /pps/demo/hvac/control
+@control
+setpoint_c:n:21.0
+fan:n:1
+mode::auto
 
-# 2. Cross-compile for QNX 8.0 x86_64                                 (run)
-source ~/qnx800/qnxsdp-env.sh
-make qnx                          # build/qnx-x86_64/bin/steled, ppsprobe, demo-*
-
-# 3. Build and boot a stock QEMU image, copy Stele in (Path A)        (run)
-mkqnximage --type=qemu --arch=x86_64 --noprompt --users=root:qnxuser --ssh-ident=$HOME/.ssh/id_ed25519.pub --build
-qnx/run-qemu.sh <image dir> 2222   # plain QEMU, user-mode networking; see BUILDING section 6
-
-# 4. In the QEMU guest (steled started with: steled -m /pps -p /var/stele)  (run)
-echo "temp_c:n:21.5" >> /pps/demo/hvac/status
-cat "/pps/demo/hvac/status?wait,delta" &
-echo "temp_c:n:22.0" >> /pps/demo/hvac/status
-
-# 5. On the host: watch events live (run with a recording, see codelab/)
-python3 tools/stele-inspect/server.py --udp 0.0.0.0:5599 --http 127.0.0.1:8088
-# then open http://127.0.0.1:8088
+# kill the server, let the start-up script restart it, read again
+slay -s KILL steled; sleep 4
+cat /pps/demo/hvac/control
+@control
+setpoint_c:n:21.0
+fan:n:1
+mode::auto
 ```
 
-## Repository map
+A subscriber is one more `open()`. The HVAC panel demo opens its object with `?wait,delta` and prints each change as it arrives ([step 5](docs/evidence/codelab/step5-hvac.log)):
 
-The tree below is the planned layout. The **Exists** column shows what is in the repository today.
+```text
+--- status change
+@status
+temp_c:n:23.0
+setpoint_c:n:18.0
+fan:n:2
+mode::cool
+ac:b:true
+```
 
-| Path | Contents | Exists |
-|---|---|---|
-| `LICENSE` | Apache License 2.0 | yes |
-| `NOTICE` | Copyright, non-affiliation and clean-room statements | yes |
-| `README.md` | This file | yes |
-| `CONTRIBUTING.md` | How to contribute, clean-room rule, commit style | yes |
-| `SECURITY.md` | Threat model and how to report a vulnerability | yes |
-| `src/` | Portable core: `attr.c`, `tree.c`, `delta.c`, `journal.c`, `opts.c`, `events.c`, `events_sink.c`. QNX layer: `resmgr.c`, `notify.c`, `main.c` | partly |
-| `include/stele/` | Public headers of the portable core | yes |
-| `qnx/` | image builder (`build-image.sh`), boot check, start-up script, `secpol/stele.secpol`, README | exists |
-| `tools/stele-bridge/` | MQTT bridge (host build and tests done); QPP mirror not implemented | partly |
-| `tools/stele-replay/` | Record, replay and journal conversion (host build and tests done; target run pending) | partly |
-| `tools/stele-sim/` | Host simulator (build and tests done) | partly |
-| `tools/stele-inspect/` | Host inspector server, static web UI, `feed.py` | implemented on the host |
-| `demo/hvac/`, `demo/media/`, `demo/flood/` | 7.1-style sample applications and the priority demo | exists (priority demo not run) |
-| `tests/` | Host test suites: `unit/`, `host/` (persistence and power-cut model), `bridge/`, `events/`, `replay/`, `sim/`, `py/`, `ui/`, `fuzz/` (nine libFuzzer targets, seeds, dictionaries and regression inputs; `make fuzz`, `make fuzz-run T=journal SECONDS=600`, `make fuzz-check`) | yes |
-| `tests/conformance/` | Target suites: `run.sh` (TAP conformance runner), `persist.sh` (orderly restart and `kill -9`), `ppsprobe.c` (C helper) | yes |
-| `tests/powercut/` (QEMU) | `qemu_torture.py`: T-PC-020 and T-PC-021 on the QNX guest (needs QEMU and the guest image, not part of `make test`) | yes |
-| `src/qnx/`, `qnx/`, `demo/` | `steled` resource manager; `run-qemu.sh`, `stele-start.sh`; demo apps | yes |
-| `codelab/` | Codelab draft; host steps run, target steps pending | partly |
-| `docs/` | Design documents (listed below) | yes |
-| `docs/evidence/` | Raw logs: SDP check (`day1/`), QNX guest runs (`day2/`, `target/`), host test runs (`day1/`, `day3/`), codelab host capture (`codelab/`), inspector screenshots (`ui/`) | yes |
+Attribute lines are `name:encoding:value`: `n` is a number, `b` a boolean, and an empty encoding is a string. Stele passes encodings through without interpreting them.
+## Architecture
 
-## Evidence
+```mermaid
+%%{init: {'theme':'base','themeVariables':{'primaryColor':'#262c32','primaryTextColor':'#ece7dc','primaryBorderColor':'#c9b38a','lineColor':'#c9b38a','secondaryColor':'#1d2125','tertiaryColor':'#1d2125','clusterBkg':'#1d2125','clusterBorder':'#6b5d43','edgeLabelBackground':'#1d2125','fontFamily':'monospace'}}}%%
+flowchart LR
+  subgraph apps["Applications (open / read / write)"]
+    HVAC["HVAC controller"]
+    MEDIA["media player"]
+    CLUSTER["cluster app"]
+  end
+  subgraph steled["steled on QNX 8.0"]
+    RM["resource manager<br/>/pps"]
+    CORE["portable core<br/>tree, delta queues"]
+    JRN[("journal")]
+    SNAP[("snapshot")]
+  end
+  BR["stele-bridge"]
+  BRK["MQTT broker"]
+  INS["Stele Inspector<br/>(host, web)"]
+  REC["stele-replay<br/>.stelerec files"]
+  HVAC --> RM
+  MEDIA --> RM
+  RM --> CLUSTER
+  RM --> CORE
+  CORE -->|"append before reply"| JRN
+  JRN -->|"compaction"| SNAP
+  RM -->|".all?delta"| BR
+  BR <-->|"MQTT 3.1.1"| BRK
+  RM -.->|"UDP event stream"| INS
+  RM -->|"record"| REC
+  REC -->|"replay writes"| RM
+```
 
-### What exists today (Linux host only, no QNX)
+Full description: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). The core in `src/` has no QNX dependency, which is why most of it is tested and fuzzed on a Linux host.
 
-| Claim | Evidence |
-|---|---|
-| Core unit, persistence and power-cut model tests pass | [day1/host-tests.tap](docs/evidence/day1/host-tests.tap), [day1/pc-001-truncation.tap](docs/evidence/day1/pc-001-truncation.tap) (Day 1 runs), and the fresh run in [day3/clean-clone-host.log](docs/evidence/day3/clean-clone-host.log) |
-| A fresh clone builds and passes `make host sim test` following BUILDING §4 | [day3/clean-clone-host.log](docs/evidence/day3/clean-clone-host.log) |
-| Simulator, replay, bridge dry run, inspector feed and simulated crash recovery behave as the codelab shows | [codelab/host-steps.log](docs/evidence/codelab/host-steps.log) |
-| Inspector screens render | screenshots in [ui/](docs/evidence/ui/README.md), checked by eye; `make ui-test` was not run in the last session (Playwright missing) |
+### Publish and subscribe with `?wait,delta`
 
-### What exists on QNX 8.0 (QEMU x86_64, TCG)
+A waiting reader is not a parked thread. `steled` keeps the receive ID of the blocked `read()` and replies when a change arrives.
 
-| Claim | Evidence |
-|---|---|
-| SDP 8.0 has no `pps` binary, `libpps` or `pps.h`; `qcc` builds a hello world | [day1/sdp-check.log](docs/evidence/day1/sdp-check.log) |
-| The stock `mkqnximage` image boots in QEMU | [day2/boot.log](docs/evidence/day2/boot.log) |
-| `steled` attaches `/pps`, serves `mkdir`, `echo`, `cat`, `ls`, `rm` and a live `?wait,delta` read | [day2/first-run.log](docs/evidence/day2/first-run.log) |
-| `steled` runs as uid 450, gid 450, with all abilities locked and only `pathspace` and `public_channel` kept for non-root | [day2/pidin-nonroot.log](docs/evidence/day2/pidin-nonroot.log) |
-| 40 of 40 target conformance tests pass (T-OBJ, T-WR, T-RD, T-WAIT, T-ION, T-PER-017, T-PER-018) | [target/conformance-2026-12-07.tap](docs/evidence/target/conformance-2026-12-07.tap) |
-| Objects survive an orderly restart and `kill -9` with a restart by `stele-start.sh` (9 of 9 checks) | [target/persist-2026-12-07.tap](docs/evidence/target/persist-2026-12-07.tap) |
-| The demo apps run unchanged against `steled` | [day2/demo-run.log](docs/evidence/day2/demo-run.log) |
+```mermaid
+%%{init: {'theme':'base','themeVariables':{'primaryColor':'#262c32','primaryTextColor':'#ece7dc','primaryBorderColor':'#c9b38a','lineColor':'#c9b38a','actorBkg':'#262c32','actorBorder':'#c9b38a','actorTextColor':'#ece7dc','signalColor':'#c9b38a','signalTextColor':'#ece7dc','noteBkgColor':'#3a3326','noteTextColor':'#ece7dc','noteBorderColor':'#f2a93b','activationBkgColor':'#262c32','sequenceNumberColor':'#1d2125','fontFamily':'monospace'}}}%%
+sequenceDiagram
+  autonumber
+  participant S as Subscriber
+  participant D as steled
+  participant J as journal
+  participant P as Publisher
+  S->>D: open("/pps/hvac/zone1?wait,delta")
+  S->>D: read()
+  Note over S,D: nothing new, no reply yet
+  P->>D: write("temp_c:n:22.0")
+  D->>J: append record with CRC32
+  D->>D: merge into object, queue delta
+  D-->>S: reply to the waiting read: @zone1, temp_c:n:22.0
+  D-->>P: reply with byte count
+  S->>D: read() again, waits for the next change
+```
 
-The runs are on QEMU with TCG (this host has no KVM access), so they say nothing about speed. Stele publishes counts, not timings or comparisons.
+### Crash recovery
 
-### Where the QNX technologies are used
+```mermaid
+%%{init: {'theme':'base','themeVariables':{'primaryColor':'#262c32','primaryTextColor':'#ece7dc','primaryBorderColor':'#c9b38a','lineColor':'#c9b38a','secondaryColor':'#1d2125','tertiaryColor':'#1d2125','fontFamily':'monospace'}}}%%
+stateDiagram-v2
+  direction LR
+  [*] --> Running
+  Running --> Dead: kill -9 or power loss
+  Dead --> Starting: stele-start.sh restarts steled
+  Starting --> LoadSnapshot: lock persistence dir
+  LoadSnapshot --> ReplayJournal: snapshot CRC valid or absent
+  LoadSnapshot --> Refuse: snapshot corrupt, unless -R
+  ReplayJournal --> TrimTail: first bad record found
+  ReplayJournal --> Attach: journal clean
+  TrimTail --> Attach: tail copied to quarantine, journal truncated
+  Attach --> Running: /pps visible only after recovery
+```
 
-The hackathon rules ask entrants to point reviewers at the files, functions and output that prove the QNX connection. The table lists the file for each technology and the evidence that exists. Rows marked planned have no code or log yet.
+The recovered state is always a prefix of the acknowledged changes: a `write()` comes back whole or not at all. The exact guarantees, and which sync mode they need, are in [docs/PERSISTENCE.md](docs/PERSISTENCE.md#1-goals-and-guarantees).
 
-| QNX technology | Location | Evidence |
-|---|---|---|
-| Resource manager framework (`resmgr_attach`, `iofunc_*`, `dispatch`, thread pool) | `src/qnx/resmgr.c`, `src/qnx/main.c` | [day2/first-run.log](docs/evidence/day2/first-run.log), [target/conformance-2026-12-07.tap](docs/evidence/target/conformance-2026-12-07.tap) |
-| Native message passing and deferred replies (`MsgReply` for `?wait`) | `src/qnx/resmgr.c` (`sr_read`, `sr_serve_waiter`, `sr_after_change`, `sr_unblock`) | tests `T-WAIT-001` to `T-WAIT-007` in the conformance log |
-| `ionotify()` / `poll()` / `select()` support | `src/qnx/notify.c` (`sr_io_notify`, `sr_notify_trigger`) | tests `T-ION-001` to `T-ION-005` |
-| Priority-ordered wake-up of waiting readers | `src/qnx/resmgr.c` (`sr_read` stores the client priority from `ctp->info.priority`; the core's wake list is ordered by it) | `T-WAIT-007` (21, 15, 10) |
-| Priority inheritance through message passing and mutexes | `src/qnx/main.c` (`tree_lock` is a `PTHREAD_PRIO_INHERIT` mutex), `demo/flood/` | `demo/flood/` ran once with counts only ([day2/demo-run.log](docs/evidence/day2/demo-run.log)); the priority demo T-PRIO is not run |
-| Abilities and non-root operation | `src/qnx/main.c` (`drop_privileges`: `procmgr_ability()` with `PROCMGR_AID_PATHSPACE` and `PROCMGR_AID_PUBLIC_CHANNEL`, then `setuid`) | [day2/pidin-nonroot.log](docs/evidence/day2/pidin-nonroot.log). The secpol policy file is planned, not written |
-| Boot and start-up customisation | `qnx/stele-start.sh`, `qnx/run-qemu.sh`, `qnx/build-image.sh` (image with `steled` built in, Day 4) | [target/persist-2026-12-07.tap](docs/evidence/target/persist-2026-12-07.tap) (restart after `kill -9`) |
-| Microkernel fault isolation | `tests/conformance/persist.sh` | 9 of 9 manual checks; the 500-cycle `tests/powercut/` runs are planned |
+## Evidence and testing
 
-## Hackathon entry
+Every result below is read from a file in the repository. Nothing here compares Stele with QNX's own software.
 
-Stele is being built for the QNX Global Hackathon (submission deadline Dec 16, 2026, 12:30 AM IST; my internal target is the evening of Dec 14 IST).
+| Suite | Where it runs | Result | Evidence |
+|---|---|---|---|
+| Host unit, persistence, power-cut model, bridge, replay, simulator, inspector tests (`make test`) | Linux | 242 run, 240 pass, 0 fail, 2 skipped | run for this README on the current tree; earlier counts in [docs/evidence/phaseh/](docs/evidence/phaseh/) |
+| Conformance runner (`tests/conformance/run.sh`) | QNX 8.0 guest, QEMU | 85 of 85 TAP lines pass, 0 skipped | [conformance-opens.tap](docs/evidence/target/conformance-opens.tap) |
+| Limits (T-LIM) | guest | 10 of 10 | [lim-final.tap](docs/evidence/target/lim-final.tap) |
+| Replay against a real `/pps` (T-RPL) | guest | 6 of 6 | [rpl-final.tap](docs/evidence/target/rpl-final.tap) |
+| MQTT bridge, test broker written for this project | guest | 10 of 10 | [brg-final.tap](docs/evidence/bridge/brg-final.tap) |
+| MQTT bridge against Mosquitto 2.0.21 | guest / host | 10 of 10 / 19 of 19 | [target](docs/evidence/bridge/brg-mosquitto-target.tap), [host](docs/evidence/bridge/brg-mosquitto-host.tap) |
+| Image boot check, open and secure policy | guest | 6 of 6 / 7 of 7 | [nopolicy](docs/evidence/image/boot-check-nopolicy.tap), [secure](docs/evidence/image/boot-check-secure.tap) |
+| Security tests with a compiled `secpol` policy | guest | 7 of 7 | [sec-secure.tap](docs/evidence/secpol/sec-secure.tap) |
+| Orderly restart and `kill -9` | guest | 9 of 9 | [persist-2026-12-07.tap](docs/evidence/target/persist-2026-12-07.tap) |
+| Fuzzing, 9 libFuzzer targets, ASan and UBSan | Linux | 351,705,058 executions, 1 finding in a smoke run (fixed), 0 in the timed runs | [fuzz/SUMMARY.md](docs/evidence/fuzz/SUMMARY.md) |
+| 3 hour soak, guest and host | guest, Linux | 0 write errors, 0 events lost; memory check failed, see below | [soak/SOAK-RESULT.md](docs/evidence/soak/SOAK-RESULT.md) |
 
-- **Primary category:** Low-level Software. Stele is a resource manager built on the QNX resource-manager framework without a DDK library, which QNX staff confirmed fits this category. The argument that a pathname-space service is "low-level software" has to be made explicitly in the submission text.
-- **Alternative category:** Automotive & Mobility, because the cockpit and HMI story fits naturally. The final choice is made on Dec 10.
-- **Bonus prizes targeted:** Best use of QNX-specific Technologies (resource managers, message passing, priority inheritance, security policies, boot customisation) and Best Codelab/Tutorial (a migration codelab, see [docs/CODELAB-OUTLINE.md](docs/CODELAB-OUTLINE.md)).
+The kill-and-restart torture runs on the guest are in [docs/evidence/target/](docs/evidence/target/); their counts, and how they fall short of the plan, are in [docs/STATUS-HISTORY.md](docs/STATUS-HISTORY.md) and [docs/DECISIONS.md](docs/DECISIONS.md) (D-74).
 
-## Documentation
+### The 3 hour soak
 
-| Document | What it covers |
-|---|---|
-| [docs/PRD.md](docs/PRD.md) | Problem, personas, goals, requirements, success metrics, risks |
-| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Components, layering, data flow, threading, resource-manager integration, crash safety, limits |
-| [docs/PPS-COMPAT.md](docs/PPS-COMPAT.md) | Feature-by-feature compatibility matrix, deviations and open questions |
-| [docs/PERSISTENCE.md](docs/PERSISTENCE.md) | Journal and snapshot formats, recovery, compaction, fsync policy |
-| [docs/BRIDGES.md](docs/BRIDGES.md) | MQTT bridge and QPP mirror |
-| [docs/INSPECTOR-UI.md](docs/INSPECTOR-UI.md) | Inspector transport, data model, screens, replay |
-| [docs/DESIGN.md](docs/DESIGN.md) | Inspector visual design system and tokens |
-| [docs/CODELAB-OUTLINE.md](docs/CODELAB-OUTLINE.md) | Outline of the migration codelab |
-| [docs/BUILDING.md](docs/BUILDING.md) | Obtaining the SDP, host build, cross-build, QEMU image, troubleshooting |
-| [docs/TESTING.md](docs/TESTING.md) | Unit, conformance, fuzz, power-cut, priority and soak tests |
-| [docs/ROADMAP.md](docs/ROADMAP.md) | Day-by-day plan, submission checklist, descope order |
-| [CONTRIBUTING.md](CONTRIBUTING.md) | Development rules |
-| [SECURITY.md](SECURITY.md) | Threat model and vulnerability reporting |
+A driver wrote to, read from and churned objects for 10,800 s against `steled` on the QNX guest (QEMU, software emulation) and, separately, against the core in-process on Linux. Totals from [SOAK-RESULT.md](docs/evidence/soak/SOAK-RESULT.md): the guest run had 1,442,943 acknowledged writes and the host run 2,000,968. Both had 0 write errors, 0 read errors and 0 events lost, and both passed the final state check (54 objects). The guest `steled` kept the same process ID for the whole run.
 
-## Licence
+> [!WARNING]
+> The soak verdict is **not a clean pass**. The plan allowed at most 5 % memory spread after the first hour. The guest measured 21.37 % and the host 5.01 %. The charts show the recorded numbers as they are. The cause has not been investigated. The guest figure is the process manager's MAP_PRIVATE count, not a `pidin` RSS. The full plan was 8 hours with the bridge and demo apps; this run was 3 hours without them.
 
-Stele is licensed under the Apache License 2.0. See [LICENSE](LICENSE) and [NOTICE](NOTICE).
+<p align="center"><img src="docs/assets/charts/soak-acked-writes.svg" alt="Cumulative acknowledged writes over 3 hours, guest and host" width="860"></p>
+<p align="center"><img src="docs/assets/charts/soak-memory-guest.svg" alt="Guest memory over 3 hours, with the spread after the first hour" width="860"></p>
 
-The QNX SDP is not part of this repository and is never redistributed here. To build Stele for QNX you need your own copy of the SDP. The free QNX Everywhere programme provides SDP 8.0 for non-commercial use through a myQNX account and QNX Software Center; see [docs/BUILDING.md](docs/BUILDING.md).
+<details>
+<summary>More soak charts (journal size and compactions, host memory, errors)</summary>
 
-## Legal notices
+<p align="center"><img src="docs/assets/charts/soak-memory-host.svg" alt="Host memory over 3 hours" width="860"></p>
+<p align="center"><img src="docs/assets/charts/soak-journal-guest.svg" alt="Guest journal size with compactions" width="860"></p>
+<p align="center"><img src="docs/assets/charts/soak-journal-host.svg" alt="Host journal size with compactions" width="860"></p>
+<p align="center"><img src="docs/assets/charts/soak-clean.svg" alt="Events lost and errors, zero in both runs" width="860"></p>
 
-- Stele is an independent project. It is not affiliated with, sponsored by or endorsed by BlackBerry Limited or QNX Software Systems.
-- "QNX" is a trademark of BlackBerry Limited. "QNX" and "PPS" are used only to describe what Stele runs on and what interface it is compatible with. Stele is described as "PPS-compatible", never as PPS.
-- Stele is a clean-room implementation. It is written only from public QNX documentation. No QNX source code, binaries, headers or libraries were used to write it, and none are included in this repository.
-- Results published by this project are counts from Stele's own test suite (for example, power-cut cycles survived and objects verified). The project does not publish performance evaluations or comparisons of QNX-provided software.
+The flat stretches in the write curves are in the recorded data; they have not been analysed. Regenerate every chart with `python3 tools/readme-charts.py` (standard library only).
+
+</details>
+## Quick start
+
+**Host (no QNX needed).** Needs a C compiler, GNU make and Python 3.10 or newer.
+
+```sh
+git clone https://github.com/CodewithJha/stele.git
+cd stele
+make host sim test        # builds the core and tools, runs the host test suites
+```
+
+**QNX 8.0 build.** This repository does not contain or redistribute any part of the QNX SDP. You need your own copy; QNX offers SDP 8.0 for non-commercial use through QNX Software Center ([docs/BUILDING.md](docs/BUILDING.md)).
+
+```sh
+source ~/qnx800/qnxsdp-env.sh
+make qnx                  # cross-builds steled, ppsprobe and the demo apps with qcc
+```
+
+**QEMU image with `steled` built in.** The scripts are in [qnx/](qnx/README.md); the image is never committed.
+
+```sh
+qnx/build-image.sh -d build/image                         # runs make qnx, then mkqnximage
+qnx/check-image.sh build/image 2222 ~/.ssh/stele_vm_key   # boots, checks steled, prints TAP
+qnx/run-qemu.sh build/image 2222 &                        # keep the guest running, ssh on port 2222
+```
+
+`steled` takes the mount point and persistence directory as options. The runs in the evidence use `steled -m /pps -p /var/stele -S group:50 -U 450:450`: mount at `/pps`, journal in `/var/stele`, group-commit fsync every 50 ms, run as uid 450 after start-up. [qnx/stele-start.sh](qnx/stele-start.sh) is the start-up loop used by the image.
+
+## The Inspector
+
+The Stele Inspector is a local web page for developers and reviewers. It is not an in-car interface. `steled` can send an event stream over UDP (`-e udp:<host>:<port>`); the Inspector shows objects, the event stream with gaps counted when datagrams are lost, subscribers, journal health, bridges and replay.
+
+```sh
+python3 tools/stele-inspect/server.py --label sim1      # UDP 5599, HTTP 8088 by default
+build/host/bin/stele-sim hvac --seed 7 --duration 20 --persist /tmp/sj --crash --events udp:127.0.0.1:5599
+# open http://127.0.0.1:8088
+```
+
+<p align="center"><img src="docs/evidence/ui/board-guest.png" alt="Inspector board fed by a QNX 8.0 guest" width="860"></p>
+
+The picture above was fed by a real QNX 8.0 guest over UDP. The other screenshots in [docs/evidence/ui/](docs/evidence/ui/README.md) come from the host simulator and say so in the page. A UI browser test target (`make ui-test`) exists and needs Playwright, which was not installed for this README; the screenshots were taken with headless Chrome and checked by eye. Not built: the serial transport and the rendering budget measurement ([docs/INSPECTOR-UI.md](docs/INSPECTOR-UI.md)).
+
+<details>
+<summary>More Inspector screens (simulator data)</summary>
+
+<p align="center"><img src="docs/evidence/ui/board-drawer.png" alt="Object drawer showing PPS text and attributes" width="420"> <img src="docs/evidence/ui/persistence.png" alt="Persistence screen" width="420"></p>
+<p align="center"><img src="docs/evidence/ui/stream-gap.png" alt="Event stream with a gap row" width="420"> <img src="docs/evidence/ui/replay.png" alt="Replay screen" width="420"></p>
+
+</details>
+
+## MQTT bridge
+
+`stele-bridge` opens `.all?delta` on the exported directories and publishes one MQTT message per changed attribute, retained, at QoS 0 or 1. Messages written to `<prefix>/set/#` on an allowlist come back as writes into `/pps`. It uses its own MQTT 3.1.1 client (about the packets listed in [docs/BRIDGES.md](docs/BRIDGES.md)). A configuration file selects what is exported:
+
+```ini
+[bridge]
+mount = /pps
+label = qemu1
+
+[export]
+path = /pps/demo/hvac/**
+
+[mqtt]
+broker = 10.0.2.2:1883
+qos = 1
+```
+
+Recorded output, with topics such as `stele/qemu1/state/demo/hvac/status/temp_c` and payload `21.5`: [step 7](docs/evidence/codelab/step7-mqtt.log). Not supported: TLS, MQTT 5 and QoS 2. The client can send a user name and password, but that was not tested against a broker. The QPP mirror is not built.
+
+## Record and replay
+
+`stele-replay` subscribes to `.all?delta` on one or more directories, writes a `.stelerec` file, and plays it back with the original timing, optionally faster, looped, remapped to another path, or as a dry run.
+
+```sh
+stele-replay -r /pps/demo -d 30 -o drive.stelerec     # record 30 seconds of deltas
+stele-replay -s 4 -l 2 drive.stelerec                  # replay at 4x, twice
+stele-replay -n --remap /pps/demo=/pps/test drive.stelerec   # dry run with a path remap
+stele-replay -j /var/stele/journal -o from-journal.stelerec  # convert a journal
+```
+
+On the QNX guest the replay tests T-RPL-001 to 005 and 007 pass against a real `/pps` ([rpl-final.tap](docs/evidence/target/rpl-final.tap)). The Inspector can load a recording and scrub through it.
+
+## Compatibility with PPS 7.x
+
+Stele implements a documented subset of the 7.1 behaviour and does not claim byte-for-byte compatibility. The feature-by-feature matrix, with a test ID per row, is [docs/PPS-COMPAT.md](docs/PPS-COMPAT.md); its [known deviations and open questions](docs/PPS-COMPAT.md#known-deviations-and-open-questions) section lists every place where Stele chose a behaviour the public documentation does not fix. Two examples: `steled` journals every persistent write before replying, so state also survives `kill -9`, which 7.1 PPS does not promise; and it stores state in `/var/stele`, so 7.1 persistence directories cannot be imported.
+
+Not planned: `?crypt=` encryption domains, `?server` and `?flow` objects, `?cred`, `?hiwater`, and binary compatibility with the QNX `libpps` encoder/decoder library.
+
+## Status and limits
+
+> [!IMPORTANT]
+> This is a hackathon-stage project. It runs on QNX 8.0 under QEMU. It has not run on real hardware.
+
+What is not done, or only partly done:
+
+- **No comparison with a real 7.1 PPS.** `?opens`, `_opens` and `%@name.r,w` follow the public documentation, with interpretation where it is silent ([opens-notes.md](docs/evidence/pps-docs/opens-notes.md)). No real 7.1 application has been run against Stele.
+- **No real power cut.** Power-loss behaviour is checked with a host model and by killing the QEMU process on the guest, not by cutting power. The counts were lower than planned (D-74).
+- **Soak is partial.** 3 hours, not the planned 8, without the bridge and demo apps, and the memory check failed (see [above](#the-3-hour-soak)).
+- **Not built:** the QPP mirror, the priority demo (`demo/flood` ran once for counts only), the Inspector's serial transport.
+- **Not run on QNX:** `critical` publishers (C-31, a stretch feature, rejected with `ENOTSUP`); some rows of the compatibility matrix have no passing target test, and the matrix marks which.
+- **Bridge:** no TLS, no MQTT 5, no QoS 2.
+- **Security:** the `secpol` policy cannot remove the SDP's default unprivileged abilities (D-78).
+- **Speed:** all QNX runs are under QEMU software emulation. They show correctness, not performance. Stele publishes counts, not timings or comparisons with QNX software.
+- **Fuzzing:** 30 to 60 minutes per target; the areas not fuzzed are listed in [fuzz/SUMMARY.md](docs/evidence/fuzz/SUMMARY.md).
+
+Decisions and known gaps: [docs/DECISIONS.md](docs/DECISIONS.md). The earlier detailed status text is kept in [docs/STATUS-HISTORY.md](docs/STATUS-HISTORY.md).
+
+## Roadmap
+
+Open work, in the order it would be tackled: a longer soak that includes the bridge and demos and an explanation of the memory spread; a run on real hardware with a real power cut; the priority demo; comparison of `?opens` and other gaps against a real 7.1 PPS where one is available; the QPP mirror. The dated plan is in [docs/ROADMAP.md](docs/ROADMAP.md).
+
+## Contributing
+
+Bug reports, conformance gaps and patches are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) covers the build, the tests, commit style and how to add a conformance test. Please read the clean-room rule there first: no QNX source, headers or binaries go into the repository. Security reports go through [SECURITY.md](SECURITY.md). This project follows the [Code of Conduct](CODE_OF_CONDUCT.md).
+
+Further reading: [ARCHITECTURE](docs/ARCHITECTURE.md), [PERSISTENCE](docs/PERSISTENCE.md), [BRIDGES](docs/BRIDGES.md), [INSPECTOR-UI](docs/INSPECTOR-UI.md), [TESTING](docs/TESTING.md), [BUILDING](docs/BUILDING.md), [PRD](docs/PRD.md), [codelab](codelab/README.md).
+
+## License and notices
+
+Stele is licensed under the Apache License 2.0 ([LICENSE](LICENSE), [NOTICE](NOTICE)). Maintainer: Priyanshu Jha.
+
+- QNX is a trademark of BlackBerry Limited. Stele is not affiliated with, sponsored by or endorsed by BlackBerry Limited or QNX Software Systems. "QNX" and "PPS" appear only to say what Stele runs on and which interface it follows.
+- Stele is a clean-room implementation, written from public documentation. No QNX source code, binaries, headers or libraries are in this repository.
+- The results published here are counts from Stele's own tests. The project does not publish performance evaluations or comparisons of QNX-provided software.
+
+[^notice]: [QNX SDP 8.0 discontinuation notice](https://qnx.com/developers/docs/relnotes8.0/com.qnx.doc.discontinuation_notice/topic/general.html): "PPS and PiPS: Discontinued, alternative: MQTT, RabbitMQ and FastDDS". The PPS model is described in the [QNX SDP 7.1 PPS Developer's Guide](https://www.qnx.com/developers/docs/7.1/com.qnx.doc.pps.developer/).
