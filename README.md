@@ -235,6 +235,7 @@ Every result below is read from a file in the repository. Nothing here compares 
 | Orderly restart and `kill -9` | guest | 9 of 9 | [persist-2026-12-07.tap](docs/evidence/target/persist-2026-12-07.tap) |
 | Fuzzing, 9 libFuzzer targets, ASan and UBSan | Linux | 351,705,058 executions, 1 finding in a smoke run (fixed), 0 in the timed runs | [fuzz/SUMMARY.md](docs/evidence/fuzz/SUMMARY.md) |
 | 3 hour soak, guest and host | guest, Linux | 0 write errors, 0 events lost; memory check failed, see below | [soak/SOAK-RESULT.md](docs/evidence/soak/SOAK-RESULT.md) |
+| 1 hour soak, guest and host (settled memory rule) | guest, Linux | guest: 981,747 acknowledged writes, 0 write errors, 0 events lost, settled memory spread 0.00 % and drift 0.00 %, live check PASS | [soak-1h/SOAK-RESULT.md](docs/evidence/soak-1h/SOAK-RESULT.md) |
 
 The kill-and-restart torture runs on the guest are in [docs/evidence/target/](docs/evidence/target/); their counts, and how they fall short of the plan, are in [docs/STATUS-HISTORY.md](docs/notes/STATUS-HISTORY.md) and [docs/DECISIONS.md](docs/DECISIONS.md) (D-74).
 
@@ -244,6 +245,12 @@ A driver wrote to, read from and churned objects for 10,800 s against `steled` o
 
 > [!WARNING]
 > The soak verdict is **not a clean pass**. The plan allowed at most 5 % memory spread after the first hour. The guest measured 21.37 % and the host 5.01 %. The charts show the recorded numbers as they are. The cause is not known yet. It is tracked in an open issue, [Investigate the soak memory spread](https://github.com/CodewithJha/stele/issues?q=is%3Aissue+Investigate+the+soak+memory+spread), and the data to work from is committed. Until it is explained, treat Stele's long-run memory behaviour as unproven. The guest figure is the process manager's MAP_PRIVATE count, not a `pidin` RSS. The full plan was 8 hours with the bridge and demo apps; this run was 3 hours without them.
+
+**1 hour re-run, same driver, settled memory rule.** A second run of 3,600 s on the QNX 8.0 guest (QEMU software emulation, 2 CPUs) had 981,747 acknowledged writes, 0 write errors, 0 read errors and 0 events lost, and the live state check passed (54 objects, 299 attributes). The guest `steled` kept the same process ID. Under the settled rule (after a 1,200 s warm-up, samples at the usual thread count of 7; limit 5 %) the memory spread was 0.00 % and the drift 0.00 %, both at 12,580 KiB. The peak in the run was 13,348 KiB at 9 threads: a thread burst, about 384 KiB per extra thread, reported as the peak and not judged by that rule. The figure is the MAP_PRIVATE count, not a `pidin` RSS. Details and the host run: [soak-1h/SOAK-RESULT.md](docs/evidence/soak-1h/SOAK-RESULT.md).
+
+This is **1 hour under emulation**, not a multi-day soak on hardware. The rule differs from the 3 hour run's (spread after the first hour), which a 1 hour run cannot evaluate. So this run does not erase the 3 hour result, and the issue above stays open until a longer run is checked the same way.
+
+<p align="center"><img src="docs/assets/charts/soak1h-memory-threads-guest.svg" alt="Guest memory and thread count over 1 hour" width="860"></p>
 
 <p align="center"><img src="docs/assets/charts/soak-acked-writes.svg" alt="Cumulative acknowledged writes over 3 hours, guest and host" width="860"></p>
 <p align="center"><img src="docs/assets/charts/soak-memory-guest.svg" alt="Guest memory over 3 hours, with the spread after the first hour" width="860"></p>
@@ -387,7 +394,7 @@ What is not done, or only partly done:
 
 - **No comparison with a real 7.1 PPS.** `?opens`, `_opens` and `%@name.r,w` follow the public documentation, with interpretation where it is silent ([opens-notes.md](docs/evidence/pps-docs/opens-notes.md)). No real 7.1 application has been run against Stele.
 - **No real power cut.** Power-loss behaviour is checked with a host model and by killing the QEMU process on the guest, not by cutting power. The counts were lower than planned (D-74).
-- **Soak is partial.** 3 hours, not the planned 8, without the bridge and demo apps, and the memory check failed (see [above](#the-3-hour-soak)).
+- **Soak is partial.** 3 hours, not the planned 8, without the bridge and demo apps, and the memory check failed (see [above](#the-3-hour-soak)). A later 1 hour run on the QEMU guest passed the settled memory rule (0.00 % spread and drift); it is 1 hour under emulation, not a multi-day soak on hardware.
 - **Not built:** the QPP mirror, the Inspector's serial transport.
 - **Priority demo:** run on the guest, pass criteria not met, no benefit shown under emulation; no KVM or hardware run ([above](#priority-demo-t-prio-001-not-shown)).
 - **Not run on QNX:** `critical` publishers (C-31, a stretch feature, rejected with `ENOTSUP`); some rows of the compatibility matrix have no passing target test, and the matrix marks which.

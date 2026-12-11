@@ -350,6 +350,13 @@ Target status (2026-12-07, Day 4): T-RPL-001 to T-RPL-005 run against a real `/p
 | Observed | `steled` exit status (must stay running), errors in the system log, `steled` resident memory from `pidin` every 5 minutes, journal size and compaction count from `j` and `cp` events, bridge counters |
 | Pass | no `steled` exit; 0 unexpected errors; resident memory flat after the first hour (within 5 %); journal size stays below 4 MiB plus one compaction's worth |
 
+**Status.** Not run as planned. Two shorter runs exist, both without the bridge and demo apps, both on QNX 8.0 under QEMU software emulation (guest) and on Linux (host core in-process):
+
+- 3 hours, [docs/evidence/soak/](evidence/soak/SOAK-RESULT.md): 0 write errors, 0 events lost, but the memory spread after the first hour was 21.37 % (guest) and 5.01 % (host) against the 5 % limit. Not a pass; the cause is not explained.
+- 1 hour, [docs/evidence/soak-1h/](evidence/soak-1h/SOAK-RESULT.md): guest 981,747 acknowledged writes, 0 write errors, 0 events lost, live state check PASS. Under the settled memory rule (warm-up, usual thread count, limit 5 %) spread 0.00 % and drift 0.00 %. The peak was a thread burst, 13,348 KiB at 9 threads, reported and not judged. The 1 hour run cannot evaluate the "after the first hour" rule.
+
+Neither run is the 8 hour plan, and neither is a soak on hardware.
+
 ## 11. Reporting rules
 
 These rules follow the QNX licence restriction on publishing evaluations or comparisons of QNX-provided software, as clarified by the hackathon organisers: entrants may publish results about their own software, including counts from their own test suites and fault-injection runs.
