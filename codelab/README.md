@@ -2,7 +2,7 @@
 
 **Status: draft. Host and target steps run on 2026-12-07; the QPP step is not implemented.**
 
-[stele-codelab.md](stele-codelab.md) follows the step structure of [docs/CODELAB-OUTLINE.md](../docs/CODELAB-OUTLINE.md). It is plain Markdown so it can be converted to the format of `qnx/codelabs` later (that format has not been checked).
+[stele-codelab.md](stele-codelab.md) follows the step structure of [docs/CODELAB-OUTLINE.md](../docs/notes/CODELAB-OUTLINE.md). It is plain Markdown so it can be converted to the format of `qnx/codelabs` later (that format has not been checked).
 
 ## What is real
 

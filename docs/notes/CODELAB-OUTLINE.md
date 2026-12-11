@@ -1,6 +1,6 @@
 # Codelab outline: move a 7.1 PPS HMI app to QNX 8.0 with Stele, then to QPP or MQTT
 
-Status: **Outline; a draft exists ([codelab/](../codelab/README.md)).** The draft has its host steps run and its target steps as pending placeholders; it has not been run on QNX. This outline fixes its audience, structure, timing, checkpoints and sample apps so that the full text can be written on Day 4 (Dec 10) and submitted as a pull request to <https://github.com/qnx/codelabs> on Dec 12. Every command below is planned and has not been run.
+Status: **Outline; a draft exists ([codelab/](../../codelab/README.md)).** The draft has its host steps run and its target steps as pending placeholders; it has not been run on QNX. This outline fixes its audience, structure, timing, checkpoints and sample apps so that the full text can be written on Day 4 (Dec 10) and submitted as a pull request to <https://github.com/qnx/codelabs> on Dec 12. Every command below is planned and has not been run.
 
 The codelab is also an entry for the hackathon's Best Codelab/Tutorial bonus. It teaches a task for QNX 8.0: running and then migrating PPS-based software.
 
@@ -21,14 +21,14 @@ The codelab is also an entry for the hackathon's Best Codelab/Tutorial bonus. It
 - **Primary:** developers who maintain QNX 7.x HMI, cockpit or infotainment code that uses `/pps`, and who are planning a move to QNX 8.0.
 - **Secondary:** developers new to QNX who want a hands-on introduction to resource managers and file-based pub/sub on a free QEMU target.
 
-Not covered: the QNX `libpps` encoder/decoder library, PPS server and flow objects, encryption domains (none are provided by Stele; see [PPS-COMPAT.md](PPS-COMPAT.md)).
+Not covered: the QNX `libpps` encoder/decoder library, PPS server and flow objects, encryption domains (none are provided by Stele; see [PPS-COMPAT.md](../PPS-COMPAT.md)).
 
 ## 3. Prerequisites
 
 | Prerequisite | How the codelab helps |
 |---|---|
 | A myQNX account and a QNX Everywhere licence | links to the QNX Everywhere page; notes that the licence can take up to an hour to appear |
-| QNX SDP 8.0 installed with QNX Software Center | points to [BUILDING.md](BUILDING.md) §2 |
+| QNX SDP 8.0 installed with QNX Software Center | points to [BUILDING.md](../BUILDING.md) §2 |
 | QEMU and KVM (TCG works, more slowly) | install command for Ubuntu |
 | `git`, GNU `make`, a C compiler, Python 3.10+ | install command for Ubuntu |
 | Mosquitto broker and clients (step 7) | `sudo apt install mosquitto mosquitto-clients` |
@@ -73,7 +73,7 @@ The HVAC trio is the codelab's main thread. Media and flood are optional extras 
 
 **Step 4.** The codelab explains three QNX ideas in a few sentences each: a resource manager owns a piece of the pathname space; `steled` keeps only the abilities it needs and runs as a normal user; `?wait` reads are held by not replying to the client's message.
 
-**Step 6.** This step is honest about the limitation in [PPS-COMPAT.md](PPS-COMPAT.md) deviation D-10: descriptors do not survive a server restart. It shows the reopen pattern as a short loop in prose and a few lines of C: on a read error, close, sleep 200 ms, reopen with the same options, and continue. The codelab points out that unmodified apps without this loop must be restarted.
+**Step 6.** This step is honest about the limitation in [PPS-COMPAT.md](../PPS-COMPAT.md) deviation D-10: descriptors do not survive a server restart. It shows the reopen pattern as a short loop in prose and a few lines of C: on a read error, close, sleep 200 ms, reopen with the same options, and continue. The codelab points out that unmodified apps without this loop must be restarted.
 
 **Step 7.** Mosquitto 2.x listens only on the loopback interface unless configured. The codelab provides a two-line demo configuration (`listener 1883` and `allow_anonymous true`) and warns that it is for a host-only lab network.
 

@@ -197,7 +197,7 @@ Every result below is read from a file in the repository. Nothing here compares 
 | Fuzzing, 9 libFuzzer targets, ASan and UBSan | Linux | 351,705,058 executions, 1 finding in a smoke run (fixed), 0 in the timed runs | [fuzz/SUMMARY.md](docs/evidence/fuzz/SUMMARY.md) |
 | 3 hour soak, guest and host | guest, Linux | 0 write errors, 0 events lost; memory check failed, see below | [soak/SOAK-RESULT.md](docs/evidence/soak/SOAK-RESULT.md) |
 
-The kill-and-restart torture runs on the guest are in [docs/evidence/target/](docs/evidence/target/); their counts, and how they fall short of the plan, are in [docs/STATUS-HISTORY.md](docs/STATUS-HISTORY.md) and [docs/DECISIONS.md](docs/DECISIONS.md) (D-74).
+The kill-and-restart torture runs on the guest are in [docs/evidence/target/](docs/evidence/target/); their counts, and how they fall short of the plan, are in [docs/STATUS-HISTORY.md](docs/notes/STATUS-HISTORY.md) and [docs/DECISIONS.md](docs/DECISIONS.md) (D-74).
 
 ### The 3 hour soak
 
@@ -324,7 +324,7 @@ What is not done, or only partly done:
 - **Speed:** all QNX runs are under QEMU software emulation. They show correctness, not performance. Stele publishes counts, not timings or comparisons with QNX software.
 - **Fuzzing:** 30 to 60 minutes per target; the areas not fuzzed are listed in [fuzz/SUMMARY.md](docs/evidence/fuzz/SUMMARY.md).
 
-Decisions and known gaps: [docs/DECISIONS.md](docs/DECISIONS.md). The earlier detailed status text is kept in [docs/STATUS-HISTORY.md](docs/STATUS-HISTORY.md).
+Decisions and known gaps: [docs/DECISIONS.md](docs/DECISIONS.md). The earlier detailed status text is kept in [docs/STATUS-HISTORY.md](docs/notes/STATUS-HISTORY.md).
 
 ## Roadmap
 

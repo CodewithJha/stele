@@ -93,7 +93,7 @@ Has a few minutes per entry and may judge from the text, images and video alone.
 | US-11 | P2 | As a test engineer, a flood of writes from a low-priority process does not stop a high-priority subscriber from getting its updates. | Priority demo `T-PRIO-001` reports 0 late updates | Should |
 | US-12 | P2 | As a test engineer, a misbehaving client that opens too many descriptors or writes huge values gets an error instead of exhausting `steled`. | `T-LIM-*` | Must |
 | US-13 | P3 | As a hobbyist, I can build everything with free tools and boot it in QEMU by following one document. | Clean-clone dry run on Dec 13 | Must |
-| US-14 | P3 | As a hobbyist, I can follow a codelab that moves a 7.1 PPS app to QNX 8.0 with Stele and then to MQTT. | [CODELAB-OUTLINE.md](CODELAB-OUTLINE.md) checkpoints pass | Should |
+| US-14 | P3 | As a hobbyist, I can follow a codelab that moves a 7.1 PPS app to QNX 8.0 with Stele and then to MQTT. | [CODELAB-OUTLINE.md](notes/CODELAB-OUTLINE.md) checkpoints pass | Should |
 | US-15 | P4 | As a reviewer, I can find the files and logs that prove Stele runs on QNX 8.0 in under two minutes. | README evidence map links to `docs/evidence/` logs | Must |
 | US-16 | P4 | As a reviewer, I can see that `steled` does not run as root and only holds the abilities it needs. | `T-SEC-001` to `T-SEC-005`; `pidin` evidence | Must |
 | US-17 | P1 | As an HMI developer, I can mark an object or attribute non-persistent with `[n]` or `?nopersist` so volatile values are not written to flash. | `T-QUAL-001` to `T-QUAL-004` | Must |
