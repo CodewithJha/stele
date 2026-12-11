@@ -33,7 +33,7 @@ QNX open-sourced its [POSIX Publish Subscribe project (QPP)](https://github.com/
 
 - **QPP is QNX's direction for new signal work.** It serves typed value, control and metadata files, can generate them from a COVESA VSS signal catalog, and comes with a signal framework (connectors for CAN or SOME/IP, adaptors for IVI or the cluster) and playback tooling. A team starting a new design should look at it first.
 - **Stele is for code that already exists.** It keeps the PPS model: objects with `name:encoding:value` attributes, merge on write, `?wait` and `?delta` reads, `.all` and `.notify`, and a persistent store that survives `kill -9`. A program that only calls `open`, `read` and `write` on `/pps` needs no code change. The 7.1-style demo apps in [demo/hvac](demo/hvac) run unchanged on 8.0; no real 7.1 product has been tried yet (see [Status and limits](#status-and-limits)). Moving that program to QPP means changing its data model, not just its paths.
-- **They can run side by side.** Stele and QPP are separate mount points. A one-way mirror from `/pps` into QPP value files is designed ([docs/BRIDGES.md](docs/BRIDGES.md) section 4) and is **not built yet**. The MQTT bridge is built.
+- **They can run side by side.** Stele and QPP are separate mount points. A one-way mirror from `/pps` into QPP value files is designed ([docs/design/qpp-mirror.md](docs/design/qpp-mirror.md), [docs/BRIDGES.md](docs/BRIDGES.md) section 4) and is **not built yet**. The MQTT bridge is built.
 
 The QNX 8.0 discontinuation notice (below) is why the gap exists. Nothing here says one project is better than the other.
 
