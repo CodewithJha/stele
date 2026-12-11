@@ -1,0 +1,3 @@
+gauge pub: written 6000 failed 0 slow_writes 1 late_wakeups 2 max_write_us 38830 max_wakeup_late_us 29147
+gauge sub: updates 6000 missed 0 late 2 max_gap_us 48153 last 6000 of 6000
+exit 0

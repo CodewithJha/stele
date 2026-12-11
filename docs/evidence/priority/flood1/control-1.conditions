@@ -1,0 +1,5 @@
+mode control
+date 2026-12-11T04:53:03Z
+duration_s 60 warm_s 10
+prio flood 8 pub 8 sub 8
+uname QNX noname 8.0.0 2026/10/30-09:10:05EDT x86pc x86_64

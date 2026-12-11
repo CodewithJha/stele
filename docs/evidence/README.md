@@ -47,4 +47,5 @@ This folder will hold raw output from real runs of Stele on QNX SDP 8.0 (QEMU x8
 | `fuzz/summary.txt` | per target: hours, executions, corpus size, crashes found and fixed | Dec 10 |
 | `prio/prio-001.log` | priority demo counts with run conditions | Dec 10 |
 | `soak/soak-001.log` | soak observations | Dec 11 |
+| `priority/flood1/`, `priority/flood2/` | T-PRIO-001 runs on the guest (one and two flood writers, three rounds each): per-run logs, per-update CSVs, `results.csv`, `host.txt`, `run.log`. Pass criteria not met | Dec 11 |
 | `dry-run.md` | clean-clone dry run notes | Dec 13 |

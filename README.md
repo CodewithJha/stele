@@ -84,12 +84,12 @@ Stele is built on QNX features, not just compiled for it. What it uses, and wher
 | Resource manager framework | `steled` attaches `/pps` with `resmgr_attach()`, serves `open`, `read`, `write`, `close`, `stat`, `fsync` through `iofunc_*` handlers, and runs in a `thread_pool_create()` pool | [src/qnx/resmgr.c](src/qnx/resmgr.c), [src/qnx/main.c](src/qnx/main.c) |
 | Message passing, deferred `MsgReply` | A `?wait` read is not a parked thread. The handler returns `_RESMGR_NOREPLY` and keeps the receive ID; a later write replies to the blocked reader with `MsgReply()` (or `MsgError()`). A client that is signalled gets `EINTR` through the unblock pulse | `sr_read`, `sr_serve_waiter`, `sr_batch_flush`, `sr_unblock` in [src/qnx/resmgr.c](src/qnx/resmgr.c) |
 | `ionotify()`, `poll()`, `select()` | Waiting readers can also be watched with the standard notification calls | [src/qnx/notify.c](src/qnx/notify.c) |
-| Client priority and scheduling | The reader's priority is read from the message (`ctp->info.priority`). Worker threads use `SCHED_RR` with explicit priorities; the tree lock is a `PTHREAD_PRIO_INHERIT` mutex. A demo of priority behaviour under load has **not** been run (see below) | [src/qnx/main.c](src/qnx/main.c) |
+| Client priority and scheduling | The reader's priority is read from the message (`ctp->info.priority`). Worker threads use `SCHED_RR` with explicit priorities; the tree lock is a `PTHREAD_PRIO_INHERIT` mutex. The priority demo ran on the guest but did not show a benefit under QEMU emulation (see [Priority demo](#priority-demo-t-prio-001-not-shown)) | [src/qnx/main.c](src/qnx/main.c) |
 | Abilities and non-root operation | `steled` starts as root, keeps only `PATHSPACE` and `PUBLIC_CHANNEL`, locks the set with `procmgr_ability()`, then switches to uid 450. Checked with `pidin` on the guest | `drop_privileges` in [src/qnx/main.c](src/qnx/main.c), [step 4 of the codelab](docs/evidence/codelab/step4-steled.log) |
 | Security policy (`secpol`) | A compiled policy defines `stele_t`, allows it to attach only `/pps` and its subtree, and gives `stele_bridge_t` the right to connect to it. 7 of 7 policy tests pass on the guest | [qnx/secpol/stele.secpol](qnx/secpol/stele.secpol), [sec-secure.tap](docs/evidence/secpol/sec-secure.tap) |
 | Boot and image customisation | `mkqnximage` snippets put `steled` into the image and start it at boot as type `stele_t`, uid 450. A restart script brings it back after `kill -9` | [qnx/build-image.sh](qnx/build-image.sh), [qnx/stele-start.sh](qnx/stele-start.sh) |
 
-Why this suits QNX: a blocked reader costs a stored receive ID, not a thread, and clients reach the server through the same kernel message channel as any other file, with the server holding only the abilities it needs. The limits: all runs are under QEMU software emulation, so none of this says anything about timing, and the priority demo ([T-PRIO-001](https://github.com/CodewithJha/stele/issues?q=is%3Aissue+Priority+demo+T-PRIO-001)) is still open.
+Why this suits QNX: a blocked reader costs a stored receive ID, not a thread, and clients reach the server through the same kernel message channel as any other file, with the server holding only the abilities it needs. The limits: all runs are under QEMU software emulation, so none of this says anything about timing, and the priority demo ([T-PRIO-001](https://github.com/CodewithJha/stele/issues?q=is%3Aissue+Priority+demo+T-PRIO-001)) did not pass its criteria on emulation; it needs a run with KVM or on hardware.
 
 ## What Stele is
 
@@ -259,6 +259,25 @@ A driver wrote to, read from and churned objects for 10,800 s against `steled` o
 The flat stretches in the write curves are in the recorded data; they have not been analysed. Regenerate every chart with `python3 tools/readme-charts.py` (standard library only).
 
 </details>
+
+### Priority demo (T-PRIO-001): not shown
+
+A priority-21 subscriber and a priority-20 publisher exchange 100 gauge updates per second for 60 s while one or two priority-8 `flood` programs write 4 096-byte values to `/pps` as fast as they can. The control run puts all programs at priority 8. A third run has no flood at all. Each was run three times, interleaved, on the QNX 8.0 guest under QEMU software emulation (TCG, no KVM, 2 guest CPUs, 8 host CPUs). The counts below are Stele's own programs only; they say nothing about other software.
+
+| Flood writers | Run | Updates sent | Received | Missed | Later than 20 ms | Longest gap (ms) |
+|---|---|---|---|---|---|---|
+| 1 | priorities 8 / 20 / 21 | 18 000 | 17 998 | 2 | 17 | 52.8 |
+| 1 | all at 8 | 18 000 | 17 998 | 2 | 13 | 32.1 |
+| 1 | no flood | 18 000 | 17 998 | 2 | 27 | 58.9 |
+| 2 | priorities 8 / 20 / 21 | 18 000 | 17 949 | 51 | 87 | 68.6 |
+| 2 | all at 8 | 18 000 | 17 974 | 26 | 47 | 80.0 |
+| 2 | no flood | 18 000 | 17 995 | 5 | 39 | 105.7 |
+
+Totals over three runs of 6 000 updates; "longest gap" is the largest of the three runs. The plan's pass mark (0 missed, 0 late) was **not met**, and the priorities did not make a visible difference. The run without a flood is about as irregular as the others, so most of the lateness comes from the emulated guest, not from the flood. With two flood writers the high-priority run had more missed updates than the control (51 against 26); with three runs each, that is noise until shown otherwise. The demo therefore does not show priority inheritance helping. On emulation it neither shows nor rules it out. The next suspect is the host scheduler under TCG; the next step is a run with KVM or on hardware. A "missed" update here is a gap in `seq`: a `?wait,delta` read that returns only the newest value after several writes counts as missed too, and the publisher's own count (all 6 000 written, 0 failed, final `seq` 6 000 in the object after every run) is the second count. Raw logs, per-update CSVs and `results.csv` are in [docs/evidence/priority/](docs/evidence/priority/); rerun with `tests/conformance/run-prio.sh`.
+
+<p align="center"><img src="docs/assets/charts/priority-max-gap-flood1.svg" alt="Longest gap between gauge updates, one flood writer" width="860"></p>
+<p align="center"><img src="docs/assets/charts/priority-max-gap-flood2.svg" alt="Longest gap between gauge updates, two flood writers" width="860"></p>
+
 ## Quick start
 
 **Host (no QNX needed).** Needs a C compiler, GNU make and Python 3.10 or newer.
@@ -369,7 +388,8 @@ What is not done, or only partly done:
 - **No comparison with a real 7.1 PPS.** `?opens`, `_opens` and `%@name.r,w` follow the public documentation, with interpretation where it is silent ([opens-notes.md](docs/evidence/pps-docs/opens-notes.md)). No real 7.1 application has been run against Stele.
 - **No real power cut.** Power-loss behaviour is checked with a host model and by killing the QEMU process on the guest, not by cutting power. The counts were lower than planned (D-74).
 - **Soak is partial.** 3 hours, not the planned 8, without the bridge and demo apps, and the memory check failed (see [above](#the-3-hour-soak)).
-- **Not built:** the QPP mirror, the priority demo (`demo/flood` ran once for counts only), the Inspector's serial transport.
+- **Not built:** the QPP mirror, the Inspector's serial transport.
+- **Priority demo:** run on the guest, pass criteria not met, no benefit shown under emulation; no KVM or hardware run ([above](#priority-demo-t-prio-001-not-shown)).
 - **Not run on QNX:** `critical` publishers (C-31, a stretch feature, rejected with `ENOTSUP`); some rows of the compatibility matrix have no passing target test, and the matrix marks which.
 - **Bridge:** no TLS, no MQTT 5, no QoS 2.
 - **Security:** the `secpol` policy cannot remove the SDP's default unprivileged abilities (D-78).
@@ -380,7 +400,7 @@ Decisions and known gaps: [docs/DECISIONS.md](docs/DECISIONS.md). The earlier de
 
 ## Roadmap
 
-Open work, in the order it would be tackled: a longer soak that includes the bridge and demos and an explanation of the memory spread; a run on real hardware with a real power cut; the priority demo; comparison of `?opens` and other gaps against a real 7.1 PPS where one is available; the QPP mirror. The dated plan is in [docs/ROADMAP.md](docs/ROADMAP.md).
+Open work, in the order it would be tackled: a longer soak that includes the bridge and demos and an explanation of the memory spread; a run on real hardware with a real power cut; the priority demo on KVM or hardware; comparison of `?opens` and other gaps against a real 7.1 PPS where one is available; the QPP mirror. The dated plan is in [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## Contributing
 

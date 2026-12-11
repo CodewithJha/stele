@@ -1,0 +1,19 @@
+2026-12-11T05:04:43Z run-prio: run prio-1 start
+2026-12-11T05:06:01Z run-prio: run prio-1 end
+2026-12-11T05:06:01Z run-prio: run control-1 start
+2026-12-11T05:07:19Z run-prio: run control-1 end
+2026-12-11T05:07:19Z run-prio: run quiet-1 start
+2026-12-11T05:08:24Z run-prio: run quiet-1 end
+2026-12-11T05:08:24Z run-prio: run prio-2 start
+2026-12-11T05:09:42Z run-prio: run prio-2 end
+2026-12-11T05:09:42Z run-prio: run control-2 start
+2026-12-11T05:11:00Z run-prio: run control-2 end
+2026-12-11T05:11:00Z run-prio: run quiet-2 start
+2026-12-11T05:12:05Z run-prio: run quiet-2 end
+2026-12-11T05:12:05Z run-prio: run prio-3 start
+2026-12-11T05:13:24Z run-prio: run prio-3 end
+2026-12-11T05:13:24Z run-prio: run control-3 start
+2026-12-11T05:15:36Z run-prio: run control-3 end
+2026-12-11T05:15:36Z run-prio: run quiet-3 start
+2026-12-11T05:16:41Z run-prio: run quiet-3 end
+2026-12-11T05:16:44Z run-prio: temporary files removed, qemu stopped

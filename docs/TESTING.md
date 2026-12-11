@@ -246,6 +246,8 @@ Notes:
 | Control run | the same with `gauge-pub` and `gauge-sub` at priority 8, to show that the priorities are what matters; reported as Stele's own counts for both runs |
 | Caveats | under QEMU TCG, host scheduling dominates timing; the run conditions (KVM or TCG, host CPU count) are recorded with the result |
 
+Status (2026-12-11, QNX 8.0 x86_64 under QEMU TCG, 8 host CPUs, 2 guest CPUs): run with `tests/conformance/run-prio.sh`, three interleaved rounds of prio, control and a no-flood run, with one and with two flood writers; logs and `results.csv` in [evidence/priority/](evidence/priority/). **The pass criteria were not met** (missed updates and updates later than 20 ms occurred in every set, including the run without a flood), and the priority run was not better than the control. Implemented differently from the table above: one program `demo/flood/gauge` (`pub` and `sub` modes, publisher at 20 and subscriber at 21, written values `kph` and `seq`), and `flood` takes a duration. The count of a second source is the publisher's own count and the final `seq` read back from the object; the journal or event stream was not used. Not run: KVM, hardware.
+
 This test measures how Stele's own programs behave. It is not a benchmark of QNX, and no comparison with other systems is made or published.
 
 ## 8. Fuzzing

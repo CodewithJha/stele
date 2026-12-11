@@ -164,9 +164,9 @@ PRIO = os.path.join(ROOT, "docs", "evidence", "priority")
 PRIO_MODES = (("quiet", "no flood, 20/21", TEAL), ("prio", "flood 8, gauge 20/21", AMBER), ("control", "all at 8", OFF))
 
 
-def chart_priority():
+def chart_priority(sub, flooders):
     """Max gap between two gauge updates per run, from results.csv. Returns None without data."""
-    path = os.path.join(PRIO, "results.csv")
+    path = os.path.join(PRIO, sub, "results.csv")
     if not os.path.exists(path):
         return None
     with open(path, newline="") as fh:
@@ -174,8 +174,8 @@ def chart_priority():
     if not rows:
         return None
     top_ms = max(int(r["sub_max_gap_us"]) for r in rows) / 1000.0
-    c = Chart("Priority demo: longest gap between gauge updates", "max gap (ms)", nice_max(max(top_ms, 25)),
-              "docs/evidence/priority/results.csv (column sub_max_gap_us, one dot per run)",
+    c = Chart("Priority demo, %d flood writer%s: longest gap between gauge updates" % (flooders, "" if flooders == 1 else "s"), "max gap (ms)", nice_max(max(top_ms, 25)),
+              "docs/evidence/priority/%s/results.csv (column sub_max_gap_us, one dot per run)" % sub,
               "QEMU software emulation: absolute times are not representative of hardware. Updates are due every 10 ms.")
     c.axes = lambda: _prio_axes(c)
     y20 = c.y(20)
@@ -206,11 +206,13 @@ def _prio_axes(c):
 
 def main():
     os.makedirs(OUT, exist_ok=True)
-    pc = chart_priority()
-    if pc:
-        with open(os.path.join(OUT, "priority-max-gap.svg"), "w") as f:
-            f.write(pc.svg())
-        print("wrote", os.path.relpath(os.path.join(OUT, "priority-max-gap.svg"), ROOT))
+    for sub, n in (("flood1", 1), ("flood2", 2)):
+        pc = chart_priority(sub, n)
+        if pc:
+            name = "priority-max-gap-%s.svg" % sub
+            with open(os.path.join(OUT, name), "w") as f:
+                f.write(pc.svg())
+            print("wrote", os.path.relpath(os.path.join(OUT, name), ROOT))
     g, h = load("guest-soak.csv"), load("host-soak.csv")
     if not g or not h:
         sys.exit("missing docs/evidence/soak/guest-soak.csv or host-soak.csv")
