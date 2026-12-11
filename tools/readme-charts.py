@@ -23,8 +23,8 @@ W, H = 900, 380
 L, R, T, B = 78, 24, 64, 86
 
 
-def load(name):
-    path = os.path.join(EVID, name)
+def load(name, sub="soak"):
+    path = os.path.join(os.path.dirname(EVID), sub, name)
     if not os.path.exists(path):
         return None
     with open(path, newline="") as f:
@@ -60,6 +60,7 @@ class Chart:
         self.source, self.note = source, note
         self.body = []
         self.xmax = 3.0
+        self.ticks = (0, 0.5, 1, 1.5, 2, 2.5, 3)
 
     def x(self, hours):
         return L + (W - L - R) * hours / self.xmax
@@ -77,7 +78,7 @@ class Chart:
             y = self.y(v)
             a.append('<line x1="%d" x2="%d" y1="%.1f" y2="%.1f" stroke="#3a424a" stroke-width="1"/>' % (L, W - R, y, y))
             a.append('<text x="%d" y="%.1f" text-anchor="end" font-family="%s" font-size="11" fill="%s">%s</text>' % (L - 8, y + 4, MONO, SAND, fmt(v)))
-        for h in (0, 0.5, 1, 1.5, 2, 2.5, 3):
+        for h in self.ticks:
             x = self.x(h)
             a.append('<line x1="%.1f" x2="%.1f" y1="%d" y2="%d" stroke="#3a424a" stroke-width="1"/>' % (x, x, H - B, H - B + 4))
             a.append('<text x="%.1f" y="%d" text-anchor="middle" font-family="%s" font-size="11" fill="%s">%g</text>' % (x, H - B + 18, MONO, SAND, h))
@@ -147,6 +148,25 @@ def chart_memory(rows, name, file_, color, what):
     c.line(rows, "rss_kb", color)
     late = [r["rss_kb"] for r in rows if r["elapsed_s"] >= 3600]
     c.add('<text x="%.1f" y="%d" font-family="%s" font-size="12" fill="%s">after 1 h: min %s, max %s KiB, spread %.2f %% (limit 5 %%)</text>' % (c.x(1) + 8, T + 20, MONO, AMBER, format(min(late), ","), format(max(late), ","), 100 * sp))
+    return c
+
+
+def chart_memory_threads(rows, name, file_, color):
+    """The 1 hour guest run: memory and the thread count on the same time axis."""
+    top = nice_max(max(r["rss_kb"] for r in rows))
+    c = Chart("Memory and threads, %s, 1 hour run" % name, "KiB (MAP_PRIVATE, procfs)", top,
+              "docs/evidence/soak-1h/%s (columns rss_kb, threads)" % file_,
+              "Orange line: memory. Dots: samples with more threads than the usual count. Every dot sits on a memory peak.")
+    c.xmax = 1.0
+    c.ticks = (0, 0.25, 0.5, 0.75, 1)
+    c.line(rows, "rss_kb", color)
+    usual = max(set(r["threads"] for r in rows), key=lambda t: sum(1 for r in rows if r["threads"] == t))
+    n = 0
+    for r in rows:
+        if r["threads"] > usual:
+            n += 1
+            c.add('<circle cx="%.1f" cy="%.1f" r="3" fill="%s" stroke="%s"/>' % (c.x(r["elapsed_s"] / 3600.0), c.y(r["rss_kb"]), OFF, color))
+    c.add('<text x="%d" y="%d" font-family="%s" font-size="12" fill="%s">usual thread count %d; %d of %d samples above it; max %s KiB, min %s KiB</text>' % (L + 12, T + 22, MONO, OFF, usual, n, len(rows), format(max(r["rss_kb"] for r in rows), ","), format(min(r["rss_kb"] for r in rows), ",")))
     return c
 
 
@@ -224,6 +244,9 @@ def main():
         "soak-memory-host.svg": chart_memory(h, "Linux host (core in-process)", "host-soak.csv", TEAL, "resident, whole soak process"),
         "soak-clean.svg": chart_clean(g, h),
     }
+    g1 = load("guest-soak.csv", "soak-1h")
+    if g1:
+        charts["soak1h-memory-threads-guest.svg"] = chart_memory_threads(g1, "QNX 8.0 guest (steled)", "guest-soak.csv", AMBER)
     for name, c in charts.items():
         with open(os.path.join(OUT, name), "w") as f:
             f.write(c.svg())

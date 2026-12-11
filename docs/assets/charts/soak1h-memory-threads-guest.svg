@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 380" width="900" height="380" role="img" aria-label="Memory and threads, QNX 8.0 guest (steled), 1 hour run">
+<title>Memory and threads, QNX 8.0 guest (steled), 1 hour run</title>
+<rect width="900" height="380" rx="10" fill="#1d2125"/>
+<rect x="78" y="64" width="798" height="230" fill="#262c32"/>
+<text x="24" y="34" font-family="Georgia, 'Times New Roman', serif" font-size="19" letter-spacing="1.5" fill="#c9b38a">Memory and threads, QNX 8.0 guest (steled), 1 hour run</text>
+<line x1="78" x2="876" y1="294.0" y2="294.0" stroke="#3a424a" stroke-width="1"/>
+<text x="70" y="298.0" text-anchor="end" font-family="'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="11" fill="#c9b38a">0</text>
+<line x1="78" x2="876" y1="248.0" y2="248.0" stroke="#3a424a" stroke-width="1"/>
+<text x="70" y="252.0" text-anchor="end" font-family="'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="11" fill="#c9b38a">4 k</text>
+<line x1="78" x2="876" y1="202.0" y2="202.0" stroke="#3a424a" stroke-width="1"/>
+<text x="70" y="206.0" text-anchor="end" font-family="'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="11" fill="#c9b38a">8 k</text>
+<line x1="78" x2="876" y1="156.0" y2="156.0" stroke="#3a424a" stroke-width="1"/>
+<text x="70" y="160.0" text-anchor="end" font-family="'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="11" fill="#c9b38a">12 k</text>
+<line x1="78" x2="876" y1="110.0" y2="110.0" stroke="#3a424a" stroke-width="1"/>
+<text x="70" y="114.0" text-anchor="end" font-family="'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="11" fill="#c9b38a">16 k</text>
+<line x1="78" x2="876" y1="64.0" y2="64.0" stroke="#3a424a" stroke-width="1"/>
+<text x="70" y="68.0" text-anchor="end" font-family="'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="11" fill="#c9b38a">20 k</text>
+<line x1="78.0" x2="78.0" y1="294" y2="298" stroke="#3a424a" stroke-width="1"/>
+<text x="78.0" y="312" text-anchor="middle" font-family="'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="11" fill="#c9b38a">0</text>
+<line x1="277.5" x2="277.5" y1="294" y2="298" stroke="#3a424a" stroke-width="1"/>
+<text x="277.5" y="312" text-anchor="middle" font-family="'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="11" fill="#c9b38a">0.25</text>
+<line x1="477.0" x2="477.0" y1="294" y2="298" stroke="#3a424a" stroke-width="1"/>
+<text x="477.0" y="312" text-anchor="middle" font-family="'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="11" fill="#c9b38a">0.5</text>
+<line x1="676.5" x2="676.5" y1="294" y2="298" stroke="#3a424a" stroke-width="1"/>
+<text x="676.5" y="312" text-anchor="middle" font-family="'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="11" fill="#c9b38a">0.75</text>
+<line x1="876.0" x2="876.0" y1="294" y2="298" stroke="#3a424a" stroke-width="1"/>
+<text x="876.0" y="312" text-anchor="middle" font-family="'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="11" fill="#c9b38a">1</text>
+<text x="477" y="330" text-anchor="middle" font-family="'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="11" fill="#c9b38a">elapsed time (hours)</text>
+<text transform="translate(16 179) rotate(-90)" text-anchor="middle" font-family="'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="11" fill="#c9b38a">KiB (MAP_PRIVATE, procfs)</text>
+<polyline points="78.0,116.2 84.7,150.1 91.3,150.1 98.0,150.1 104.6,150.1 111.2,150.1 117.9,150.1 124.6,150.1 131.2,150.1 137.8,150.1 144.5,150.1 151.1,150.1 157.8,150.1 164.4,150.1 171.1,150.1 177.8,150.1 184.4,150.1 191.1,147.1 197.7,150.1 204.3,150.1 211.0,144.2 217.6,150.1 224.3,149.3 231.0,149.3 237.6,149.3 244.2,149.3 250.9,149.3 257.6,149.3 264.2,149.3 270.9,149.3 277.5,149.3 284.2,149.3 290.8,149.3 297.5,149.3 304.1,149.3 310.8,149.3 317.4,149.3 324.1,149.3 330.7,149.3 337.4,149.3 344.0,149.3 350.7,149.3 357.3,149.3 363.9,149.3 370.6,149.3 377.2,149.3 383.9,149.3 390.6,149.3 397.2,149.3 403.8,149.3 410.5,149.3 417.1,149.3 423.8,149.3 430.4,149.3 437.1,149.3 443.8,149.3 450.4,149.3 457.0,149.3 463.7,149.3 470.3,149.3 477.0,149.3 483.6,149.3 490.3,149.3 497.0,149.3 503.6,149.3 510.2,149.3 516.9,149.3 523.5,149.3 530.2,149.3 536.8,149.3 543.5,149.3 550.2,149.3 556.8,149.3 563.4,149.3 570.1,143.4 576.8,149.3 583.4,149.3 590.1,149.3 596.7,149.3 603.4,149.3 610.0,149.3 616.7,149.3 623.3,149.3 629.9,149.3 636.6,149.3 643.2,149.3 649.9,149.3 656.5,149.3 663.2,149.3 669.9,149.3 676.5,149.3 683.1,149.3 689.8,149.3 696.5,149.3 703.1,149.3 709.8,149.3 716.4,149.3 723.1,149.3 729.7,149.3 736.3,149.3 743.0,149.3 749.6,149.3 756.3,149.3 762.9,140.5 769.6,149.3 776.2,149.3 782.9,149.3 789.6,149.3 796.2,149.3 802.9,149.3 809.5,149.3 816.2,149.3 822.8,149.3 829.4,146.4 836.1,149.3 842.8,149.3 849.4,149.3 856.0,149.3 862.7,149.3 869.4,149.3 876.0,149.3 876.2,149.3" fill="none" stroke="#f2a93b" stroke-width="1.8" stroke-linejoin="round"/>
+<circle cx="78.0" cy="116.2" r="3" fill="#ece7dc" stroke="#f2a93b"/>
+<circle cx="191.1" cy="147.1" r="3" fill="#ece7dc" stroke="#f2a93b"/>
+<circle cx="211.0" cy="144.2" r="3" fill="#ece7dc" stroke="#f2a93b"/>
+<circle cx="570.1" cy="143.4" r="3" fill="#ece7dc" stroke="#f2a93b"/>
+<circle cx="762.9" cy="140.5" r="3" fill="#ece7dc" stroke="#f2a93b"/>
+<circle cx="829.4" cy="146.4" r="3" fill="#ece7dc" stroke="#f2a93b"/>
+<text x="90" y="86" font-family="'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="12" fill="#ece7dc">usual thread count 7; 6 of 122 samples above it; max 15,460 KiB, min 12,516 KiB</text>
+<text x="24" y="356" font-family="'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#8a8374">source: docs/evidence/soak-1h/guest-soak.csv (columns rss_kb, threads)</text>
+<text x="24" y="370" font-family="'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#8a8374">Orange line: memory. Dots: samples with more threads than the usual count. Every dot sits on a memory peak.</text>
+</svg>
