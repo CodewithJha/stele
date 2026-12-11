@@ -1,0 +1,1 @@
+ASAN_OPTIONS=detect_leaks=1 build/asan/bin/soak --backend core --persist DIR --duration 600 --sample 10 --rate 60 --sync always --compact-every 30 ; no ASan or LeakSanitizer report on stdout or stderr (asan-leak.out holds only the summary), compactions 19
