@@ -78,13 +78,13 @@ cd stele
 make host sim test
 ```
 
-Expected last line (from a fresh run on 2026-12-07; the count changes as tests are added):
+Expected last line (from a fresh run on 2026-12-11; the count changes as tests are added):
 
 ```text
-TOTAL tests run 182  passed 179  failed 0  skipped 3
+TOTAL tests run 224  passed 221  failed 0  skipped 3
 ```
 
-The 3 skipped tests are T-PER-017 and T-PER-018 (target only) and T-BRG-032 (needs a real Mosquitto broker, not installed on the test host).
+The 3 skipped tests are T-PER-017 and T-PER-018 (target only) and T-BRG-032 (needs a real Mosquitto broker, not installed on the test host). If your host has no `make`, install GNU make first.
 
 ### TARGET
 
@@ -143,7 +143,7 @@ There is no real `/pps` on the host. The simulator runs the HVAC scenario agains
 1. Run the simulator for 12 virtual seconds and write the event stream and a recording:
 
 ```sh
-build/host/bin/stele-sim hvac --seed 7 --duration 12 \\
+build/host/bin/stele-sim hvac --seed 7 --duration 12 \
     --events file:/tmp/hvac-events.jsonl --record /tmp/hvac.stelerec
 ```
 
@@ -254,7 +254,7 @@ The simulator can use Stele's real journal and drop the in-memory tree halfway, 
 1. Run it:
 
 ```sh
-build/host/bin/stele-sim hvac --seed 7 --duration 20 --persist /tmp/stele-state --crash \\
+build/host/bin/stele-sim hvac --seed 7 --duration 20 --persist /tmp/stele-state --crash \
     --events file:/tmp/crash-events.jsonl
 ```
 

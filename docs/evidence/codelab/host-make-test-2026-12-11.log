@@ -1,0 +1,38 @@
+# make host sim test on 2026-12-11, GNU make 4.4.1, gcc 14, commit c65d994; compiler lines removed
+ar rcs build/host/libstelecore.a build/host/obj/attr.o build/host/obj/delta.o build/host/obj/events.o build/host/obj/events_sink.o build/host/obj/journal.o build/host/obj/opts.o build/host/obj/tree.o build/host/obj/util.o
+ar rcs build/host/libstelesim.a build/host/obj/sim_sim.o
+ar rcs build/host/libstelereplay.a build/host/obj/rpl_jsonv.o build/host/obj/rpl_rec.o build/host/obj/rpl_record.o build/host/obj/rpl_replay.o
+ar rcs build/host/libstelebridge.a build/host/obj/brg_bridge.o build/host/obj/brg_config.o build/host/obj/brg_events_out.o build/host/obj/brg_json.o build/host/obj/brg_mqtt.o build/host/obj/brg_net_tcp.o build/host/obj/brg_pps_mem.o build/host/obj/brg_pps_posix.o
+test_attr                run    3  pass    3  fail   0  skip   0  exit 0
+test_delta               run    8  pass    8  fail   0  skip   0  exit 0
+test_journal             run    1  pass    1  fail   0  skip   0  exit 0
+test_opts                run    2  pass    2  fail   0  skip   0  exit 0
+test_tree                run    3  pass    3  fail   0  skip   0  exit 0
+test_fz_attr             run    1  pass    1  fail   0  skip   0  exit 0
+test_fz_bridge_config    run    1  pass    1  fail   0  skip   0  exit 0
+test_fz_bridge_json      run    1  pass    1  fail   0  skip   0  exit 0
+test_fz_bridge_stream    run    1  pass    1  fail   0  skip   0  exit 0
+test_fz_journal          run    2  pass    2  fail   0  skip   0  exit 0
+test_fz_mqtt             run    1  pass    1  fail   0  skip   0  exit 0
+test_fz_opts             run    1  pass    1  fail   0  skip   0  exit 0
+test_fz_replay           run    1  pass    1  fail   0  skip   0  exit 0
+test_fz_tree             run    1  pass    1  fail   0  skip   0  exit 0
+test_persist             run   20  pass   18  fail   0  skip   2  exit 0
+test_powercut            run    7  pass    7  fail   0  skip   0  exit 0
+test_brg_cli             run    3  pass    3  fail   0  skip   0  exit 0
+test_brg_codec           run    9  pass    9  fail   0  skip   0  exit 0
+test_brg_config          run   10  pass   10  fail   0  skip   0  exit 0
+test_brg_json            run    3  pass    3  fail   0  skip   0  exit 0
+test_brg_outbound        run    9  pass    9  fail   0  skip   0  exit 0
+test_brg_pps             run    5  pass    5  fail   0  skip   0  exit 0
+test_brg_session         run   16  pass   16  fail   0  skip   0  exit 0
+test_events              run    6  pass    6  fail   0  skip   0  exit 0
+test_replay              run    9  pass    9  fail   0  skip   0  exit 0
+test_sim                 run    5  pass    5  fail   0  skip   0  exit 0
+test_bridge_events       run   15  pass   15  fail   0  skip   0  exit 0
+test_bridge_mosquitto    run    1  pass    0  fail   0  skip   1  exit 0
+test_events_schema       run   10  pass   10  fail   0  skip   0  exit 0
+test_inspect_server      run   54  pass   54  fail   0  skip   0  exit 0
+test_sample_data         run    7  pass    7  fail   0  skip   0  exit 0
+test_soak                run    8  pass    8  fail   0  skip   0  exit 0
+TOTAL tests run 224  passed 221  failed 0  skipped 3
