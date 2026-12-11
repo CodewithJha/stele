@@ -6,7 +6,7 @@
 #   control  flood, publisher and subscriber all at 8              (control run)
 #   quiet    publisher 20 and subscriber 21, no flood              (reference for the run's own jitter)
 # Env: DURATION (s of gauge traffic, default 60; 100 updates per second), WARM (s the flood runs
-# alone first, default 10), FLOODPRIO (8), PUBPRIO (20), SUBPRIO (21).
+# alone first, default 10), FLOODPRIO (8), PUBPRIO (20), SUBPRIO (21), FLOODERS (flood processes, default 1).
 MODE=${1:-prio}
 OUT=${2:-/tmp/prio-out}
 DURATION=${DURATION:-60}
@@ -14,6 +14,7 @@ WARM=${WARM:-10}
 FP=${FLOODPRIO:-8}
 PP=${PUBPRIO:-20}
 SP=${SUBPRIO:-21}
+FLOODERS=${FLOODERS:-1}
 case $MODE in
 prio) ;;
 control) PP=$FP; SP=$FP ;;
@@ -30,13 +31,18 @@ GAUGE=demo-flood-gauge
     echo "mode $MODE"
     echo "date $(date -u +%Y-%m-%dT%H:%M:%SZ)"
     echo "duration_s $DURATION warm_s $WARM"
-    echo "prio flood $FP pub $PP sub $SP"
+    echo "prio flood $FP pub $PP sub $SP flooders $FLOODERS"
     echo "uname $(uname -a)"
 } > "$P.conditions"
 rm -f /pps/demo/gauge/speed /pps/demo/flood/bulk 2>/dev/null
 if [ "$MODE" != quiet ]; then
-    $FLOOD $((WARM + DURATION + 4)) "$FP" 4096 > "$P.flood.log" 2>&1 &
-    FPID=$!
+    FPIDS=
+    n=1
+    while [ $n -le "$FLOODERS" ]; do
+        $FLOOD $((WARM + DURATION + 4)) "$FP" 4096 > "$P.flood$n.log" 2>&1 &
+        FPIDS="$FPIDS $!"
+        n=$((n + 1))
+    done
     sleep "$WARM"
 fi
 $GAUGE sub "$COUNT" "$SP" "$P.csv" > "$P.sub.log" 2>&1 &
@@ -49,7 +55,7 @@ wait $SPID
 FINAL=$(cat /pps/demo/gauge/speed 2>/dev/null | grep '^seq' )
 echo "final object value after run: $FINAL" > "$P.final"
 if [ "$MODE" != quiet ]; then
-    wait $FPID
+    wait $FPIDS
 fi
 echo done > "$P.state"
 cat "$P.pub.log" "$P.sub.log"

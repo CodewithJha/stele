@@ -160,11 +160,60 @@ def chart_clean(g, h):
     return c
 
 
+PRIO = os.path.join(ROOT, "docs", "evidence", "priority")
+PRIO_MODES = (("quiet", "no flood, 20/21", TEAL), ("prio", "flood 8, gauge 20/21", AMBER), ("control", "all at 8", OFF))
+
+
+def chart_priority():
+    """Max gap between two gauge updates per run, from results.csv. Returns None without data."""
+    path = os.path.join(PRIO, "results.csv")
+    if not os.path.exists(path):
+        return None
+    with open(path, newline="") as fh:
+        rows = [r for r in csv.DictReader(fh) if r["sub_max_gap_us"]]
+    if not rows:
+        return None
+    top_ms = max(int(r["sub_max_gap_us"]) for r in rows) / 1000.0
+    c = Chart("Priority demo: longest gap between gauge updates", "max gap (ms)", nice_max(max(top_ms, 25)),
+              "docs/evidence/priority/results.csv (column sub_max_gap_us, one dot per run)",
+              "QEMU software emulation: absolute times are not representative of hardware. Updates are due every 10 ms.")
+    c.axes = lambda: _prio_axes(c)
+    y20 = c.y(20)
+    c.add('<line x1="%d" x2="%d" y1="%.1f" y2="%.1f" stroke="%s" stroke-dasharray="5 4"/>' % (L, W - R, y20, y20, DIM))
+    c.add('<text x="%d" y="%.1f" text-anchor="end" font-family="%s" font-size="11" fill="%s">20 ms limit</text>' % (W - R - 6, y20 - 5, MONO, DIM))
+    slot = (W - L - R) / float(len(PRIO_MODES))
+    for i, (mode, label, color) in enumerate(PRIO_MODES):
+        mine = [int(r["sub_max_gap_us"]) / 1000.0 for r in rows if r["mode"] == mode]
+        cx = L + slot * (i + 0.5)
+        for j, v in enumerate(mine):
+            x = cx + (j - (len(mine) - 1) / 2.0) * 22
+            c.add('<circle cx="%.1f" cy="%.1f" r="6" fill="%s" stroke="%s"/>' % (x, c.y(v), color, BG))
+            c.add('<text x="%.1f" y="%.1f" text-anchor="middle" font-family="%s" font-size="10" fill="%s">%.1f</text>' % (x, c.y(v) - 10, MONO, color, v))
+        c.add('<text x="%.1f" y="%d" text-anchor="middle" font-family="%s" font-size="12" fill="%s">%s</text>' % (cx, H - B + 20, MONO, color, esc(label)))
+    return c
+
+
+def _prio_axes(c):
+    a = []
+    for i in range(6):
+        v = c.ymax * i / 5
+        y = c.y(v)
+        a.append('<line x1="%d" x2="%d" y1="%.1f" y2="%.1f" stroke="#3a424a" stroke-width="1"/>' % (L, W - R, y, y))
+        a.append('<text x="%d" y="%.1f" text-anchor="end" font-family="%s" font-size="11" fill="%s">%s</text>' % (L - 8, y + 4, MONO, SAND, fmt(v)))
+    a.append('<text transform="translate(16 %d) rotate(-90)" text-anchor="middle" font-family="%s" font-size="11" fill="%s">%s</text>' % ((T + H - B) // 2, MONO, SAND, esc(c.ylabel)))
+    return "\n".join(a)
+
+
 def main():
+    os.makedirs(OUT, exist_ok=True)
+    pc = chart_priority()
+    if pc:
+        with open(os.path.join(OUT, "priority-max-gap.svg"), "w") as f:
+            f.write(pc.svg())
+        print("wrote", os.path.relpath(os.path.join(OUT, "priority-max-gap.svg"), ROOT))
     g, h = load("guest-soak.csv"), load("host-soak.csv")
     if not g or not h:
         sys.exit("missing docs/evidence/soak/guest-soak.csv or host-soak.csv")
-    os.makedirs(OUT, exist_ok=True)
     charts = {
         "soak-acked-writes.svg": chart_writes(g, h),
         "soak-journal-guest.svg": chart_journal(g, "QNX 8.0 guest (steled)", "guest-soak.csv", AMBER),
