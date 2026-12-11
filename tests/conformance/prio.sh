@@ -1,7 +1,7 @@
 #!/bin/sh
 # T-PRIO-001 on the QNX guest. Needs steled running on /pps and the demo programs on PATH
 # (demo-flood-flood, demo-flood-gauge; qnx/build-image.sh puts them in /system/bin).
-# Usage: sh prio.sh MODE [OUTDIR]
+# Usage: sh prio.sh MODE [OUTDIR [TAG]]   (files are OUTDIR/TAG.*, TAG defaults to MODE)
 #   prio     flood at 8, gauge publisher at 20, subscriber at 21   (the test)
 #   control  flood, publisher and subscriber all at 8              (control run)
 #   quiet    publisher 20 and subscriber 21, no flood              (reference for the run's own jitter)
@@ -22,7 +22,7 @@ quiet) ;;
 esac
 COUNT=$((DURATION * 100))
 mkdir -p "$OUT"
-P="$OUT/$MODE"
+P="$OUT/${3:-$MODE}"
 rm -f "$P".*
 FLOOD=demo-flood-flood
 GAUGE=demo-flood-gauge
@@ -32,7 +32,6 @@ GAUGE=demo-flood-gauge
     echo "duration_s $DURATION warm_s $WARM"
     echo "prio flood $FP pub $PP sub $SP"
     echo "uname $(uname -a)"
-    echo "steled $(pidin -p steled -f a | wc -l) pidin lines"
 } > "$P.conditions"
 rm -f /pps/demo/gauge/speed /pps/demo/flood/bulk 2>/dev/null
 if [ "$MODE" != quiet ]; then

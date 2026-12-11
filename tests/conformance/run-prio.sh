@@ -1,8 +1,8 @@
 #!/bin/bash
 # Host driver for T-PRIO-001: builds the QNX binaries and an image, boots it with qnx/run-qemu.sh,
 # runs tests/conformance/prio.sh on the guest in each mode, copies the logs and CSVs to OUT and
-# stops QEMU. Run it detached; it takes about 3 x (DURATION + WARM + 30) s plus boot.
-# Env: DURATION=60 WARM=10 MODES="prio control quiet" OUT=docs/evidence/priority SSH_PORT=2241
+# stops QEMU. Run it detached; it takes about REPEAT x 3 x (DURATION + WARM + 30) s plus boot.
+# Env: DURATION=60 WARM=10 REPEAT=3 (rounds; modes are interleaved) MODES="prio control quiet" OUT=docs/evidence/priority SSH_PORT=2241
 #      SDP=$HOME/qnx800 KEY=$HOME/.ssh/stele_vm_key
 set -u
 HERE=$(cd "$(dirname "$0")/../.." && pwd)
@@ -10,6 +10,7 @@ cd "$HERE" || exit 1
 DURATION=${DURATION:-60}
 WARM=${WARM:-10}
 MODES=${MODES:-prio control quiet}
+REPEAT=${REPEAT:-3}
 OUT=${OUT:-docs/evidence/priority}
 SSH_PORT=${SSH_PORT:-2241}
 SDP=${SDP:-$HOME/qnx800}
@@ -44,17 +45,22 @@ until ssh_g true 2>/dev/null; do
 done
 ssh_g 'waitfor /pps 30'
 scp $SSHO -P "$SSH_PORT" tests/conformance/prio.sh root@127.0.0.1:/tmp/ > /dev/null 2>&1
-for m in $MODES; do
-    log "mode $m start"
-    ssh_g "DURATION=$DURATION WARM=$WARM sh /tmp/prio.sh $m /tmp/prio-out" > "$OUT/$m.run.txt" 2>&1
-    echo "exit $?" >> "$OUT/$m.run.txt"
-    for f in conditions flood.log pub.log sub.log csv final state; do
-        ssh_g "cat /tmp/prio-out/$m.$f" > "$OUT/$m.$f" 2>/dev/null || rm -f "$OUT/$m.$f"
+r=1
+while [ $r -le "$REPEAT" ]; do
+    for m in $MODES; do
+        t=$m-$r
+        log "run $t start"
+        ssh_g "DURATION=$DURATION WARM=$WARM sh /tmp/prio.sh $m /tmp/prio-out $t" > "$OUT/$t.run.txt" 2>&1
+        echo "exit $?" >> "$OUT/$t.run.txt"
+        for f in conditions flood.log pub.log sub.log csv final state; do
+            ssh_g "cat /tmp/prio-out/$t.$f" > "$OUT/$t.$f" 2>/dev/null || rm -f "$OUT/$t.$f"
+        done
+        log "run $t end"
     done
-    log "mode $m end"
+    r=$((r + 1))
 done
 {
-    echo "accel: $(head -n 1 "$TMP/qemu.out")"
+    head -n 1 "$TMP/qemu.out"
     echo "host cpus: $(nproc)"
     echo "qemu: $(qemu-system-x86_64 --version | head -n 1)"
     echo "guest smp 2, 1G (qnx/run-qemu.sh)"
