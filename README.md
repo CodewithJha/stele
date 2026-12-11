@@ -7,11 +7,12 @@
 </picture>
 
 **A persistent publish/subscribe service for QNX 8.0 that speaks the `/pps` file interface.**
+**A migration path for in-vehicle apps built on QNX 7.x PPS.**
 
 [![License](https://img.shields.io/badge/license-Apache--2.0-c9b38a?style=flat-square&labelColor=1d2125)](LICENSE)
 [![QNX](https://img.shields.io/badge/QNX-8.0%20(QEMU%20x86__64)-c9b38a?style=flat-square&labelColor=1d2125)](docs/BUILDING.md)
 [![Language](https://img.shields.io/badge/core-C11-c9b38a?style=flat-square&labelColor=1d2125)](src/)
-[![Host tests](https://img.shields.io/badge/host%20tests-240%20pass%2C%202%20skipped-c9b38a?style=flat-square&labelColor=1d2125)](docs/TESTING.md)
+[![Host tests](https://img.shields.io/badge/host%20tests-221%20pass%2C%203%20skipped-c9b38a?style=flat-square&labelColor=1d2125)](docs/evidence/codelab/host-make-test-2026-12-11.log)
 [![Guest conformance](https://img.shields.io/badge/QNX%20guest%20conformance-85%20of%2085-c9b38a?style=flat-square&labelColor=1d2125)](docs/evidence/target/conformance-opens.tap)
 
 </div>
@@ -22,6 +23,20 @@
 
 Stele is a from-scratch, open-source Persistent Publish/Subscribe service. It runs as a resource manager called `steled`, mounted at `/pps`, so applications written against the QNX 7.x PPS file interface can keep using `open()`, `read()` and `write()` on QNX 8.0. Around that core it adds a journal with crash recovery, a web inspector for developers, an MQTT bridge and a record/replay tool.
 
+**Category:** Automotive & Mobility. PPS is where infotainment, HMI, car apps and cluster settings kept their shared state on 7.x, and that is the code Stele keeps running. Low-level systems is a secondary fit: the product is a QNX resource manager.
+
+**Try it:** [follow the codelab](codelab/stele-codelab.md) to move a 7.1-style HVAC app onto QNX 8.0, kill the server and watch the state survive, then bridge it to MQTT. The host-only steps need no QNX.
+
+### Why not QPP?
+
+QNX open-sourced its [POSIX Publish Subscribe project (QPP)](https://github.com/qnx/qnx-posix-publish-subscribe) in June 2026 ([announcement](https://qnx.software/en/blog/2026/qnx-open-sources-the-posix-publish-subscribe-project)). QPP is also a file-based resource manager, but it solves a different problem.
+
+- **QPP is QNX's direction for new signal work.** It serves typed value, control and metadata files, can generate them from a COVESA VSS signal catalog, and comes with a signal framework (connectors for CAN or SOME/IP, adaptors for IVI or the cluster) and playback tooling. A team starting a new design should look at it first.
+- **Stele is for code that already exists.** It keeps the PPS model: objects with `name:encoding:value` attributes, merge on write, `?wait` and `?delta` reads, `.all` and `.notify`, and a persistent store that survives `kill -9`. A program that only calls `open`, `read` and `write` on `/pps` needs no code change. The 7.1-style demo apps in [demo/hvac](demo/hvac) run unchanged on 8.0; no real 7.1 product has been tried yet (see [Status and limits](#status-and-limits)). Moving that program to QPP means changing its data model, not just its paths.
+- **They can run side by side.** Stele and QPP are separate mount points. A one-way mirror from `/pps` into QPP value files is designed ([docs/BRIDGES.md](docs/BRIDGES.md) section 4) and is **not built yet**. The MQTT bridge is built.
+
+The QNX 8.0 discontinuation notice (below) is why the gap exists. Nothing here says one project is better than the other.
+
 The name: a stele is a carved stone slab that publicly records an inscription meant to last. Stele keeps published state the same way, so it is still there after a crash.
 
 > [!NOTE]
@@ -30,11 +45,15 @@ The name: a stele is a carved stone slab that publicly records an inscription me
 ## Contents
 
 - [The problem](#the-problem)
+- [Why not QPP?](#why-not-qpp)
+- [Who needs this](#who-needs-this)
+- [Why QNX](#why-qnx)
 - [What Stele is](#what-stele-is)
 - [A minute at the shell](#a-minute-at-the-shell)
 - [Architecture](#architecture)
 - [Evidence and testing](#evidence-and-testing)
 - [Quick start](#quick-start)
+- [Codelab](#codelab-move-a-71-pps-app-to-qnx-80)
 - [The Inspector](#the-inspector)
 - [MQTT bridge](#mqtt-bridge)
 - [Record and replay](#record-and-replay)
@@ -50,7 +69,27 @@ QNX 7.x shipped PPS, mounted at `/pps`. Car software uses it to share state: an 
 
 The QNX SDP 8.0 discontinuation notice lists PPS as discontinued, with MQTT, RabbitMQ and FastDDS as the suggested alternatives.[^notice] A search of the SDP 8.0 install used for this project found no `pps` binary, no `libpps` and no `pps.h` ([log](docs/evidence/day1/sdp-check.log)). That covers one install only.
 
-So an application that moves from 7.x to 8.0 loses its state bus. The suggested replacements are not file-based, so every publisher and subscriber has to be rewritten. Stele covers the gap in two steps: run the old applications unchanged against `steled`, then migrate piece by piece, with the bridge mirroring the same objects to MQTT.
+So an application that moves from 7.x to 8.0 loses its state bus. The three alternatives in the notice are network middleware with their own APIs, so every publisher and subscriber has to be rewritten. QNX has since open-sourced QPP, which is file-based, but it has a different data model (see [Why not QPP?](#why-not-qpp)), so a PPS code base still has to be reworked to use it. Stele covers the gap in two steps: run the old applications unchanged against `steled`, then migrate piece by piece, with the bridge mirroring the same objects to MQTT.
+
+### Who needs this
+
+A team that ships a product on QNX 7.x and builds on PPS: an infotainment head unit, an HMI or cluster process that stores its settings, a car app that reads vehicle state from a neighbour. Its code calls `open()` and `read()` on `/pps` in many places, and some of it may belong to suppliers who will not touch it. When that team moves the product to 8.0, the first question is whether it must stop and rewrite everything. With Stele it can bring the product up on 8.0 first, keep the existing programs, and replace them with MQTT or QPP clients one at a time, while the bridge keeps old and new programs looking at the same state. The saved work is the rewrite that would otherwise come before the first boot on 8.0. This repository gives no market-size or cost figures, because none were measured.
+
+## Why QNX
+
+Stele is built on QNX features, not just compiled for it. What it uses, and where:
+
+| QNX feature | How Stele uses it | Where |
+|---|---|---|
+| Resource manager framework | `steled` attaches `/pps` with `resmgr_attach()`, serves `open`, `read`, `write`, `close`, `stat`, `fsync` through `iofunc_*` handlers, and runs in a `thread_pool_create()` pool | [src/qnx/resmgr.c](src/qnx/resmgr.c), [src/qnx/main.c](src/qnx/main.c) |
+| Message passing, deferred `MsgReply` | A `?wait` read is not a parked thread. The handler returns `_RESMGR_NOREPLY` and keeps the receive ID; a later write replies to the blocked reader with `MsgReply()` (or `MsgError()`). A client that is signalled gets `EINTR` through the unblock pulse | `sr_read`, `sr_serve_waiter`, `sr_batch_flush`, `sr_unblock` in [src/qnx/resmgr.c](src/qnx/resmgr.c) |
+| `ionotify()`, `poll()`, `select()` | Waiting readers can also be watched with the standard notification calls | [src/qnx/notify.c](src/qnx/notify.c) |
+| Client priority and scheduling | The reader's priority is read from the message (`ctp->info.priority`). Worker threads use `SCHED_RR` with explicit priorities; the tree lock is a `PTHREAD_PRIO_INHERIT` mutex. A demo of priority behaviour under load has **not** been run (see below) | [src/qnx/main.c](src/qnx/main.c) |
+| Abilities and non-root operation | `steled` starts as root, keeps only `PATHSPACE` and `PUBLIC_CHANNEL`, locks the set with `procmgr_ability()`, then switches to uid 450. Checked with `pidin` on the guest | `drop_privileges` in [src/qnx/main.c](src/qnx/main.c), [step 4 of the codelab](docs/evidence/codelab/step4-steled.log) |
+| Security policy (`secpol`) | A compiled policy defines `stele_t`, allows it to attach only `/pps` and its subtree, and gives `stele_bridge_t` the right to connect to it. 7 of 7 policy tests pass on the guest | [qnx/secpol/stele.secpol](qnx/secpol/stele.secpol), [sec-secure.tap](docs/evidence/secpol/sec-secure.tap) |
+| Boot and image customisation | `mkqnximage` snippets put `steled` into the image and start it at boot as type `stele_t`, uid 450. A restart script brings it back after `kill -9` | [qnx/build-image.sh](qnx/build-image.sh), [qnx/stele-start.sh](qnx/stele-start.sh) |
+
+Why this suits QNX: a blocked reader costs a stored receive ID, not a thread, and clients reach the server through the same kernel message channel as any other file, with the server holding only the abilities it needs. The limits: all runs are under QEMU software emulation, so none of this says anything about timing, and the priority demo ([T-PRIO-001](https://github.com/CodewithJha/stele/issues?q=is%3Aissue+Priority+demo+T-PRIO-001)) is still open.
 
 ## What Stele is
 
@@ -185,7 +224,7 @@ Every result below is read from a file in the repository. Nothing here compares 
 
 | Suite | Where it runs | Result | Evidence |
 |---|---|---|---|
-| Host unit, persistence, power-cut model, bridge, replay, simulator, inspector tests (`make test`) | Linux | 242 run, 240 pass, 0 fail, 2 skipped | run for this README on the current tree; earlier counts in [docs/evidence/phaseh/](docs/evidence/phaseh/) |
+| Host unit, persistence, power-cut model, bridge, replay, simulator, inspector tests (`make test`) | Linux | 224 run, 221 pass, 0 fail, 3 skipped (2 need a QNX target, 1 needs Mosquitto) | [host-make-test-2026-12-11.log](docs/evidence/codelab/host-make-test-2026-12-11.log); earlier counts in [docs/evidence/phaseh/](docs/evidence/phaseh/) |
 | Conformance runner (`tests/conformance/run.sh`) | QNX 8.0 guest, QEMU | 85 of 85 TAP lines pass, 0 skipped | [conformance-opens.tap](docs/evidence/target/conformance-opens.tap) |
 | Limits (T-LIM) | guest | 10 of 10 | [lim-final.tap](docs/evidence/target/lim-final.tap) |
 | Replay against a real `/pps` (T-RPL) | guest | 6 of 6 | [rpl-final.tap](docs/evidence/target/rpl-final.tap) |
@@ -204,7 +243,7 @@ The kill-and-restart torture runs on the guest are in [docs/evidence/target/](do
 A driver wrote to, read from and churned objects for 10,800 s against `steled` on the QNX guest (QEMU, software emulation) and, separately, against the core in-process on Linux. Totals from [SOAK-RESULT.md](docs/evidence/soak/SOAK-RESULT.md): the guest run had 1,442,943 acknowledged writes and the host run 2,000,968. Both had 0 write errors, 0 read errors and 0 events lost, and both passed the final state check (54 objects). The guest `steled` kept the same process ID for the whole run.
 
 > [!WARNING]
-> The soak verdict is **not a clean pass**. The plan allowed at most 5 % memory spread after the first hour. The guest measured 21.37 % and the host 5.01 %. The charts show the recorded numbers as they are. The cause has not been investigated. The guest figure is the process manager's MAP_PRIVATE count, not a `pidin` RSS. The full plan was 8 hours with the bridge and demo apps; this run was 3 hours without them.
+> The soak verdict is **not a clean pass**. The plan allowed at most 5 % memory spread after the first hour. The guest measured 21.37 % and the host 5.01 %. The charts show the recorded numbers as they are. The cause is not known yet. It is tracked in an open issue, [Investigate the soak memory spread](https://github.com/CodewithJha/stele/issues?q=is%3Aissue+Investigate+the+soak+memory+spread), and the data to work from is committed. Until it is explained, treat Stele's long-run memory behaviour as unproven. The guest figure is the process manager's MAP_PRIVATE count, not a `pidin` RSS. The full plan was 8 hours with the bridge and demo apps; this run was 3 hours without them.
 
 <p align="center"><img src="docs/assets/charts/soak-acked-writes.svg" alt="Cumulative acknowledged writes over 3 hours, guest and host" width="860"></p>
 <p align="center"><img src="docs/assets/charts/soak-memory-guest.svg" alt="Guest memory over 3 hours, with the spread after the first hour" width="860"></p>
@@ -246,6 +285,19 @@ qnx/run-qemu.sh build/image 2222 &                        # keep the guest runni
 ```
 
 `steled` takes the mount point and persistence directory as options. The runs in the evidence use `steled -m /pps -p /var/stele -S group:50 -U 450:450`: mount at `/pps`, journal in `/var/stele`, group-commit fsync every 50 ms, run as uid 450 after start-up. [qnx/stele-start.sh](qnx/stele-start.sh) is the start-up loop used by the image.
+
+## Codelab: move a 7.1 PPS app to QNX 8.0
+
+[codelab/stele-codelab.md](codelab/stele-codelab.md) walks through the migration step by step:
+
+1. On a stock QNX 8.0 image, the 7.1-style HVAC apps fail at `open("/pps/...")`.
+2. Build Stele and run the host tests (no QNX needed for the host steps).
+3. Start `steled` as a non-root user and run the same apps unchanged.
+4. Kill the server with `SIGKILL`, let the start-up script restart it, and read the saved value.
+5. Mirror the state to MQTT, then move one consumer off PPS with an inbound MQTT write.
+6. Check your own code's `/pps` paths and options against the compatibility matrix.
+
+The host steps were re-run on 2026-12-11 and match the codelab text (test count in [host-make-test-2026-12-11.log](docs/evidence/codelab/host-make-test-2026-12-11.log)). The QNX guest steps are shown with output recorded on 2026-12-07 ([logs](docs/evidence/codelab/)); they were not re-run for this edit. The QPP step is not built. The MQTT steps use a small test broker; the bridge has separately passed its tests against Mosquitto 2.0.21.
 
 ## The Inspector
 
