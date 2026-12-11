@@ -401,12 +401,12 @@ static void sample(FILE *csv, double t0, long long *gens)
         *gens = gen;
     if (BE == &sk_core_backend)
         comp = sk_core_compactions();
-    fprintf(csv, "%.0f,%ld,%ld,%ld,%lld,%lld,%lld,%llu,%llu,%llu,%llu,%llu,%llu,%llu,%llu\n", now_s() - t0,
+    fprintf(csv, "%.0f,%ld,%ld,%ld,%lld,%lld,%lld,%llu,%llu,%llu,%llu,%llu,%llu,%llu,%llu,%ld,%ld\n", now_s() - t0,
             pr.rss_kb, pr.fds, pr.threads, j, s, tot, (unsigned long long)comp,
             (unsigned long long)atomic_load(&acked), (unsigned long long)atomic_load(&werr),
             (unsigned long long)atomic_load(&rerr), (unsigned long long)atomic_load(&lost),
             (unsigned long long)atomic_load(&sub_events), (unsigned long long)atomic_load(&reads_ok),
-            (unsigned long long)atomic_load(&wlog_bytes));
+            (unsigned long long)atomic_load(&wlog_bytes), pr.vm_kb, pr.maps);
     fflush(csv);
 }
 
@@ -566,7 +566,7 @@ int main(int argc, char **argv)
         perror("soak: output files");
         return 1;
     }
-    fputs("elapsed_s,rss_kb,fds,threads,journal_bytes,snapshot_bytes,persist_dir_bytes,compactions,acked_writes,write_errors,read_errors,events_lost,sub_reads,object_reads,wlog_bytes\n", csv);
+    fputs("elapsed_s,rss_kb,fds,threads,journal_bytes,snapshot_bytes,persist_dir_bytes,compactions,acked_writes,write_errors,read_errors,events_lost,sub_reads,object_reads,wlog_bytes,vm_kb,maps\n", csv);
     if (setup() != 0) {
         fputs("soak: setup failed\n", stderr);
         return 1;

@@ -41,7 +41,7 @@ static long count_dir(const char *path)
 
 void sk_proc_stats(const char *proc_cmd, long pid, sk_proc_t *out)
 {
-    out->rss_kb = out->fds = out->threads = -1;
+    out->rss_kb = out->fds = out->threads = out->vm_kb = out->maps = -1;
 #ifdef __QNXNTO__
     /* The process manager's figures: MAP_PRIVATE bytes (reported as rss_kb), open
      * connections to servers and files (fds) and threads. Only built for the guest. */
@@ -57,6 +57,24 @@ void sk_proc_stats(const char *proc_cmd, long pid, sk_proc_t *out)
                 out->rss_kb = (long)(info.private_mem / 1024);
                 out->fds = (long)info.num_fdcons;
                 out->threads = (long)info.num_threads;
+                /* Total size of all mappings. A transient buffer shows up as a rise that
+                 * goes away again; a leak does not go away. */
+                int n = 0;
+
+                if (devctl(fd, DCMD_PROC_MAPINFO, NULL, 0, &n) == 0 && n > 0) {
+                    procfs_mapinfo *mi = calloc((size_t)n + 16, sizeof *mi);
+                    int got = 0;
+
+                    if (mi && devctl(fd, DCMD_PROC_MAPINFO, mi, ((size_t)n + 16) * sizeof *mi, &got) == 0) {
+                        unsigned long long tot = 0;
+
+                        for (int i = 0; i < got; i++)
+                            tot += mi[i].size;
+                        out->vm_kb = (long)(tot / 1024);
+                        out->maps = got;
+                    }
+                    free(mi);
+                }
             }
             close(fd);
         }
@@ -89,6 +107,8 @@ void sk_proc_stats(const char *proc_cmd, long pid, sk_proc_t *out)
             while (fgets(line, sizeof line, f)) {
                 if (strncmp(line, "VmRSS:", 6) == 0)
                     out->rss_kb = atol(line + 6);
+                else if (strncmp(line, "VmSize:", 7) == 0)
+                    out->vm_kb = atol(line + 7);
                 else if (strncmp(line, "Threads:", 8) == 0)
                     out->threads = atol(line + 8);
             }

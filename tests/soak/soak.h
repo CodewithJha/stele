@@ -54,6 +54,7 @@ uint64_t sk_core_compactions(void);
 /* sample.c: process and disk figures for the CSV */
 typedef struct sk_proc {
     long rss_kb, fds, threads;   /* -1 when not available */
+    long vm_kb, maps;            /* total mapped size and number of mappings, -1 when not available */
 } sk_proc_t;
 /* proc_cmd: shell command that prints "rss_kb fds threads" (QNX guest); else
  * /proc/<pid> (pid 0: this process). */
