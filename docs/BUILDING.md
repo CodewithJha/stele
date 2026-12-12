@@ -109,7 +109,7 @@ make fuzz-check      # replays the committed fuzz seeds and regression inputs on
 make clean           # removes build/
 ```
 
-`make test` and `make asan` print one count line per test program and a `TOTAL tests run ...` line. On the last fresh run (gcc) the total was 222 tests, 220 passed, 0 failed, 2 skipped: T-PER-017 and T-PER-018 need the QNX target. T-BRG-032 needs a `mosquitto` binary (with `mosquitto_sub` and `mosquitto_pub`; `/usr/sbin` is searched too) and is skipped without one; it starts its own broker from `tests/support/mosquitto-test.conf` on a free loopback port and stops it again.
+`make test` and `make asan` print one count line per test program and a `TOTAL tests run ...` line. On the last fresh run (gcc, 2026-12-12, [host-make-test.log](evidence/recheck/host-make-test.log)) the total was 291 tests, 288 passed, 0 failed, 3 skipped: T-PER-017 and T-PER-018 need the QNX target. T-BRG-032 needs a `mosquitto` binary (with `mosquitto_sub` and `mosquitto_pub`; `/usr/sbin` is searched too) and is skipped without one; it starts its own broker from `tests/support/mosquitto-test.conf` on a free loopback port and stops it again.
 
 Compiler flags for every C file: `-std=c11 -Wall -Wextra -Werror -O2`, plus `-g` for test builds. The core compiles without warnings with gcc and with clang (NFR-10 in [PRD.md](PRD.md)); `make CC=clang host test` was run.
 

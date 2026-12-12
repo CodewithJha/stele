@@ -1,6 +1,6 @@
 # Evidence
 
-This folder will hold raw output from real runs of Stele on QNX SDP 8.0 (QEMU x86_64) and on the Linux host. **Existing logs: the SDP check (`day1/sdp-check.log`), QNX guest runs (`day2/`, `target/`), host runs (`day1/host-tests.tap`, `day1/pc-001-truncation.tap`, `day3/clean-clone-host.log`, `codelab/host-steps.log`) and the screenshots in `ui/`. The QNX runs are on QEMU x86_64 with TCG.** Every claim in the README, the Devpost text and the video that says something works must point to a file here.
+This folder holds raw output from real runs of Stele on QNX SDP 8.0 (QEMU x86_64) and on the Linux host. **Existing logs: the SDP check (`day1/sdp-check.log`), QNX guest runs (`day2/`, `target/`), host runs (`day1/host-tests.tap`, `day1/pc-001-truncation.tap`, `day3/clean-clone-host.log`, `codelab/host-steps.log`) and the screenshots in `ui/`. The QNX runs are on QEMU x86_64 with TCG.** Every claim in the README, the Devpost text and the video that says something works must point to a file here.
 
 ## Rules
 
@@ -9,7 +9,7 @@ This folder will hold raw output from real runs of Stele on QNX SDP 8.0 (QEMU x8
 - Logs contain only Stele's own results and counts. No benchmark or comparison of QNX-provided software is recorded or published here.
 - No SDP files, generated system images or screenshots of QNX documentation are stored here.
 
-## Planned files
+## Files
 
 | Path | Content | Produced on |
 |---|---|---|
@@ -46,14 +46,20 @@ This folder will hold raw output from real runs of Stele on QNX SDP 8.0 (QEMU x8
 | `ui/board-guest.png` | the Board fed by the real guest (live pill, no simulator banner) | Dec 7 (done) |
 | `day3/mqtt-roundtrip.log` | `mosquitto_sub` and `mosquitto_pub` session with the bridge | not done: Mosquitto is not installed; see `bridge/` and `codelab/step7-mqtt.log` for the test broker run |
 | `day3/replay.log` | record and replay session | see `target/rpl-day4.tap` |
-| `fuzz/summary.txt` | per target: hours, executions, corpus size, crashes found and fixed | Dec 10 |
-| `prio/prio-001.log` | priority demo counts with run conditions | Dec 10 |
+| `fuzz/SUMMARY.md`, `fuzz/*.log` | per target: executions, corpus size, crashes found and fixed; 351,705,058 executions in total | Dec 10 (done) |
+| `priority/` | priority demo runs: see `priority/flood1/`, `priority/flood2/` and `priority/icount/` below | Dec 11 to 12 (done) |
 | `priority/icount/` | priority demo retry under `-icount shift=auto`: three rounds of prio, control and quiet runs, kernel traces, `README.md` with the results | Dec 12 |
-| `soak/soak-001.log` | soak observations | Dec 11 |
+| `soak/` | the earlier three-hour run with the dynamic pool: `SOAK-RESULT.md`, CSVs; memory spread 21.37 % guest and 5.01 % host (D-109); superseded by `soak-3h-v2/` | Dec 11 (done) |
+| `soak-1h/` | the earlier one-hour run: `SOAK-RESULT.md`, guest 981,747 acknowledged writes, 0 write errors, 0 events lost, settled spread and drift 0.00 % at 12,580 KiB; plus an ASan and LeakSanitizer run of the core | Dec 11 (done) |
 | `soak-3h-v2/` | Three-hour guest and host run with the fixed pool and 128 KiB stacks (D-109): raw CSVs, summaries, exit and anomaly files, process observations, generated result, and old/new memory analyses. Guest: 3,034,492 acknowledged writes, 0 write errors, 0 events lost, 13,668 KiB MAP_PRIVATE at start and end, settled spread and drift 0.00 %. Host: 3,876,400 writes, 0 write errors, 0 events lost, settled spread 0.67 % and drift 0.50 %. Both exit 0 with no anomalies. Three hours under QEMU, not the eight-hour plan or hardware | Dec 12 (done) |
 | `priority/flood1/`, `priority/flood2/` | T-PRIO-001 runs on the guest (one and two flood writers, three rounds each): per-run logs, per-update CSVs, `results.csv`, `host.txt`, `run.log`. Pass criteria not met | Dec 11 |
 | `scan/` | Static PPS usage reports for three historical pre-8.0 codebases (URLs, commits, dates, licenses, Markdown and JSON), aggregate totals, and one host-core TAP run of a minimally rewritten Qt navigator client pattern; not unchanged-app compatibility evidence | Dec 12 (done) |
 | `site-replay/` | Event stream of `steled` on a QNX 8.0 guest (QEMU, TCG): 223 events, a `kill -9` and recovery in the middle, with the guest script and raw capture. The GitHub Pages site replays it in the Inspector ("Try it in your browser") | Dec 12 (done) |
 | `trace/` | `tracelogger` capture on the guest of a `?wait` reader REPLY-blocked on steled's deferred reply and released by a write (`MsgReply`): `wait.kev` (1.1 MB), `traceprinter-excerpt.txt`, guest log and a reading guide. Reproduce with `qnx/trace-wait.sh` | Dec 12 (done) |
 | `recheck/` | Repository recheck on Dec 12: `host-make-test.log` (291 run, 288 pass, 3 skip), `make-qnx.log` (forced rebuild), `link-check.log` and `site-check-numbers.log`, and `CLAIMS.md` listing every quoted figure with its evidence file | Dec 12 (done) |
-| `dry-run.md` | clean-clone dry run notes | Dec 13 |
+| `dry-run.md` | clean-clone dry run notes | not written; the host part of the clean-clone run is `day3/clean-clone-host.log` and `docker-host/make-test-clean-copy.log` |
+| `libpps/` | `libstelepps`: host `make test` and `make asan` logs, guest unit tests (37 of 40), fuzz runs (3,581,028 executions) | Dec 12 (done) |
+| `enc-nb/` | C-06 and C-17: notes and host test logs | Dec 12 (done) |
+| `slog2/` | `slog2info` captures of `steled` on the guest | Dec 12 (done) |
+| `dead-clients/` | dead-client cleanup and group-commit checks on the guest | Dec 12 (done) |
+| `docker-host/` | the Dockerfile steps run on a clean copy of the tree (no image built) | Dec 12 (done) |

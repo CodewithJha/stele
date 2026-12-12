@@ -136,10 +136,10 @@ Duration: 8:00
 make host sim test
 ```
 
-The last line of the recorded run ([host-make-test-2026-12-12.log](https://github.com/CodewithJha/stele/blob/master/docs/evidence/codelab/host-make-test-2026-12-12.log); the count changes as tests are added):
+The last line of the recorded run ([host-make-test.log](https://github.com/CodewithJha/stele/blob/master/docs/evidence/recheck/host-make-test.log); the count changes as tests are added):
 
 ```text
-TOTAL tests run 290  passed 287  failed 0  skipped 3
+TOTAL tests run 291  passed 288  failed 0  skipped 3
 ```
 
 The 3 skipped tests are T-PER-017 and T-PER-018 (target only) and T-BRG-032 (needs a real Mosquitto broker).

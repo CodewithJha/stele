@@ -93,4 +93,4 @@ One portability change came from the guest build: T-PPS-DEC-015 used `open_memst
 
 ### Host suite
 
-`make test`: 288 tests run, 285 passed, 0 failed, 3 skipped. `make asan` (ASan and UBSan): the same, 288 / 285 / 0 / 3. Logs: [host-make-test.log](evidence/libpps/host-make-test.log), [host-make-asan.log](evidence/libpps/host-make-asan.log).
+When the library was added, `make test` ran 288 tests, 285 passed, 0 failed, 3 skipped, and `make asan` (ASan and UBSan) gave the same 288 / 285 / 0 / 3. The whole suite now has 291 run, 288 passed, 0 failed, 3 skipped ([recheck log](evidence/recheck/host-make-test.log)). Logs of the library runs: [host-make-test.log](evidence/libpps/host-make-test.log), [host-make-asan.log](evidence/libpps/host-make-asan.log).

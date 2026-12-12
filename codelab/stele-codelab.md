@@ -17,7 +17,7 @@
 
 - Why a PPS app fails on a stock QNX 8.0 image, and what `steled` changes.
 - How to build Stele and run its host tests, with and without QNX.
-- How to start `steled` as a non-root user and run an unchanged 7.1 style app against it.
+- How to start `steled` as a non-root user and run a 7.1-style demo app (written for this project) against it.
 - How the state survives a `SIGKILL` of the server.
 - How to publish the state to MQTT with `stele-bridge`, and accept one inbound write.
 - How to mirror the state one way into QPP.
@@ -25,7 +25,7 @@
 
 ### What you'll build
 
-A QNX 8.0 x86_64 QEMU guest that runs three unchanged HVAC programs against `steled`, with the state kept across a `kill -9` of the server, published to an MQTT broker (one write comes back in) and mirrored into QPP value files. The HOST steps add a simulator, a replay tool, a web inspector and a source scanner that run without QNX.
+A QNX 8.0 x86_64 QEMU guest that runs three HVAC demo programs (written for this project, in the 7.1 style) against `steled`, with the state kept across a `kill -9` of the server, published to an MQTT broker (one write comes back in) and mirrored into QPP value files. The HOST steps add a simulator, a replay tool, a web inspector and a source scanner that run without QNX.
 
 ### What you'll need
 
@@ -106,7 +106,7 @@ make host sim test
 Expected last line (from a fresh run on 2026-12-12; the count changes as tests are added):
 
 ```text
-TOTAL tests run 290  passed 287  failed 0  skipped 3
+TOTAL tests run 291  passed 288  failed 0  skipped 3
 ```
 
 The 3 skipped tests are T-PER-017 and T-PER-018 (target only) and T-BRG-032 (needs a real Mosquitto broker, not installed on the test host). If your host has no `make`, install GNU make first.

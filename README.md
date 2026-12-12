@@ -144,7 +144,7 @@ QNX 7.x shipped PPS, mounted at `/pps`. Car software uses it to share state: an 
 
 The QNX SDP 8.0 discontinuation notice lists PPS as discontinued, with MQTT, RabbitMQ and FastDDS as the suggested alternatives.[^notice] A search of the SDP 8.0 install used for this project found no `pps` binary, no `libpps` and no `pps.h` ([log](docs/evidence/day1/sdp-check.log)). That covers one install only.
 
-So an application that moves from 7.x to 8.0 loses its state bus. The three alternatives in the notice are network middleware with their own APIs, so every publisher and subscriber has to be rewritten. QNX has since open-sourced QPP, which is file-based, but it has a different data model (see [Why not QPP?](#why-not-qpp)), so a PPS code base still has to be reworked to use it. Stele covers the gap in two steps: run the old applications unchanged against `steled`, then migrate piece by piece, with the bridge mirroring the same objects to MQTT.
+So an application that moves from 7.x to 8.0 loses its state bus. The three alternatives in the notice are network middleware with their own APIs, so every publisher and subscriber has to be rewritten. QNX has since open-sourced QPP, which is file-based, but it has a different data model (see [Why not QPP?](#why-not-qpp)), so a PPS code base still has to be reworked to use it. Stele covers the gap in two steps: point PPS-style applications at `steled` (so far only our own demo apps have been run this way), then migrate piece by piece, with the bridge mirroring the same objects to MQTT.
 
 ### Who needs this
 
@@ -306,7 +306,7 @@ Every result below is read from a file in the repository. Nothing here compares 
 | Fuzzing, 9 libFuzzer targets, ASan and UBSan | Linux | 351,705,058 executions, 1 finding in a smoke run (fixed), 0 in the timed runs | [fuzz/SUMMARY.md](docs/evidence/fuzz/SUMMARY.md) |
 | 3 hour soak, fixed pool and 128 KiB stacks, guest and host | guest, Linux | guest: 3,034,492 acknowledged writes, 0 write errors, 0 events lost, settled memory spread and drift 0.00 %; host: 3,876,400 writes, 0 write errors, 0 events lost, settled spread 0.67 % and drift 0.50 % | [soak-3h-v2/SOAK-RESULT.md](docs/evidence/soak-3h-v2/SOAK-RESULT.md) |
 | Earlier 3 hour soak, dynamic pool | guest, Linux | 0 write errors, 0 events lost; memory spread 21.37 % guest and 5.01 % host, explained by thread-count movement (D-109) | [soak/SOAK-RESULT.md](docs/evidence/soak/SOAK-RESULT.md) |
-| 1 hour soak, guest and host (settled memory rule) | guest, Linux | guest: 981,747 acknowledged writes, 0 write errors, 0 events lost, settled memory spread 0.00 % and drift 0.00 %, live check PASS | [soak-1h/SOAK-RESULT.md](docs/evidence/soak-1h/SOAK-RESULT.md) |
+| Earlier 1 hour soak, guest and host (settled memory rule) | guest, Linux | guest: 981,747 acknowledged writes, 0 write errors, 0 events lost, settled memory spread 0.00 % and drift 0.00 %, live check PASS | [soak-1h/SOAK-RESULT.md](docs/evidence/soak-1h/SOAK-RESULT.md) |
 
 The kill-and-restart torture runs on the guest are in [docs/evidence/target/](docs/evidence/target/); their counts, and how they fall short of the plan, are in [docs/STATUS-HISTORY.md](docs/notes/STATUS-HISTORY.md) and [docs/DECISIONS.md](docs/DECISIONS.md) (D-74).
 
@@ -318,7 +318,7 @@ The guest stayed at 19 threads and 13,668 KiB MAP_PRIVATE memory from start to e
 
 **Earlier runs.** The first 3 hour run, with the dynamic pool, had 1,442,943 guest writes and 2,000,968 host writes, with 0 write errors and 0 events lost. Its memory check was not a pass: spread after the first hour was 21.37 % on the guest and 5.01 % on the host. The [old-run analysis](docs/evidence/soak-3h-v2/analysis-old-runs.txt) found that guest MAP_PRIVATE memory primarily followed the resource-manager thread count (266.91 KiB per thread, R^2 0.9783), with residual drift +58.5 KiB (0.55 %). The fixed-pool run above removes that thread-count movement; these three-hour results show no guest memory drift, but do not establish longer-term behaviour. The old data and charts are retained in [docs/evidence/soak/](docs/evidence/soak/SOAK-RESULT.md).
 
-A separate [1 hour run](docs/evidence/soak-1h/SOAK-RESULT.md) had 981,747 guest writes, 0 write errors, 0 read errors and 0 events lost. Under its settled rule, spread and drift were both 0.00 % at 12,580 KiB; its peak was 13,348 KiB at 9 threads. That shorter run cannot evaluate the three-hour run's after-the-first-hour check.
+An earlier, shorter [1 hour run](docs/evidence/soak-1h/SOAK-RESULT.md) had 981,747 guest writes, 0 write errors, 0 read errors and 0 events lost. Under its settled rule, spread and drift were both 0.00 % at 12,580 KiB; its peak was 13,348 KiB at 9 threads. That shorter run cannot evaluate the three-hour run's after-the-first-hour check.
 
 **Limits:** the latest run is 3 hours, not the full 8 hour plan, and omits the bridge and demo apps. It ran under QEMU, not on hardware. Guest memory is the process manager's MAP_PRIVATE count, not `pidin` RSS.
 
@@ -409,7 +409,7 @@ qnx/run-qemu.sh build/image 2222 &                        # keep the guest runni
 5. Mirror the state to MQTT, then move one consumer off PPS with an inbound MQTT write.
 6. Check your own code's `/pps` paths and options against the compatibility matrix.
 
-The host steps were re-run on 2026-12-12 (test count in [host-make-test-2026-12-12.log](docs/evidence/codelab/host-make-test-2026-12-12.log)). The QNX guest steps, including the QPP step, were re-run together on fresh QNX 8.0 guests on 2026-12-12 ([logs](docs/evidence/codelab/)). The MQTT steps use a small test broker; the bridge has separately passed its tests against Mosquitto 2.0.21.
+The host steps were re-run on 2026-12-12 (test count in [host-make-test.log](docs/evidence/recheck/host-make-test.log)). The QNX guest steps, including the QPP step, were re-run together on fresh QNX 8.0 guests on 2026-12-12 ([logs](docs/evidence/codelab/)). The MQTT steps use a small test broker; the bridge has separately passed its tests against Mosquitto 2.0.21.
 
 ## The Inspector
 
@@ -471,7 +471,7 @@ Stele implements a documented subset of the 7.1 behaviour and does not claim byt
 
 Not planned: `?crypt=` encryption domains, `?server` and `?flow` objects, `?cred`, `?hiwater`, and binary compatibility with the QNX `libpps` encoder/decoder library.
 
-A [static usage scan of three historical pre-8.0 PPS codebases](docs/evidence/scan/summary.md) found the `libpps` dependency in all three Qt targets; with `libstelepps` (C-60 Partial, source-compatible only) the union is 4 supported and 5 partial features, none unsupported, and every `pps_*` function they call is implemented in `src/libpps`; the scan identifies migration work but does not show that any application runs unchanged.
+A [static usage scan of three historical pre-8.0 PPS codebases](docs/evidence/scan/summary.md) found the `libpps` dependency in all three Qt targets; with `libstelepps` (C-60 Partial, source-compatible only) the union is 4 supported and 5 partial features, none unsupported, and every `pps_*` function they call is implemented in `src/libpps`; the scan identifies migration work but does not show that any third-party application runs unchanged.
 
 ## Honest limits
 
