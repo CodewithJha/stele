@@ -15,7 +15,7 @@ static void usage(FILE *out)
     fprintf(out,
         "usage: stele-sim [scenario] [options]\n"
         "\n"
-        "  scenario        hvac (default), media or flood\n"
+        "  scenario        one of: hvac (default), media, flood\n"
         "  --seed N        PRNG seed (default 1): same seed, same run\n"
         "  --duration S    virtual seconds per loop (default 20)\n"
         "  --loop N        run the scenario script N times (default 1)\n"
@@ -131,7 +131,8 @@ int main(int argc, char **argv)
             return 1;
         } else {
             if (strcmp(a, "hvac") && strcmp(a, "media") && strcmp(a, "flood")) {
-                fprintf(stderr, "stele-sim: unknown scenario %s\n", a);
+                fprintf(stderr, "stele-sim: unknown scenario %s (valid scenarios: hvac, "
+                                "media, flood)\n", a);
                 return 1;
             }
             o.scenario = a;

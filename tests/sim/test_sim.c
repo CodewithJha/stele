@@ -299,6 +299,12 @@ static void sim_005(void)
     CHECK(system(cmd) != 0);                /* nothing to do without a sink */
     snprintf(cmd, sizeof cmd, "%s --bogus >/dev/null 2>&1", bin);
     CHECK(system(cmd) != 0);
+    snprintf(cmd, sizeof cmd, "%s --help 2>&1 | grep -q 'hvac.*media.*flood'", bin);
+    CHECK_EQ(system(cmd), 0);               /* --help lists the scenarios */
+    snprintf(cmd, sizeof cmd,
+             "%s nosuch --events - 2>&1 >/dev/null | grep -q 'unknown scenario nosuch.*hvac.*media.*flood'",
+             bin);
+    CHECK_EQ(system(cmd), 0);               /* so does the unknown scenario error */
     unlink("/tmp/sim-005.jsonl");
     unlink("/tmp/sim-005.stelerec");
     unlink("/tmp/sim-005.out");
