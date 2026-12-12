@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: Apache-2.0 */
 /* T-PPS-DEC-001 to T-PPS-DEC-016: libstelepps decoder */
 #define _POSIX_C_SOURCE 200809L
 #include <limits.h>

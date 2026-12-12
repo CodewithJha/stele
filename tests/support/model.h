@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: Apache-2.0 */
 /* Reference model for the persistence tests.
  *
  * The workload generator makes random changes, applies each one to a real

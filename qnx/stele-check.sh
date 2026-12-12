@@ -1,4 +1,5 @@
 #!/bin/sh
+# SPDX-License-Identifier: Apache-2.0
 # Boot check inside the guest: is steled running as uid/gid 450 with the two abilities, and does
 # /pps work? Prints TAP. Exit status 1 when a check fails.
 # Usage (guest, as root): stele-check.sh [MOUNT]      default MOUNT is /pps

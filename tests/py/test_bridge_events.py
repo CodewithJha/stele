@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
 """T-BRG-033 (Stele-added, D-85/D-91): stele-bridge -e sends its br and map events.
 
 Runs the real stele-bridge program (STELE_BRIDGE_BIN, or argv[1]) against plain files standing in

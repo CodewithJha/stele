@@ -1,4 +1,5 @@
 #!/bin/bash
+# SPDX-License-Identifier: Apache-2.0
 # Capture a kernel trace of a ?wait reader blocked on steled's deferred reply (_RESMGR_NOREPLY)
 # and released by a write (MsgReply), then decode it with traceprinter (docs/ARCHITECTURE.md 6.3).
 # Boots a QNX 8.0 x86_64 guest from its own image directory, runs tracelogger on the guest, copies

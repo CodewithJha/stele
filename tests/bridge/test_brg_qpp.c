@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: Apache-2.0 */
 /* QPP-U1 to QPP-U4: the QPP mirror of stele-bridge, on the host, against the FAKE QPP in
  * tests/support/fakeqpp.c. Nothing here runs QPP; the guest tests in docs/evidence/qpp/ do.
  * Time is virtual, PPS is in-process. */

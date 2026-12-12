@@ -1,4 +1,5 @@
 #!/bin/sh
+# SPDX-License-Identifier: Apache-2.0
 # Target persistence checks: orderly restart and kill -9 (docs/TESTING.md T-PER-014 target part,
 # and a small manual version of T-PC-010). POSIX sh, TAP output, run as root on the QNX guest:
 #   STELED=/tmp/steled START=/tmp/stele-start.sh sh persist.sh > persist.tap

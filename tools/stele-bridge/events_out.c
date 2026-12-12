@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: Apache-2.0 */
 /* Turns the bridge's plain-data events into the JSON datagrams of
  * docs/INSPECTOR-UI.md section 3 with the serialiser of the core. */
 #include <string.h>

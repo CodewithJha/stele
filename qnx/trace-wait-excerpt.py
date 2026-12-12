@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
 """Cut the relevant events out of a full traceprinter listing (see qnx/trace-wait.sh).
 
 usage: trace-wait-excerpt.py FULL.txt STELED_PID READER_PID WRITER_PID

@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
 """Fail if a figure on the page is not present in its evidence file.
 
 Run from anywhere: python3 site/check-numbers.py

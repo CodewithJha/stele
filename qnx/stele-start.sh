@@ -1,4 +1,5 @@
 #!/bin/sh
+# SPDX-License-Identifier: Apache-2.0
 # Start steled and restart it when it dies (docs/BUILDING.md section 10).
 # It stops for good when steled exits with 0 (orderly stop) or 2 (fatal
 # configuration error, for example a lock held by another instance).

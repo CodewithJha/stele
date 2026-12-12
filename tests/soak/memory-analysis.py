@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
 """Separates the thread term from the memory figure of a soak CSV.
 
 Usage: memory-analysis.py [--json] CSV [CSV ...]

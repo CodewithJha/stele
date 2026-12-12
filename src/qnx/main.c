@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: Apache-2.0 */
 /* steled: start-up, threads, privileges, signals, event ring
  * (ARCHITECTURE sections 7, 8, 11 and 12). */
 #include <dirent.h>

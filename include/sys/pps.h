@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: Apache-2.0 */
 #ifndef STELE_SYS_PPS_H
 #define STELE_SYS_PPS_H
 

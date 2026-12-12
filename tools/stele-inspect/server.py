@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
 """stele-inspect: host server of the Stele inspector.
 
 Listens for the event stream over UDP, keeps the newest events in a ring

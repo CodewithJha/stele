@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: Apache-2.0 */
 /* T-BRG-007 to T-BRG-010 and the session behaviour around them: reconnect,
  * resynchronisation, keep alive, failures of section 6. Virtual time. */
 #define _POSIX_C_SOURCE 200809L

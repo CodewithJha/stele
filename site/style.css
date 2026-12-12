@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: Apache-2.0 */
 /* Stele site. Tokens follow the Inspector (docs/DESIGN.md); stone and ember come from the logo. */
 @font-face{font-family:"Newsreader";src:url("fonts/Newsreader-Variable.woff2") format("woff2");font-weight:300 600;font-display:swap}
 @font-face{font-family:"Albert Sans";src:url("fonts/AlbertSans-Variable.woff2") format("woff2");font-weight:100 900;font-display:swap}

@@ -1,4 +1,5 @@
 #!/bin/sh
+# SPDX-License-Identifier: Apache-2.0
 # Target tests for the pulse-timer group commit and for dead-client cleanup (docs/DECISIONS.md D-113).
 # POSIX sh, TAP output, run as root on the QNX guest:
 #   STELED=/tmp/steled PROBE=/tmp/ppsprobe sh dead.sh > dead.tap

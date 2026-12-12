@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
 """Server logic of stele-inspect: T-INS-003 (ring buffer), T-INS-004 (SSE
 reconnect), T-INS-005 (gap detection), T-INS-010 (export, python half) and
 checks for the HTTP interface, the UDP listener and the file-replay source.

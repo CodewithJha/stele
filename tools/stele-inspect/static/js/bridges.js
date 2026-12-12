@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: Apache-2.0 */
 // Bridges screen: MQTT and QPP links and the topic map (br and map events).
 import { app } from './state.js';
 import { h, clear, fmtInt, fmtAgo, pill } from './dom.js';

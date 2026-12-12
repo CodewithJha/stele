@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: Apache-2.0 */
 // Stream screen: the event list from the ring buffer, newest first, with kind
 // chips, search, gap rows and a timeline (docs/DESIGN.md 5.3, INSPECTOR-UI 6).
 import { app, reduceMotion } from './state.js';

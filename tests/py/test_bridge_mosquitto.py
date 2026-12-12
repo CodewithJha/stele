@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
 """T-BRG-032: stele-bridge against a real Mosquitto broker (host).
 
 Runs the real stele-bridge program (STELE_BRIDGE_BIN, or argv[1]) over plain files standing in for

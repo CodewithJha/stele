@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: Apache-2.0 */
 /* Deterministic in-test MQTT broker, driven through the bridge's transport
  * abstraction. No sockets, no real time: the test owns the clock. */
 #ifndef STELE_TEST_FAKEBROKER_H

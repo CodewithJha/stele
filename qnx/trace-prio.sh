@@ -1,4 +1,5 @@
 #!/bin/bash
+# SPDX-License-Identifier: Apache-2.0
 # T-PRIO-001 retry: the priority demo under QEMU with -icount shift=auto (virtual time follows the
 # executed instructions, not host scheduling), with a tracelogger capture of each run.
 # Boots its own image in a temporary directory, runs tests/conformance/prio.sh on the guest in each

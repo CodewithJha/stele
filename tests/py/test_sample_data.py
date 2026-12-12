@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
 """Checks for the committed sample data (tests/data)."""
 import os
 import subprocess

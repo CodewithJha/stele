@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: Apache-2.0 */
 #define _POSIX_C_SOURCE 200809L
 /* stele-sim: the Stele host simulator (tools/stele-sim/sim.h). Portable C11,
  * no QNX code. It says what it is on every run. */

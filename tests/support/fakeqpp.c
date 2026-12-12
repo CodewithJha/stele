@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: Apache-2.0 */
 /* FAKE QPP, see fakeqpp.h. */
 #define _POSIX_C_SOURCE 200809L
 #include "fakeqpp.h"

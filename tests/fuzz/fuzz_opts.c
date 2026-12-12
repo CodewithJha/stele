@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: Apache-2.0 */
 /* T-FZ-002 and T-FZ-004: open options, ?f= filters and control-object
  * paths. The input is split at NUL bytes: part 0 is the text after the '?'
  * of an open path (also fed to the filter parser and, behind "f=", to the

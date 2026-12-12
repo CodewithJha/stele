@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: Apache-2.0 */
 /* ppsprobe: the small C helper of the conformance suite (docs/TESTING.md section 4).
  * It performs the operations a shell cannot express: reads with an exact buffer
  * size, reads with a timeout, ionotify(), poll(), select(), fcntl(), ioctl(),

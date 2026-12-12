@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: Apache-2.0 */
 /* T-BRG-031: the stele-bridge program itself: command line, real TCP, POSIX
  * PPS access against plain files in a temporary directory. The POSIX PPS
  * implementation is written for QNX /pps and has not been run there. */

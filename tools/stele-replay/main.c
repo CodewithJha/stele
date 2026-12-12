@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: Apache-2.0 */
 #define _POSIX_C_SOURCE 200809L
 /* stele-replay: record, replay and journal conversion for .stelerec files
  * (docs/INSPECTOR-UI.md section 7.2). Host build; on the target the record

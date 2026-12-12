@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: Apache-2.0 */
 // How events are classified (Stream chips) and summarised (Stream rows, the
 // drawer's event log). Shared by several screens.
 import { h, fmtBytes, fmtInt } from './dom.js';

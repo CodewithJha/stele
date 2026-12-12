@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: Apache-2.0 */
 /* Shared helpers for the persistence and power-cut tests. */
 #ifndef STELE_TEST_PT_H
 #define STELE_TEST_PT_H

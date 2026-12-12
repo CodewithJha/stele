@@ -1,4 +1,5 @@
 #!/bin/bash
+# SPDX-License-Identifier: Apache-2.0
 # T-SOAK-001 driver: boots a QNX 8.0 guest image, runs the guest soak and the host soak at the
 # same time, collects the CSVs and writes SOAK-RESULT.md from them. Meant to be started detached:
 #   setsid nohup tests/soak/run-soak.sh > docs/evidence/soak/run.log 2>&1 < /dev/null &

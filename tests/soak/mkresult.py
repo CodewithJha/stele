@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
 """Writes SOAK-RESULT.md from the CSVs and summaries a soak run left in a directory.
 Usage: mkresult.py OUTDIR SECONDS SAMPLE   (Markdown goes to stdout)
 Every number is read from the files; nothing is estimated."""

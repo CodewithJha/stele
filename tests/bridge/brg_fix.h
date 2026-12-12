@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: Apache-2.0 */
 /* Fixture for the bridge logic tests: tree, in-process PPS, fake broker and
  * a virtual clock. */
 #ifndef STELE_TEST_BRG_FIX_H

@@ -1,4 +1,5 @@
 #!/bin/sh
+# SPDX-License-Identifier: Apache-2.0
 # Build the policy text for a complete image (qnx/build-image.sh -s secure) from
 #   1. qnx/secpol/stele.secpol (hand written, Stele only), and
 #   2. the rules secpolgenerate collected for the rest of the system in an "open" image

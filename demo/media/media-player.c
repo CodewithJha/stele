@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: Apache-2.0 */
 /* media-player: simulated player publishing the current track once per second.
  * Plain open/write on /pps. Usage: media-player [SECONDS_TO_RUN] */
 #include <fcntl.h>

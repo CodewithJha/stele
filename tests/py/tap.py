@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Tiny TAP writer for the Python checks (standard library only)."""
 import sys
 

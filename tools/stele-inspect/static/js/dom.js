@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: Apache-2.0 */
 // Small DOM helpers: element builder, inline SVG icons, number and time
 // formatting, toasts, tooltips and the context menu. No dependencies.
 

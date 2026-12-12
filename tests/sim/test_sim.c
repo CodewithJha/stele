@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: Apache-2.0 */
 /* Host tests of stele-sim (tools/stele-sim). */
 #define _POSIX_C_SOURCE 200809L
 #include <stdio.h>

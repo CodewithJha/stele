@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: Apache-2.0 */
 /* In-memory file system with fault injection for the persistence tests.
  *
  * Every file has a current content and a durable content. fsync() makes the

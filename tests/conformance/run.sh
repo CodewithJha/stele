@@ -1,4 +1,5 @@
 #!/bin/sh
+# SPDX-License-Identifier: Apache-2.0
 # Stele target conformance runner (docs/TESTING.md section 4). POSIX sh, TAP output.
 # Run as root on the QNX 8.0 guest:
 #   STELED=/tmp/steled PROBE=/tmp/ppsprobe sh run.sh > conformance.tap

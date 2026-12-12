@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
 """Minimal MQTT 3.1.1 broker for testing stele-bridge. Python standard library only.
 
 This is a test fixture, not a general broker. It exists because no Mosquitto is installed

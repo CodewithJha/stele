@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: Apache-2.0 */
 /* T-INS-001, T-INS-002 and T-INS-020 to T-INS-023: the event serialiser
  * (src/events.c, src/events_sink.c). The Python checker in tests/py/ reads
  * the corpus files that T-INS-001 and T-INS-002 write when

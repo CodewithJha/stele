@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Event store of stele-inspect: ring buffer, server indices, gap detection,
 export. Standard library only. No networking here, so it can be tested alone.
 See docs/INSPECTOR-UI.md sections 4 and 7."""

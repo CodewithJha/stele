@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: Apache-2.0 */
 /* T-BRG-001 to T-BRG-006: outbound publishing and inbound writes, against the
  * in-test fake broker and the in-process PPS. Time is virtual. */
 #define _POSIX_C_SOURCE 200809L

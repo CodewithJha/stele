@@ -1,4 +1,5 @@
 #!/bin/sh
+# SPDX-License-Identifier: Apache-2.0
 # Runs inside the QNX guest (started by tests/soak/run-soak.sh). It finds steled, runs the
 # soak driver against /pps, and leaves its results in $OUT. The write log goes to
 # /dev/shmem (the data partition is only 64 MB); the CSV, summary and anomaly file are small.

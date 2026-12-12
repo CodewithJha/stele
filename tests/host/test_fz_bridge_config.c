@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: Apache-2.0 */
 /* T-FZ-017: the seeds and regression inputs of fuzz_bridge_config, run under the
  * test build (and under ASan and UBSan in make asan). */
 #define LLVMFuzzerTestOneInput fz_entry

@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: Apache-2.0 */
 // Board screen: a masonry of object tiles (docs/DESIGN.md 4.3, 4.4, 5.1).
 import { app, reduceMotion, shownValue, togglePin, encLabel } from './state.js';
 import { h, clear, icon, svgEl, fmtAgo, fmtInt, copyText, toast, openMenu } from './dom.js';

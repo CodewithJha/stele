@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: Apache-2.0 */
 /* PPS encoder. Text rules (Stele's reading of the public documentation):
  *  - PPS mode: a top-level object whose name starts with '@' becomes an
  *    "@name" header line; attributes become "name:enc:value" lines; every

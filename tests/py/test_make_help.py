@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
 """make help lists the main targets (T-MAKE-001)."""
 import os
 import shutil

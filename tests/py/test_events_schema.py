@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
 """T-INS-001 and T-INS-002 schema checks, plus self-tests of the checker.
 
 Usage: test_events_schema.py [test_events binary]

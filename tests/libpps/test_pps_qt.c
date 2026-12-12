@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: Apache-2.0 */
 /* T-PPS-QT-001 to T-PPS-QT-007: call sequences copied in shape (not in code)
  * from the Qt 5.6 QNX sources listed in docs/LIBPPS.md, run against libstelepps. */
 #include <stdint.h>

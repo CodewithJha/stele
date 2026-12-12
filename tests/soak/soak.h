@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: Apache-2.0 */
 /* Soak harness (T-SOAK-001): shared declarations. One workload driver, two
  * backends: "fs" talks to a mounted steled through plain POSIX calls (the
  * QNX guest, /pps), "core" runs the portable Stele core in-process (host). */

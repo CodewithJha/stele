@@ -1,4 +1,5 @@
 #!/bin/sh
+# SPDX-License-Identifier: Apache-2.0
 # Stele target security tests (docs/TESTING.md section 9, T-SEC-003, T-SEC-004, T-SEC-006 to T-SEC-009).
 # T-SEC-001, T-SEC-002 and T-SEC-005 are checked by qnx/stele-check.sh.
 # Run as root on a guest booted from a qnx/build-image.sh image, where steled already serves /pps:

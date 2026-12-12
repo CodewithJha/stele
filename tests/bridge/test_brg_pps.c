@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: Apache-2.0 */
 /* T-BRG-015: PPS I/O abstraction, in-process and POSIX implementations. */
 #define _POSIX_C_SOURCE 200809L
 #include <errno.h>

@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
 """Checks of the soak harness itself (tests/soak): a short run against the
 in-process core, and negative checks that the verification pass notices a
 write log that does not match the stored state. They do not replace T-SOAK-001."""

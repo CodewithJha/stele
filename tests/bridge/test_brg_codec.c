@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: Apache-2.0 */
 /* T-BRG-011: MQTT packet codec (host). */
 #include <errno.h>
 #include <stdio.h>

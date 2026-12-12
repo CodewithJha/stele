@@ -1,4 +1,5 @@
 #!/bin/sh
+# SPDX-License-Identifier: Apache-2.0
 cat "/pps/services/.notify?notify=7:volume"
 cat "/pps/media/.all?deltadir,delta"
 echo 'state:json:{"playing":true}' > /pps/media/state

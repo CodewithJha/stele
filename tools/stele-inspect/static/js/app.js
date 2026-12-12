@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: Apache-2.0 */
 // stele-inspect front end: connection, routing, header, keyboard.
 import { app, savePrefs, reduceMotion, setQuery } from './state.js';
 import { h, clear, icon, fmtInt, toast, initTooltips, openMenu, closeMenu, isMenuOpen, copyText } from './dom.js';

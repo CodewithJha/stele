@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: Apache-2.0 */
 // Settings screen: server status, local preferences (docs/INSPECTOR-UI.md section 6).
 import { app, savePrefs, DEFAULT_PREFS } from './state.js';
 import { h, clear, icon, fmtInt, toast } from './dom.js';

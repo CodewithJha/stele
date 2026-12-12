@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: Apache-2.0 */
 /* flood: low-priority writer that saturates /pps for the priority demo (T-PRIO-001).
  * Usage: flood SECONDS [PRIO [SIZE]]   (defaults: 10 s, priority 8, 4096 bytes)
  * Writes one non-persistent attribute of SIZE bytes to /pps/demo/flood/bulk in a loop, with no pause,

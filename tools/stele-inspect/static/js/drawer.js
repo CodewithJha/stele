@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: Apache-2.0 */
 // Object detail drawer (docs/DESIGN.md 4.5, 5.2).
 import { app, reduceMotion, shownValue, togglePin } from './state.js';
 import { h, clear, icon, pill, ocbPill, ocbMode, fmtAgo, fmtBytes, fmtClock, copyText, toast, trapFocus } from './dom.js';

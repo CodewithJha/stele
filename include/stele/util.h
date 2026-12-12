@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: Apache-2.0 */
 #ifndef STELE_UTIL_H
 #define STELE_UTIL_H
 

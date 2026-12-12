@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: Apache-2.0 */
 /* Inbound json payload parser and outbound escaping. */
 #include <stddef.h>
 #include <stdint.h>

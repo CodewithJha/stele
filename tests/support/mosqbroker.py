@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Real Mosquitto as a test broker, with the same observation interface as minibroker.Broker.
 
 Mosquitto is run from a copy of tests/support/mosquitto-test.conf. What the tests know about the

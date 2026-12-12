@@ -1,4 +1,5 @@
 #!/bin/sh
+# SPDX-License-Identifier: Apache-2.0
 # T-PC-010: kill -9 torture (docs/TESTING.md section 6.2). Run as root on the
 # QNX guest:  STELED=/tmp/steled TORT=/tmp/torture sh killtorture.sh
 # Each cycle: start steled (-S always), start the writer on the 64 torture

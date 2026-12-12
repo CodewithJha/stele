@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: Apache-2.0 */
 /* ionotify(), poll() and select() support, and .notify groups
  * (ARCHITECTURE 6.4, PPS-COMPAT C-28, C-29, C-34). tree_lock is held by every
  * caller except sr_io_notify, which takes it itself. */

@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: Apache-2.0 */
 // Search syntax of the inspector (docs/INSPECTOR-UI.md section 5.3).
 // Free text matches path, attribute name and value (case-insensitive
 // substring). Prefixes narrow it and combine with spaces (logical AND):

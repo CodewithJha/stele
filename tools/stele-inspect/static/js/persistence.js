@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: Apache-2.0 */
 // Persistence screen: journal state from j, cp, rc and journal_error events.
 import { app } from './state.js';
 import { h, bar, clear, icon, fmtInt, fmtBytes, fmtAgo, fmtClock, pill } from './dom.js';

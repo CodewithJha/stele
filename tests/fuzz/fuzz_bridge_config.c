@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: Apache-2.0 */
 /* Bridge configuration parser, the events spec parser and the path matchers. */
 #include <stddef.h>
 #include <stdint.h>

@@ -1,4 +1,5 @@
 #!/bin/sh
+# SPDX-License-Identifier: Apache-2.0
 # One-way mirror Stele PPS -> QPP, on a QNX 8.0 guest with a real QPP service.
 # Run as root on the guest, after copying qpp (built from the QPP source), steled and stele-bridge:
 #   QPP=/tmp/qpp STELED=/tmp/steled BRIDGE=/tmp/stele-bridge sh qpp-mirror-demo.sh

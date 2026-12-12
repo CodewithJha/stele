@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
 """Headless-browser tests of the inspector UI (T-INS-006 to T-INS-009).
 
 Each test starts the real stele-inspect server, feeds it a recording or UDP

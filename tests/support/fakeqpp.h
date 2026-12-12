@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: Apache-2.0 */
 /* FAKE QPP. An in-memory stand-in for the QPP file interface, used by the host tests of
  * the QPP mirror. It is not QPP and proves nothing about QPP. It follows what the QPP
  * source (docs/design/qpp-mirror.md section 1) says about names, datatypes and text, so the

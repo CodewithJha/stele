@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: Apache-2.0 */
 /* PPS decoder. The parser works in place: names and string values are
  * pointers into the caller's buffer, which gets NUL bytes written into it.
  *

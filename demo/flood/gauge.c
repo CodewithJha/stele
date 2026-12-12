@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: Apache-2.0 */
 /* gauge: publisher and subscriber of /pps/demo/gauge/speed for the priority demo (T-PRIO-001).
  *   gauge pub COUNT [PRIO]        writes kph:n:V and seq:n:K for K = 1..COUNT, one write every 10 ms
  *                                 (absolute timer, so a late write does not shift later ones), at SCHED_RR PRIO

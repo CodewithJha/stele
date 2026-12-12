@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
 """Summarise a traceprinter listing of a priority-demo run (see qnx/trace-prio.sh).
 
 usage: trace-prio-summary.py FULL.txt GAUGE_PID[,GAUGE_PID...] [FLOOD_PID]

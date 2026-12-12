@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: Apache-2.0 */
 /* T-UNIT-004 to T-UNIT-006: tree.c */
 #include <errno.h>
 #include <stdio.h>

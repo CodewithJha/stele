@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: Apache-2.0 */
 /* The QPP adapter: plain POSIX calls. Everything QPP-specific about file names
  * (the "?datatype=<type>,text" open modifier) lives here and in qpp_io.h. */
 #define _POSIX_C_SOURCE 200809L

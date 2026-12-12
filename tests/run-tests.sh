@@ -1,4 +1,5 @@
 #!/bin/sh
+# SPDX-License-Identifier: Apache-2.0
 # Usage: run-tests.sh <tap-dir> <test-binary>...
 # Runs each TAP test program, keeps its output in <tap-dir>, prints one count
 # line per program and a total. Exits non-zero if any test failed or any

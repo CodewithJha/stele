@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: Apache-2.0 */
 /* Screens: Board, drawer, Stream, Subscribers, Persistence, Bridges, Replay, Settings. */
 .screen { padding: 0 var(--page-margin) 64px; }
 .screen-head { display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px 16px; margin: 8px 0 4px; }

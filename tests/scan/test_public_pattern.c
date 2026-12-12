@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: Apache-2.0 */
 /* T-SCAN-HOST-001: minimal host-core rewrite of Qt's navigator client.
  * Source: qtbase v5.6.3 src/plugins/platforms/qnx/qqnxnavigatorpps.cpp:63-174,
  * commit e6f8b072d2bf15f8b82bede48ff29ce8ac8dbd9a (2017-09-06).

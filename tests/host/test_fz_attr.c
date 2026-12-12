@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: Apache-2.0 */
 /* T-FZ-011: the seeds and regression inputs of fuzz_attr, run under the
  * test build (and under ASan and UBSan in make asan). */
 #define LLVMFuzzerTestOneInput fz_entry

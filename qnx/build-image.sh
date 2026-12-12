@@ -1,4 +1,5 @@
 #!/bin/sh
+# SPDX-License-Identifier: Apache-2.0
 # Build a QNX 8.0 x86_64 QEMU image with Stele inside (docs/BUILDING.md section 6.3, Path B).
 #
 # Usage: qnx/build-image.sh [-d VMDIR] [-k SSH_PUBKEY] [-s no|open|secure] [-p POLICY] [-B]

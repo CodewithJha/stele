@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
 """Sends a .stelerec file to a stele-inspect as UDP datagrams, one per event.
 
 For demos and for checking gap rows: --drop N leaves out every Nth event but

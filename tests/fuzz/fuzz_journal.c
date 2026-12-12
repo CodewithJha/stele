@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: Apache-2.0 */
 /* T-FZ-003: journal and snapshot recovery. The input is a mode byte and a
  * file image. Plain CRC32 checks would make a byte-flipping fuzzer stop at
  * the first record, so the harness can repair the image before recovery:

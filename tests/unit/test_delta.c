@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: Apache-2.0 */
 /* T-UNIT-007 to T-UNIT-009 and T-UNIT-013: delta.c */
 #include <errno.h>
 #include <stdio.h>

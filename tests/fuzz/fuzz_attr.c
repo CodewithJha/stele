@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: Apache-2.0 */
 /* T-FZ-001: PPS text parser and attribute encodings. Arbitrary bytes are
  * parsed as a write() payload and, line by line, as single lines (all
  * qualifier forms, all encodings). What parses must render to text that

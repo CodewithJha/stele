@@ -1,4 +1,5 @@
 #!/bin/sh
+# SPDX-License-Identifier: Apache-2.0
 # Boot an image built by qnx/build-image.sh with QEMU, run stele-check.sh in the guest over SSH,
 # optionally kill steled to see the restart, then stop QEMU. Writes TAP to stdout.
 # Usage: qnx/check-image.sh VMDIR [SSH_PORT] [KEY]

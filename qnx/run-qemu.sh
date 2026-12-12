@@ -1,4 +1,5 @@
 #!/bin/sh
+# SPDX-License-Identifier: Apache-2.0
 # Boot the mkqnximage output directory with plain QEMU and user-mode networking.
 # mkqnximage --run wants a bridge (brctl, root); this needs neither.
 # The disk is opened as raw (the .vmdk is a flat descriptor of the same file): QEMU rewrites

@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
 """Unit and command-line tests for the static PPS usage scanner."""
 import importlib.util
 import json

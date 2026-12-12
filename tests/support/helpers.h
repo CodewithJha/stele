@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: Apache-2.0 */
 /* Small helpers shared by the host tests. */
 #ifndef STELE_TEST_HELPERS_H
 #define STELE_TEST_HELPERS_H

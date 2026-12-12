@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: Apache-2.0 */
 /* T-BRG-009 (config half), T-BRG-012 to T-BRG-014: configuration parser. */
 #define _POSIX_C_SOURCE 200809L
 #include <errno.h>

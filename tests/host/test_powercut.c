@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: Apache-2.0 */
 /* Host power-cut tests: T-PC-001 to T-PC-003 (TESTING.md section 6.1), and
  * T-PC-004 to T-PC-007, which Stele adds for the cases the document names
  * but does not number. The expected state always comes from the reference

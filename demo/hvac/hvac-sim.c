@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: Apache-2.0 */
 /* hvac-sim: simulated climate unit. Waits for changes of the control object,
  * and once per second moves the temperature one step towards the setpoint.
  * Reads control?wait,delta with poll(), writes status and zone2.

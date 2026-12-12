@@ -1,4 +1,5 @@
 #!/bin/sh
+# SPDX-License-Identifier: Apache-2.0
 # Stele target replay suite (docs/INSPECTOR-UI.md section 10, T-RPL-001 to T-RPL-005). POSIX sh, TAP output.
 # Run as root on the QNX 8.0 guest:
 #   STELED=/system/bin/steled REPLAY=/system/bin/stele-replay sh rpl.sh > rpl.tap

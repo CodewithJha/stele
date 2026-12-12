@@ -1,2 +1,3 @@
+/* SPDX-License-Identifier: Apache-2.0 */
 .try-strip{align-items:flex-start;margin-bottom:12px}.try-strip>span:nth-child(2){flex:1;line-height:1.5}.try-strip .banner-icon{margin-top:3px}.try-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 @media (max-width:600px){.try-strip{flex-wrap:wrap;padding:10px 14px}.try-strip>span:nth-child(2){flex-basis:calc(100% - 40px);font-size:13px;line-height:1.45}.try-more{display:none}}

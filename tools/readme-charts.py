@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
 """Draw the README soak charts as SVG from the recorded CSV files.
 
 Standard library only. Reads docs/evidence/soak/{guest,host}-soak.csv and

@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: Apache-2.0 */
 /* Resource-manager layer of steled (ARCHITECTURE sections 5 and 6, ROADMAP Day 2).
  * Every handler that touches the tree runs under G.lock. Replies to held reads
  * are collected in a sr_batch_t and sent after the lock is released. */

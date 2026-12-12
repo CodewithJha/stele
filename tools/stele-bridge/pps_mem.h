@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: Apache-2.0 */
 #ifndef STELE_BRIDGE_PPS_MEM_H
 #define STELE_BRIDGE_PPS_MEM_H
 

@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: Apache-2.0 */
 // Replay screen: plays a recording inside the page only. Nothing is sent to
 // the target (docs/INSPECTOR-UI.md 7.3).
 import { app, reduceMotion } from './state.js';

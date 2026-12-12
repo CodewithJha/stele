@@ -1,4 +1,5 @@
 #!/bin/sh
+# SPDX-License-Identifier: Apache-2.0
 # Assemble the GitHub Pages site into _site/ (or the directory given as $1).
 #
 #   site/                      the landing page, copied as it is

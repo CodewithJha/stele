@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: Apache-2.0 */
 /* Runs a fuzz entry point over the committed seed corpus and regression
  * inputs of one target, from an ordinary test program (so that make test and
  * make asan cover them without libFuzzer). Include after the harness source

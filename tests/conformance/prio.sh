@@ -1,4 +1,5 @@
 #!/bin/sh
+# SPDX-License-Identifier: Apache-2.0
 # T-PRIO-001 on the QNX guest. Needs steled running on /pps and the demo programs on PATH
 # (demo-flood-flood, demo-flood-gauge; qnx/build-image.sh puts them in /system/bin).
 # Usage: sh prio.sh MODE [OUTDIR [TAG]]   (files are OUTDIR/TAG.*, TAG defaults to MODE)

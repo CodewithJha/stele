@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: Apache-2.0 */
 /* Tiny TAP harness for Stele tests. No external framework.
  *
  *   T_BEGIN("T-UNIT-001", "description");

@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: Apache-2.0 */
 /* T-FZ-015: the seeds and regression inputs of fuzz_replay, run under the
  * test build (and under ASan and UBSan in make asan). */
 #define LLVMFuzzerTestOneInput fz_entry

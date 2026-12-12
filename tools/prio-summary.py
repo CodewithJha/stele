@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
 """Collect the T-PRIO-001 run logs into docs/evidence/priority/results.csv.
 
 Standard library only. Reads <mode>-<round>.{pub,sub,flood}.log written by

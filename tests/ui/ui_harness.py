@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Harness for the headless-browser tests of stele-inspect: starts the real
 server, drives Chrome through Playwright and computes expectations from the
 recorded events in plain Python, independent of the page's own model.

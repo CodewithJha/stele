@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: Apache-2.0 */
 /* T-UNIT-014 and T-UNIT-015: encodings are passed through unchanged (C-06) and a plain
  * open reads without blocking (C-17). The blocking decision itself lives in
  * src/qnx/resmgr.c (O_NONBLOCK from ?wait), so the target runs T-OBJ-014 and T-RD-006 check it. */

@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: Apache-2.0 */
 /* T-UNIT-010 and T-UNIT-011: opts.c */
 #include <errno.h>
 #include <limits.h>

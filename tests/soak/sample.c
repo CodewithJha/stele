@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: Apache-2.0 */
 /* Process and disk sampling for the soak CSV. */
 #define _POSIX_C_SOURCE 200809L
 #include <dirent.h>

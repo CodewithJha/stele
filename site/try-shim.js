@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: Apache-2.0 */
 // Client-side data source for the Stele Inspector on GitHub Pages.
 // The Inspector's own scripts are served unchanged. They ask a server for
 // /api/status and /api/events; this file answers both from a recording

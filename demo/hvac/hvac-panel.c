@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: Apache-2.0 */
 /* hvac-panel: text display. Prints every change of the status object.
  * Reads status?wait,delta with poll(); nothing Stele-specific.
  * Usage: hvac-panel [SECONDS_TO_RUN] */

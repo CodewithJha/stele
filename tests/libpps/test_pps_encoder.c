@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: Apache-2.0 */
 /* T-PPS-ENC-001 to T-PPS-ENC-015: libstelepps encoder */
 #include <float.h>
 #include <math.h>

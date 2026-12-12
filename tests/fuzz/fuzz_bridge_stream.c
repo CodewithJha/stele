@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: Apache-2.0 */
 /* Whole bridge against a broker that sends arbitrary bytes after a valid
  * CONNACK, with inbound writes enabled. Must neither crash nor leak. */
 #define BRG_FIX_NO_TAP

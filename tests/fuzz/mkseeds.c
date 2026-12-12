@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: Apache-2.0 */
 /* Writes the seed corpus of fuzz_journal (tests/fuzz/corpus/journal/) from a
  * real recovery run on the in-memory file system: valid journals, snapshots
  * and journal tails in the input format described in fuzz_journal.c.

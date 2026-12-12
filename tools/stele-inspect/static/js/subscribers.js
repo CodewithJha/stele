@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: Apache-2.0 */
 // Subscribers screen: one row per open descriptor (docs/INSPECTOR-UI.md section 6).
 import { app } from './state.js';
 import { h, bar, clear, icon, svgEl, pill, ocbPill, ocbMode, fmtInt, fmtBytes, fmtAgo } from './dom.js';

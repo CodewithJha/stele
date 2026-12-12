@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
 """Take the Board screenshot of an inspector that is fed by a real target.
 Usage: /tmp/stele-ui-venv/bin/python tests/ui/screenshot_guest.py HTTP_URL OUT.png
 Fails if the page shows the simulator banner or no live source."""

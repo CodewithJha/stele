@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: Apache-2.0 */
 // Shared state of the inspector page. One mutable singleton: the live model,
 // the event buffer, preferences and the filters each screen keeps.
 import { Model } from './model.js';

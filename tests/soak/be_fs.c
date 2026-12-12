@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: Apache-2.0 */
 /* fs backend: a mounted steled (or any directory) through plain POSIX calls. */
 #define _POSIX_C_SOURCE 200809L
 #include <dirent.h>

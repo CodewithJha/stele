@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: Apache-2.0 */
 /* T-PER host persistence tests (TESTING.md section 5). Most run on the
  * in-memory fault-injecting file system; T-PER-001 also runs on real files. */
 #define _POSIX_C_SOURCE 200809L

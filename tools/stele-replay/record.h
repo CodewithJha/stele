@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: Apache-2.0 */
 #ifndef STELE_REPLAY_RECORD_H
 #define STELE_REPLAY_RECORD_H
 

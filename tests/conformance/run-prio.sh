@@ -1,4 +1,5 @@
 #!/bin/bash
+# SPDX-License-Identifier: Apache-2.0
 # Host driver for T-PRIO-001: builds the QNX binaries and an image, boots it with qnx/run-qemu.sh,
 # runs tests/conformance/prio.sh on the guest in each mode, copies the logs and CSVs to OUT and
 # stops QEMU. Run it detached; it takes about REPEAT x 3 x (DURATION + WARM + 30) s plus boot.

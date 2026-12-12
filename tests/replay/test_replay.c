@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: Apache-2.0 */
 /* Host variants of the replay tests of docs/INSPECTOR-UI.md section 10,
  * run against the in-process core (docs/DECISIONS.md). */
 #define _POSIX_C_SOURCE 200809L

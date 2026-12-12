@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: Apache-2.0 */
 /* Object tree write path, open options and delta rendering. The input is an
  * op script: every op is one opcode byte followed by its operands. Paths come
  * from a small pool (so ops collide) or from raw bytes in the script. The

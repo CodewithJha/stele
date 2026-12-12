@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: Apache-2.0 */
 /* T-FZ-014: the seeds and regression inputs of fuzz_journal, run under the
  * test build (and under ASan and UBSan in make asan). T-FZ-020: the record
  * with a zero-length payload found by the first campaign run (D-101). */

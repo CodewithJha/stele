@@ -1,4 +1,5 @@
 #!/bin/sh
+# SPDX-License-Identifier: Apache-2.0
 # Stele target limits suite (docs/TESTING.md section 9, T-LIM-001 to T-LIM-010). POSIX sh, TAP output.
 # Run as root on the QNX 8.0 guest:
 #   STELED=/system/bin/steled PROBE=/system/bin/ppsprobe sh lim.sh > lim.tap

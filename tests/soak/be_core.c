@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: Apache-2.0 */
 /* core backend: the portable Stele core in-process, one lock around the tree
  * (the core does not lock; the QNX layer holds tree_lock in the same way). */
 #define _POSIX_C_SOURCE 200809L

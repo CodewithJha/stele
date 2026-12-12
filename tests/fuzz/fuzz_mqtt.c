@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: Apache-2.0 */
 /* MQTT decoder: arbitrary bytes must never crash, over-read or allocate; a
  * packet that decodes must decode the same from exactly its own bytes, and
  * every shorter prefix must ask for more. */

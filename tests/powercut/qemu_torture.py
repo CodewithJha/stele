@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
 """T-PC-020 and T-PC-021: power cut of the QNX guest (docs/TESTING.md section 6.2).
 
 Each cycle boots the guest from the same disk image, starts steled (which

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Schema of the Stele event stream (docs/INSPECTOR-UI.md section 3) and of
 .stelerec files (section 7.1), written from the documents and DECISIONS.md
 D-35 onwards, independent of the C serialiser. Standard library only."""

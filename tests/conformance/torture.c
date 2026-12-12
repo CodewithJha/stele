@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: Apache-2.0 */
 /* torture: the writer and verifier of TESTING.md section 6.2 (T-PC-010,
  * T-PC-020, T-PC-021). The writer keeps 64 objects under MNT and, for each in
  * turn, writes "seq:n:<K>" and "sum::<crc32 of name:K>" in one write(), K

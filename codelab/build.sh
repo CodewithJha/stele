@@ -1,4 +1,5 @@
 #!/bin/sh
+# SPDX-License-Identifier: Apache-2.0
 # Build the QNX fork of claat if it is missing, then export the codelab to codelab/build-html/.
 # Needs git and Go. Safe to run again. Override CLAAT_SRC to pick where qnx/tools is cloned.
 set -eu

@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: Apache-2.0 */
 /* soak: mixed workload for T-SOAK-001 against a mounted steled (--backend fs)
  * or the in-process core (--backend core). See tests/soak/README.md. */
 #define _POSIX_C_SOURCE 200809L

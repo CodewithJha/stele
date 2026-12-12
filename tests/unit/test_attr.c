@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: Apache-2.0 */
 /* T-UNIT-001 to T-UNIT-003: attr.c */
 #include <errno.h>
 #include <limits.h>

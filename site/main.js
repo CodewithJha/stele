@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: Apache-2.0 */
 (function () {
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
   var img = document.getElementById('loop');

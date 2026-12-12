@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: Apache-2.0 */
 /* T-PPS-RT-001 to T-PPS-RT-002: seeded random round trips through the encoder and decoder */
 #include <stdint.h>
 #include <stdlib.h>

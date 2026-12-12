@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: Apache-2.0 */
 /* hvac-ctl: write a setpoint, fan speed and mode to the control object.
  * Plain open/write on /pps, nothing Stele-specific.
  * Usage: hvac-ctl SETPOINT_C [FAN [MODE]] */

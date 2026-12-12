@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: Apache-2.0 */
 /* Independent model of the soak workload: built only from the write log. */
 #define _POSIX_C_SOURCE 200809L
 #include <stdio.h>

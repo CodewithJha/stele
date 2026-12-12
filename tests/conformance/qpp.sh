@@ -1,4 +1,5 @@
 #!/bin/sh
+# SPDX-License-Identifier: Apache-2.0
 # QPP mirror tests on the QNX 8.0 guest against a REAL QPP service (QPP-I1 to QPP-I7, docs/design/qpp-mirror.md
 # section 4). POSIX sh, TAP output. Run as root on the guest:
 #   QPP=/tmp/qpp BRIDGE=/tmp/stele-bridge STELED=/tmp/steled sh qpp.sh > qpp.tap

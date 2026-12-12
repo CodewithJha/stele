@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: Apache-2.0 */
 /* stele-replay input readers: the .stelerec file loader, header and event
  * line parsers, the JSON reader under them, the event-stream to recording
  * converter, the delta-stream converter and the journal-to-recording reader.

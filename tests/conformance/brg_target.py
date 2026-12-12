@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
 """Target tests T-BRG-001 to T-BRG-008: stele-bridge on the QNX guest against tests/support/minibroker.py.
 
 The broker runs on this host and listens on all interfaces; the guest reaches it at 10.0.2.2 (QEMU

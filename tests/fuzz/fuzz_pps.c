@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: Apache-2.0 */
 /* T-FZ-021: libstelepps decoder and encoder. The first input byte selects the
  * parser (even: PPS text, odd: JSON); the rest is the text, copied into an
  * exactly sized heap buffer because the parsers modify it in place. A tree

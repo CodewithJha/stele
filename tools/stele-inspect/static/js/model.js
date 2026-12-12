@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: Apache-2.0 */
 // Browser data model of the inspector (docs/INSPECTOR-UI.md section 5).
 // Pure logic: no DOM. The server keeps only raw events; everything else is
 // rebuilt here from the event stream, so the same code also drives the

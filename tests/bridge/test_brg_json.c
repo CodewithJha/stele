@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: Apache-2.0 */
 /* Helper tests for the json payload mode (T-BRG-030, an ID added by Stele; T-BRG-020 to T-BRG-024 in TESTING.md are QPP). */
 #define _POSIX_C_SOURCE 200809L
 #include <errno.h>

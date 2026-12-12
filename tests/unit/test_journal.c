@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: Apache-2.0 */
 /* T-UNIT-012: journal.c CRC32 and the worked example of PERSISTENCE.md 3.6 */
 #include <errno.h>
 #include <stdio.h>
