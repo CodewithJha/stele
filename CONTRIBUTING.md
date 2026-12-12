@@ -43,6 +43,21 @@ Everything below is host-only and needs no QNX, no network and no root: the port
 
 For the cross-build and the guest you need your own QNX SDP 8.0. The free QNX Everywhere programme provides it for non-commercial use. Nothing from it may be committed.
 
+### What CI runs
+
+Three workflows in `.github/workflows/` run on pushes to `master` and on pull requests (Pages runs on pushes to `master` and by hand). Each job can be reproduced locally:
+
+| Workflow and job | What it does | Run it locally |
+|---|---|---|
+| `ci.yml`, `host` (gcc and clang matrix) | Builds the core, tools and simulator and runs every host test, once with `CC=gcc` and once with `CC=clang`, Python 3.12 | `CC=gcc make -j host sim test`, then `make clean` and `CC=clang make -j host sim test` |
+| `ci.yml`, `asan` | Builds and runs the tests under AddressSanitizer and UndefinedBehaviorSanitizer with clang | `CC=clang make -j asan` |
+| `ci.yml`, `docker` | Builds the host `Dockerfile`, runs the tests in the image, then runs the demo script in it | `docker build -t stele-host .`, `docker run --rm stele-host`, `docker run --rm stele-host demo/run-demo.sh --no-serve` |
+| `ci.yml`, `codelab` | Exports the codelab with the QNX fork of `claat` and checks that the export has steps | `sh codelab/build.sh`, then `grep -c '<google-codelab-step' codelab/build-html/stele-pps-on-qnx8/index.html` (needs git and Go; `CLAAT_SRC` picks where the QNX tools repository is cloned) |
+| `codeql.yml`, `Analyze (C)` | CodeQL analysis of the C code, after `make host` (also weekly) | Runs on GitHub only. Locally, `make host` is the build it analyses, and `make asan` catches many of the same memory errors |
+| `pages.yml`, `build` and `deploy` | Checks the figures on the site against the evidence files, exports the codelab, assembles the site and publishes it | `python3 site/check-numbers.py`, `sh codelab/build.sh`, `sh site/build.sh _site` (the deploy step runs on GitHub only) |
+
+Before you open a pull request, `make host sim test asan` and `CC=clang make host test` cover the first two jobs.
+
 ## 3. Code rules
 
 ### C (core, QNX layer, tools)
