@@ -1,0 +1,3 @@
+mode quiet gauge pids 1785882,1798171 flood pid none
+gauge    pid 1785882 ready->running pairs   896  median    37 us  p99    780 us  max    2806 us
+gauge    pid 1798171 ready->running pairs   486  median    38 us  p99   1769 us  max    4813 us

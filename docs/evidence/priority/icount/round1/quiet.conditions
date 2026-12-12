@@ -1,0 +1,5 @@
+mode quiet
+date 2026-12-12T09:00:06Z
+duration_s 20 warm_s 5
+prio flood 8 pub 20 sub 21 flooders 1
+uname QNX noname 8.0.0 2026/10/30-09:10:05EDT x86pc x86_64

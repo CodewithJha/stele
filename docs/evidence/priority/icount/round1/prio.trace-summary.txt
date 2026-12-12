@@ -1,0 +1,34 @@
+mode prio gauge pids 790555,802844 flood pid 761882
+gauge    pid 790555  ready->running pairs   979  median    10 us  p99     64 us  max     888 us
+gauge    pid 802844  ready->running pairs   643  median    12 us  p99    194 us  max     809 us
+flood    pid 761882  ready->running pairs  4416  median     9 us  p99    102 us  max     877 us
+
+Gauge thread READY while a flood thread is on a CPU (first 4):
+--
+e:007239 t:0000.081.385us CPU:01 THREAD          :THREADY            pid:790555 tid:1
+e:007241 t:0000.081.389us CPU:01 THREAD          :THREADY            pid:290837 tid:19
+e:007242 t:0000.081.391us CPU:01 THREAD          :THRUNNING          pid:790555 tid:1
+e:007251 t:0000.081.411us CPU:01 THREAD          :THRUNNING          pid:290837 tid:5
+e:007255 t:0000.081.425us CPU:01 THREAD          :THREADY            pid:290837 tid:19
+e:007257 t:0000.081.429us CPU:01 THREAD          :THRUNNING          pid:290837 tid:19
+--
+e:007269 t:0000.081.459us CPU:01 THREAD          :THREADY            pid:790555 tid:1
+e:007273 t:0000.081.467us CPU:01 THREAD          :THRUNNING          pid:790555 tid:1
+e:007280 t:0000.081.497us CPU:01 THREAD          :THRUNNING          pid:290837 tid:5
+e:007285 t:0000.081.511us CPU:01 THREAD          :THREADY            pid:790555 tid:1
+e:007289 t:0000.081.520us CPU:01 THREAD          :THRUNNING          pid:790555 tid:1
+e:007297 t:0000.081.540us CPU:01 THREAD          :THRUNNING          pid:290837 tid:19
+--
+e:007285 t:0000.081.511us CPU:01 THREAD          :THREADY            pid:790555 tid:1
+e:007289 t:0000.081.520us CPU:01 THREAD          :THRUNNING          pid:790555 tid:1
+e:007297 t:0000.081.540us CPU:01 THREAD          :THRUNNING          pid:290837 tid:19
+e:007300 t:0000.081.551us CPU:01 THREAD          :THREADY            pid:802844 tid:1
+e:007304 t:0000.081.560us CPU:01 THREAD          :THRUNNING          pid:802844 tid:1
+e:007309 t:0000.081.568us CPU:00 THREAD          :THRUNNING          pid:290837 tid:19
+--
+e:007300 t:0000.081.551us CPU:01 THREAD          :THREADY            pid:802844 tid:1
+e:007304 t:0000.081.560us CPU:01 THREAD          :THRUNNING          pid:802844 tid:1
+e:007309 t:0000.081.568us CPU:00 THREAD          :THRUNNING          pid:290837 tid:19
+e:007316 t:0000.081.808us CPU:01 THREAD          :THRUNNING          pid:290837 tid:2
+e:007320 t:0000.081.818us CPU:01 THREAD          :THRUNNING          pid:1 tid:2
+e:007322 t:0000.082.003us CPU:00 THREAD          :THREADY            pid:290837 tid:2

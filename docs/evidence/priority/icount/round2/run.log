@@ -1,0 +1,8 @@
+2026-12-12T09:01:07Z trace-prio: run prio start
+2026-12-12T09:01:43Z trace-prio: run prio end
+2026-12-12T09:01:43Z trace-prio: run control start
+2026-12-12T09:02:18Z trace-prio: run control end
+2026-12-12T09:02:18Z trace-prio: run quiet start
+2026-12-12T09:02:45Z trace-prio: run quiet end
+2026-12-12T09:02:47Z trace-prio: guest stopped, temporary files removed
+rc=0

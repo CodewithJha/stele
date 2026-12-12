@@ -47,6 +47,7 @@ This folder will hold raw output from real runs of Stele on QNX SDP 8.0 (QEMU x8
 | `day3/replay.log` | record and replay session | see `target/rpl-day4.tap` |
 | `fuzz/summary.txt` | per target: hours, executions, corpus size, crashes found and fixed | Dec 10 |
 | `prio/prio-001.log` | priority demo counts with run conditions | Dec 10 |
+| `priority/icount/` | priority demo retry under `-icount shift=auto`: three rounds of prio, control and quiet runs, kernel traces, `README.md` with the results | Dec 12 |
 | `soak/soak-001.log` | soak observations | Dec 11 |
 | `soak-3h-v2/` | Three-hour guest and host run with the fixed pool and 128 KiB stacks (D-109): raw CSVs, summaries, exit and anomaly files, process observations, generated result, and old/new memory analyses. Guest: 3,034,492 acknowledged writes, 0 write errors, 0 events lost, 13,668 KiB MAP_PRIVATE at start and end, settled spread and drift 0.00 %. Host: 3,876,400 writes, 0 write errors, 0 events lost, settled spread 0.67 % and drift 0.50 %. Both exit 0 with no anomalies. Three hours under QEMU, not the eight-hour plan or hardware | Dec 12 (done) |
 | `priority/flood1/`, `priority/flood2/` | T-PRIO-001 runs on the guest (one and two flood writers, three rounds each): per-run logs, per-update CSVs, `results.csv`, `host.txt`, `run.log`. Pass criteria not met | Dec 11 |

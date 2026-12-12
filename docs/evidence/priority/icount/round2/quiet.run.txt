@@ -1,0 +1,25 @@
+pids before trace:
+  290837 ff00000000004007 system/bin/steled                                                                
+  290837 ff00000000004007 system/bin/steled                                                                
+  290837 ff00000000004007 system/bin/steled                                                                
+  290837 ff00000000004007 system/bin/steled                                                                
+  290837 ff00000000004007 system/bin/steled                                                                
+  290837 ff00000000004007 system/bin/steled                                                                
+  290837 ff00000000004007 system/bin/steled                                                                
+  290837 ff00000000004007 system/bin/steled                                                                
+  290837 ff00000000004007 system/bin/steled                                                                
+  290837 ff00000000004007 system/bin/steled                                                                
+  290837 ff00000000004007 system/bin/steled                                                                
+  290837 ff00000000004007 system/bin/steled                                                                
+  290837 ff00000000004007 system/bin/steled                                                                
+  290837 ff00000000004007 system/bin/steled                                                                
+  290837 ff00000000004007 system/bin/steled                                                                
+  290837 ff00000000004007 system/bin/steled                                                                
+  290837 ff00000000004007 system/bin/steled                                                                
+  290837 ff00000000004007 system/bin/steled                                                                
+  290837 ff00000000004007 system/bin/steled                                                                
+ 1785882 ff00000000000000 system/bin/demo-flood-gauge                                                      
+ 1798171 ff00000000000000 system/bin/demo-flood-gauge                                                      
+gauge pub: written 2000 failed 0 slow_writes 160 late_wakeups 1416 max_write_us 764367 max_wakeup_late_us 806313
+gauge sub: updates 1783 missed 217 late 174 max_gap_us 472815 last 2000 of 2000
+-rw-r--r--  2 root root 1231750 2026-12-12 09:02 /dev/shmem/quiet.kev
