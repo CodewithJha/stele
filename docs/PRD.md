@@ -19,7 +19,7 @@ Notes made during the hackathon's project browsing suggested that other entries 
 Stele is a PPS-compatible resource manager for QNX 8.0 plus a small set of tools:
 
 - `steled` serves a documented subset of the 7.1 PPS file behaviour at `/pps`, with crash-safe persistence.
-- `stele-bridge` mirrors objects to MQTT (and, as a stretch goal, to QPP), so new code can move to the new stack while old code keeps running.
+- `stele-bridge` mirrors objects to MQTT (and, as a stretch goal, to QPP), so new code can move to the new stack while PPS-style code keeps using /pps (only our demo apps have been tried).
 - `stele-replay` records and re-injects delta streams for HMI testing.
 - `stele-inspect` shows the live state of `/pps` on a host browser.
 
