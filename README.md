@@ -388,7 +388,7 @@ Stele implements a documented subset of the 7.1 behaviour and does not claim byt
 
 Not planned: `?crypt=` encryption domains, `?server` and `?flow` objects, `?cred`, `?hiwater`, and binary compatibility with the QNX `libpps` encoder/decoder library.
 
-A [static usage scan of three historical pre-8.0 PPS codebases](docs/evidence/scan/summary.md) found the `libpps` dependency in all three Qt targets; the scan identifies migration work but does not show that any application runs unchanged.
+A [static usage scan of three historical pre-8.0 PPS codebases](docs/evidence/scan/summary.md) found the `libpps` dependency in all three Qt targets; with `libstelepps` (C-60 Partial, source-compatible only) the union is 4 supported and 5 partial features, none unsupported, and every `pps_*` function they call is implemented in `src/libpps`; the scan identifies migration work but does not show that any application runs unchanged.
 
 ## Status and limits
 

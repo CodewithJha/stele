@@ -13,7 +13,7 @@ Static source scan only. It identifies PPS features in use; it does not show tha
 
 | Features found | Occurrences | Heuristic occurrences | Supported | Partial | Not supported | Unknown |
 |---:|---:|---:|---:|---:|---:|---:|
-| 9 | 211 | 35 | 4 | 2 | 3 | 0 |
+| 9 | 211 | 35 | 4 | 5 | 0 | 0 |
 
 ## Features
 
@@ -25,9 +25,9 @@ Static source scan only. It identifies PPS features in use; it does not show tha
 | Default non-blocking PPS access | [C-17](../../PPS-COMPAT.md) (Non-blocking by default) | Partial | partial | 3 | 3 |
 | Switch blocking mode with fcntl or FIONBIO | [C-19](../../PPS-COMPAT.md) (Switch blocking mode later) | Supported | supported | 3 | 3 |
 | Special object .all in full mode | [C-30](../../PPS-COMPAT.md) (`.all` in full mode) | Supported | supported | 1 | 0 |
-| pps_decoder_* API | [C-60](../../PPS-COMPAT.md) (Encoding and decoding API (`pps_encoder_*`, `pps_decoder_*`)) | Not planned | not supported | 96 | 0 |
-| pps_encoder_* API | [C-60](../../PPS-COMPAT.md) (Encoding and decoding API (`pps_encoder_*`, `pps_decoder_*`)) | Not planned | not supported | 55 | 0 |
-| pps.h, libpps or -lpps dependency | [C-60](../../PPS-COMPAT.md) (Encoding and decoding API (`pps_encoder_*`, `pps_decoder_*`)) | Not planned | not supported | 13 | 0 |
+| pps_decoder_* API | [C-60](../../PPS-COMPAT.md) (Encoding and decoding API (`pps_encoder_*`, `pps_decoder_*`)) | Partial | partial | 96 | 0 |
+| pps_encoder_* API | [C-60](../../PPS-COMPAT.md) (Encoding and decoding API (`pps_encoder_*`, `pps_decoder_*`)) | Partial | partial | 55 | 0 |
+| pps.h, libpps or -lpps dependency | [C-60](../../PPS-COMPAT.md) (Encoding and decoding API (`pps_encoder_*`, `pps_decoder_*`)) | Partial | partial | 13 | 0 |
 
 ## Occurrences
 
@@ -110,7 +110,7 @@ Stele status: **supported** (matrix: Supported).
 
 ### pps_decoder_* API (C-60)
 
-Stele status: **not supported** (matrix: Not planned).
+Stele status: **partial** (matrix: Partial).
 
 - `config.tests/unix/pps/pps.cpp:38`: `pps_decoder_t`
 - `config.tests/unix/pps/pps.cpp:40`: `pps_decoder_initialize`
@@ -211,7 +211,7 @@ Stele status: **not supported** (matrix: Not planned).
 
 ### pps_encoder_* API (C-60)
 
-Stele status: **not supported** (matrix: Not planned).
+Stele status: **partial** (matrix: Partial).
 
 - `src/corelib/kernel/qppsobject.cpp:371`: `pps_encoder_t`
 - `src/corelib/kernel/qppsobject.cpp:372`: `pps_encoder_initialize`
@@ -271,7 +271,7 @@ Stele status: **not supported** (matrix: Not planned).
 
 ### pps.h, libpps or -lpps dependency (C-60)
 
-Stele status: **not supported** (matrix: Not planned).
+Stele status: **partial** (matrix: Partial).
 
 - `config.tests/unix/pps/pps.cpp:34`: `pps.h`
 - `config.tests/unix/pps/pps.pro:3`: `-lpps`

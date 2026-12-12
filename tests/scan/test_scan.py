@@ -32,7 +32,8 @@ def main():
     tap.ok(rows["C-22"]["status"] == "supported" and
            rows["C-38"]["status"] == "partial" and
            rows["C-41"]["status"] == "not supported" and
-           rows["C-40"]["status"] == "unknown",
+           rows["C-40"]["status"] == "unknown" and
+           rows["C-60"]["status"] == "partial",
            "T-SCAN-002 matrix statuses map to the four report statuses")
 
     report = scan.scan(FIXTURES, ROOT / "docs" / "PPS-COMPAT.md")

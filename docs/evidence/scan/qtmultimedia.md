@@ -13,15 +13,15 @@ Static source scan only. It identifies PPS features in use; it does not show tha
 
 | Features found | Occurrences | Heuristic occurrences | Supported | Partial | Not supported | Unknown |
 |---:|---:|---:|---:|---:|---:|---:|
-| 3 | 13 | 0 | 1 | 0 | 2 | 0 |
+| 3 | 13 | 0 | 1 | 2 | 0 | 0 |
 
 ## Features
 
 | Scanner feature | Matrix row | Matrix status | Scanner status | Occurrences | Heuristic |
 |---|---|---|---|---:|---:|
 | PPS object path under /pps | [C-01](../../PPS-COMPAT.md) (Objects as files under a mount point) | Supported | supported | 2 | 0 |
-| pps_decoder_* API | [C-60](../../PPS-COMPAT.md) (Encoding and decoding API (`pps_encoder_*`, `pps_decoder_*`)) | Not planned | not supported | 9 | 0 |
-| pps.h, libpps or -lpps dependency | [C-60](../../PPS-COMPAT.md) (Encoding and decoding API (`pps_encoder_*`, `pps_decoder_*`)) | Not planned | not supported | 2 | 0 |
+| pps_decoder_* API | [C-60](../../PPS-COMPAT.md) (Encoding and decoding API (`pps_encoder_*`, `pps_decoder_*`)) | Partial | partial | 9 | 0 |
+| pps.h, libpps or -lpps dependency | [C-60](../../PPS-COMPAT.md) (Encoding and decoding API (`pps_encoder_*`, `pps_decoder_*`)) | Partial | partial | 2 | 0 |
 
 ## Occurrences
 
@@ -34,7 +34,7 @@ Stele status: **supported** (matrix: Supported).
 
 ### pps_decoder_* API (C-60)
 
-Stele status: **not supported** (matrix: Not planned).
+Stele status: **partial** (matrix: Partial).
 
 - `src/plugins/qnx/mediaplayer/ppsmediaplayercontrol.cpp:154`: `pps_decoder_t`
 - `src/plugins/qnx/mediaplayer/ppsmediaplayercontrol.cpp:156`: `pps_decoder_initialize`
@@ -48,7 +48,7 @@ Stele status: **not supported** (matrix: Not planned).
 
 ### pps.h, libpps or -lpps dependency (C-60)
 
-Stele status: **not supported** (matrix: Not planned).
+Stele status: **partial** (matrix: Partial).
 
 - `src/plugins/qnx/mediaplayer/mediaplayer.pri:30`: `-lpps`
 - `src/plugins/qnx/mediaplayer/ppsmediaplayercontrol.cpp:42`: `pps.h`

@@ -13,7 +13,7 @@ Static source scan only. It identifies PPS features in use; it does not show tha
 
 | Features found | Occurrences | Heuristic occurrences | Supported | Partial | Not supported | Unknown |
 |---:|---:|---:|---:|---:|---:|---:|
-| 5 | 118 | 0 | 2 | 0 | 3 | 0 |
+| 5 | 118 | 0 | 2 | 3 | 0 | 0 |
 
 ## Features
 
@@ -21,9 +21,9 @@ Static source scan only. It identifies PPS features in use; it does not show tha
 |---|---|---|---|---:|---:|
 | PPS object path under /pps | [C-01](../../PPS-COMPAT.md) (Objects as files under a mount point) | Supported | supported | 10 | 0 |
 | Special object .all in full mode | [C-30](../../PPS-COMPAT.md) (`.all` in full mode) | Supported | supported | 1 | 0 |
-| pps_decoder_* API | [C-60](../../PPS-COMPAT.md) (Encoding and decoding API (`pps_encoder_*`, `pps_decoder_*`)) | Not planned | not supported | 72 | 0 |
-| pps_encoder_* API | [C-60](../../PPS-COMPAT.md) (Encoding and decoding API (`pps_encoder_*`, `pps_decoder_*`)) | Not planned | not supported | 32 | 0 |
-| pps.h, libpps or -lpps dependency | [C-60](../../PPS-COMPAT.md) (Encoding and decoding API (`pps_encoder_*`, `pps_decoder_*`)) | Not planned | not supported | 3 | 0 |
+| pps_decoder_* API | [C-60](../../PPS-COMPAT.md) (Encoding and decoding API (`pps_encoder_*`, `pps_decoder_*`)) | Partial | partial | 72 | 0 |
+| pps_encoder_* API | [C-60](../../PPS-COMPAT.md) (Encoding and decoding API (`pps_encoder_*`, `pps_decoder_*`)) | Partial | partial | 32 | 0 |
+| pps.h, libpps or -lpps dependency | [C-60](../../PPS-COMPAT.md) (Encoding and decoding API (`pps_encoder_*`, `pps_decoder_*`)) | Partial | partial | 3 | 0 |
 
 ## Occurrences
 
@@ -50,7 +50,7 @@ Stele status: **supported** (matrix: Supported).
 
 ### pps_decoder_* API (C-60)
 
-Stele status: **not supported** (matrix: Not planned).
+Stele status: **partial** (matrix: Partial).
 
 - `src/bluetooth/qbluetoothdevicediscoveryagent_qnx.cpp:157`: `pps_decoder_t`
 - `src/bluetooth/qbluetoothdevicediscoveryagent_qnx.cpp:158`: `pps_decoder_initialize`
@@ -127,7 +127,7 @@ Stele status: **not supported** (matrix: Not planned).
 
 ### pps_encoder_* API (C-60)
 
-Stele status: **not supported** (matrix: Not planned).
+Stele status: **partial** (matrix: Partial).
 
 - `src/bluetooth/qnx/ppshelpers.cpp:122`: `pps_encoder_t`
 - `src/bluetooth/qnx/ppshelpers.cpp:124`: `pps_encoder_t`
@@ -164,7 +164,7 @@ Stele status: **not supported** (matrix: Not planned).
 
 ### pps.h, libpps or -lpps dependency (C-60)
 
-Stele status: **not supported** (matrix: Not planned).
+Stele status: **partial** (matrix: Partial).
 
 - `src/bluetooth/qbluetoothlocaldevice_qnx.cpp:37`: `pps.h`
 - `src/bluetooth/qbluetoothservicediscoveryagent_qnx.cpp:44`: `pps.h`

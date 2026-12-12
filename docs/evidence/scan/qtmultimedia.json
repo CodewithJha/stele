@@ -29,7 +29,7 @@
       "feature": "pps_decoder_* API",
       "id": "decoder-api",
       "matrix_feature": "Encoding and decoding API (`pps_encoder_*`, `pps_decoder_*`)",
-      "matrix_status": "Not planned",
+      "matrix_status": "Partial",
       "occurrences": [
         {
           "heuristic": false,
@@ -87,13 +87,13 @@
         }
       ],
       "row": "C-60",
-      "status": "not supported"
+      "status": "partial"
     },
     {
       "feature": "pps.h, libpps or -lpps dependency",
       "id": "libpps",
       "matrix_feature": "Encoding and decoding API (`pps_encoder_*`, `pps_decoder_*`)",
-      "matrix_status": "Not planned",
+      "matrix_status": "Partial",
       "occurrences": [
         {
           "heuristic": false,
@@ -109,7 +109,7 @@
         }
       ],
       "row": "C-60",
-      "status": "not supported"
+      "status": "partial"
     }
   ],
   "files_scanned": 1491,
@@ -122,9 +122,9 @@
   "summary": {
     "features_found": 3,
     "heuristic_occurrences": 0,
-    "not_supported": 2,
+    "not_supported": 0,
     "occurrences": 13,
-    "partial": 0,
+    "partial": 2,
     "supported": 1,
     "unknown": 0
   }
