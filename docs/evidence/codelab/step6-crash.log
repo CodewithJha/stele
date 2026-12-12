@@ -1,7 +1,11 @@
-# date: 2026-12-07 20:46:33 UTC (host clock)
-# host: Linux 6.12.113+ x86_64, QEMU 10.0.13 (Debian 1:10.0.13+ds-0+deb13u1)
+# date: 2026-12-12 10:00:51 UTC (host clock)
+# host: Linux 6.12.115+ x86_64, QEMU 10.0.13 (Debian 1:10.0.13+ds-0+deb13u1)
 # target: QNX 8.0.0 x86_64 under QEMU, TCG (no KVM). Guest: image from qnx/build-image.sh (build/image), no policy
-# stele base commit: 4f5381f
+# stele base commit: 89090aa
+
+$ mkdir /pps/demo && mkdir /pps/demo/hvac && echo ready    # on the image guest
+ready
+[exit 0]
 
 $ /system/bin/demo-hvac-hvac-ctl 21 1 auto; echo 'setpoint_c:n:21.0' >> /pps/demo/hvac/control; cat /pps/demo/hvac/control    # on the image guest
 @control
@@ -12,12 +16,12 @@ mode::auto
 
 $ pidin -p steled -F '%a %n uid=%U'    # on the image guest
      pid name                                                                             uid=       uid
-13852693 system/bin/steled                                                                uid=       450
+  290837 system/bin/steled                                                                uid=       450
 [exit 0]
 
 $ slay -s KILL steled; sleep 4; pidin -p steled -F '%a %n uid=%U'    # on the image guest
      pid name                                                                             uid=       uid
-14426133 system/bin/steled                                                                uid=       450
+  798741 system/bin/steled                                                                uid=       450
 [exit 0]
 
 $ cat /pps/demo/hvac/control    # on the image guest

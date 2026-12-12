@@ -1,7 +1,7 @@
-# date: 2026-12-07 20:46:17 UTC (host clock)
-# host: Linux 6.12.113+ x86_64, QEMU 10.0.13 (Debian 1:10.0.13+ds-0+deb13u1)
+# date: 2026-12-12 10:00:35 UTC (host clock)
+# host: Linux 6.12.115+ x86_64, QEMU 10.0.13 (Debian 1:10.0.13+ds-0+deb13u1)
 # target: QNX 8.0.0 x86_64 under QEMU, TCG (no KVM). Guest: stock mkqnximage image (build/vm), no Stele inside, steled copied to /tmp (docs/BUILDING.md 6.2)
-# stele base commit: 4f5381f
+# stele base commit: 89090aa
 
 $ mkdir -p /var/stele && chown 450:450 /var/stele && chmod 700 /var/stele && echo ready    # on the stock guest
 ready
@@ -12,14 +12,13 @@ $ (/tmp/steled -m /pps -p /var/stele -S group:50 -U 450:450 -n qemu1 -D -v > /tm
 ..
 .all
 .notify
-demo
 [exit 0]
 
 $ pidin -p steled -F '%a %n uid=%U gid=%V euid=%W egid=%X'    # on the stock guest
      pid name                                                                             uid=       uid gid=       gid euid=      euid egid=      egid
- 1921046 tmp/steled                                                                       uid=       450 gid=       450 euid=       450 egid=       450
+ 1011734 tmp/steled                                                                       uid=       450 gid=       450 euid=       450 egid=       450
 [exit 0]
 
 $ head -n 4 /tmp/steled.log    # on the stock guest
-steled: serving /pps (uid 450, sync group:50, recovery clean)
+steled: serving /pps (uid 450, sync group:50, recovery clean, pool fixed 16, stack 128 KiB)
 [exit 0]

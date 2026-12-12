@@ -1,13 +1,20 @@
 #!/bin/bash
-# Captures the target steps of codelab/stele-codelab.md. Run from the repository root with
-#   - a stock mkqnximage guest on ssh port 2223 (build/vm), and
-#   - a guest built by qnx/build-image.sh on ssh port 2222 (build/image),
-# both booted with qnx/run-qemu.sh, and the SDP environment loaded. Writes docs/evidence/codelab/stepN-*.log.
+# Captures the target steps of codelab/stele-codelab.md and codelab/stele-pps-on-qnx8/stele-pps-on-qnx8.md.
+# Run from the repository root with
+#   - a stock mkqnximage guest on ssh port $STOCK_PORT (default 2223),
+#   - a guest built by qnx/build-image.sh on ssh port $IMAGE_PORT (default 2222),
+# both booted with qnx/run-qemu.sh, the SDP environment loaded, and QPP built from its own repository
+# in $QPP_SRC (default ../qpp-src; QPP is not part of Stele). Writes docs/evidence/codelab/stepN-*.log.
+# Steps 1 to 8 are the original steps, 9 is the QPP mirror on the guest, 10 runs stele-scan on the host.
+# STEPS="9 10" runs only those; ONLY78=1 repeats steps 7 and 8 only.
 KEY=${KEY:-$HOME/.ssh/stele_vm_key}
+STOCK_PORT=${STOCK_PORT:-2223}
+IMAGE_PORT=${IMAGE_PORT:-2222}
+QPP_SRC=${QPP_SRC:-../qpp-src}
 OUT=docs/evidence/codelab
 SO="-i $KEY -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR"
-stock() { ssh $SO -p 2223 root@127.0.0.1 "$@" < /dev/null; }
-image() { ssh $SO -p 2222 root@127.0.0.1 "$@" < /dev/null; }
+stock() { ssh $SO -p $STOCK_PORT root@127.0.0.1 "$@" < /dev/null; }
+image() { ssh $SO -p $IMAGE_PORT root@127.0.0.1 "$@" < /dev/null; }
 
 head_() { # head_ "guest description"
     echo "# date: $(date '+%Y-%m-%d %H:%M:%S %Z') (host clock)"
@@ -22,7 +29,7 @@ B=build/qnx-x86_64/bin
 STOCK="stock mkqnximage image (build/vm), no Stele inside"
 IMG="image from qnx/build-image.sh (build/image), no policy"
 
-if [ -z "${ONLY78:-}" ]; then   # ONLY78=1 repeats steps 7 and 8 only
+if [ -z "${ONLY78:-}" ] && [ -z "${STEPS:-}" ]; then
 # Step 1
 { head_ "$STOCK"
   run stock "uname -a"
@@ -30,7 +37,7 @@ if [ -z "${ONLY78:-}" ]; then   # ONLY78=1 repeats steps 7 and 8 only
 } > $OUT/step1-boot.log
 
 # Step 2: no /pps, and an unmodified app fails
-scp $SO -P 2223 $B/demo-hvac-hvac-ctl $B/demo-hvac-hvac-panel $B/demo-hvac-hvac-sim root@127.0.0.1:/tmp/ > /dev/null 2>&1
+scp $SO -P $STOCK_PORT $B/demo-hvac-hvac-ctl $B/demo-hvac-hvac-panel $B/demo-hvac-hvac-sim root@127.0.0.1:/tmp/ > /dev/null 2>&1
 { head_ "$STOCK"
   run stock "ls /pps"
   run stock "/tmp/demo-hvac-hvac-ctl 22 1 auto"
@@ -42,9 +49,9 @@ scp $SO -P 2223 $B/demo-hvac-hvac-ctl $B/demo-hvac-hvac-panel $B/demo-hvac-hvac-
   echo "# SDP: $(. ~/qnx800/qnxsdp-env.sh > /dev/null; qcc -Vgcc_ntox86_64 --version 2>&1 | head -n 1)"
   hrun ". ~/qnx800/qnxsdp-env.sh > /dev/null; rm -rf build/qnx-x86_64; make qnx 2>&1 | tail -n 6"
   hrun "ls -l $B/steled $B/stele-bridge $B/stele-replay $B/ppsprobe"
-  hrun "scp -i $KEY -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR -P 2223 $B/steled $B/ppsprobe $B/stele-bridge root@127.0.0.1:/tmp/ && echo copied"
+  hrun "scp -i $KEY -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR -P $STOCK_PORT $B/steled $B/ppsprobe $B/stele-bridge root@127.0.0.1:/tmp/ && echo copied"
 } > $OUT/step3-build.log
-scp $SO -P 2223 $B/steled $B/ppsprobe $B/stele-bridge qnx/stele-start.sh root@127.0.0.1:/tmp/ > /dev/null 2>&1
+scp $SO -P $STOCK_PORT $B/steled $B/ppsprobe $B/stele-bridge qnx/stele-start.sh root@127.0.0.1:/tmp/ > /dev/null 2>&1
 
 # Step 4: start steled non-root on the stock guest
 { head_ "$STOCK, steled copied to /tmp (docs/BUILDING.md 6.2)"
@@ -64,6 +71,7 @@ scp $SO -P 2223 $B/steled $B/ppsprobe $B/stele-bridge qnx/stele-start.sh root@12
 
 # Step 6: kill -9 and restart on the baked image (qnx/stele-start.sh starts steled at boot and restarts it)
 { head_ "$IMG"
+  run image "mkdir /pps/demo && mkdir /pps/demo/hvac && echo ready"
   run image "/system/bin/demo-hvac-hvac-ctl 21 1 auto; echo 'setpoint_c:n:21.0' >> /pps/demo/hvac/control; cat /pps/demo/hvac/control"
   run image "pidin -p steled -F '%a %n uid=%U'"
   run image "slay -s KILL steled; sleep 4; pidin -p steled -F '%a %n uid=%U'"
@@ -71,6 +79,7 @@ scp $SO -P 2223 $B/steled $B/ppsprobe $B/stele-bridge qnx/stele-start.sh root@12
 } > $OUT/step6-crash.log
 
 fi
+if [ -z "${STEPS:-}" ]; then
 # Steps 7 and 8: the bridge on the image guest against tests/support/minibroker.py on the host.
 # The loader refuses an inbound path that is also exported (loop prevention), so step 7 exports only
 # and step 8 allows inbound writes only.
@@ -122,3 +131,42 @@ rm -f /tmp/codelab.fifo
 } > $OUT/step8-inbound.log
 cp /tmp/codelab-broker.out $OUT/step7-broker-full.log
 rm -f /tmp/codelab-broker.out
+fi
+
+# Step 9: the one-way PPS -> QPP mirror on the image guest, against a real QPP built from its own repository
+if [ -z "${ONLY78:-}" ] && { [ -z "${STEPS:-}" ] || echo " $STEPS " | grep -q ' 9 '; }; then
+make -C "$QPP_SRC" > /dev/null 2>&1
+QPPBIN=$QPP_SRC/qpp/nto/x86_64/o/qpp
+scp $SO -P $IMAGE_PORT $QPPBIN root@127.0.0.1:/tmp/qpp > /dev/null 2>&1
+scp $SO -P $IMAGE_PORT $B/steled $B/stele-bridge demo/qpp-mirror-demo.sh tests/conformance/qpp.sh root@127.0.0.1:/tmp/ > /dev/null 2>&1
+{ head_ "$IMG"
+  echo "# QPP: commit $(git -C "$QPP_SRC" rev-parse HEAD), $(image '/tmp/qpp --version' | head -n 1), built from source with the SDP 8.0 toolchain (not part of this repository)"
+  run image "QPP=/tmp/qpp STELED=/tmp/steled BRIDGE=/tmp/stele-bridge sh /tmp/qpp-mirror-demo.sh"
+} > $OUT/step9-qpp.log
+{ head_ "$IMG"
+  echo "# QPP: commit $(git -C "$QPP_SRC" rev-parse HEAD), built from source with the SDP 8.0 toolchain (not part of this repository)"
+  run image "QPP=/tmp/qpp BRIDGE=/tmp/stele-bridge STELED=/tmp/steled sh /tmp/qpp.sh"
+} > $OUT/step9-qpp-tests.log
+fi
+
+# Step 10: stele-scan on the sample file of the "Audit your own code" step (host only, no QNX)
+if [ -z "${ONLY78:-}" ] && { [ -z "${STEPS:-}" ] || echo " $STEPS " | grep -q ' 10 '; }; then
+W=/tmp/stele-codelab-scan
+rm -rf $W; mkdir -p $W
+cat > $W/myapp.c <<'EOF'
+#include <fcntl.h>
+int main(void) {
+    int fd = open("/pps/demo/hvac/status?wait,delta", O_RDONLY);
+    int g = open("/pps/media/.all?deltadir,f=title", O_RDONLY);
+    (void)fd; (void)g; return 0;
+}
+EOF
+{ echo "# date: $(date '+%Y-%m-%d %H:%M:%S %Z') (host clock)"
+  echo "# host: $(uname -srm), $(python3 --version)"
+  echo "# This step runs on the Linux host only. stele-scan reads source text; it does not run on or against QNX."
+  echo "# stele base commit: $(git rev-parse --short HEAD)"
+  hrun "python3 tools/stele-scan/stele-scan.py $W --format markdown | sed -n '/^## Totals/,/^## Occurrences/p'"
+  hrun "python3 tools/stele-scan/stele-scan.py $W --format json | python3 -c 'import json,sys; d=json.load(sys.stdin); print(json.dumps(d[\"summary\"], sort_keys=True))'"
+} > $OUT/step10-scan.log
+rm -rf $W
+fi

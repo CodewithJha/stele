@@ -332,7 +332,7 @@ qnx/run-qemu.sh build/image 2222 &                        # keep the guest runni
 5. Mirror the state to MQTT, then move one consumer off PPS with an inbound MQTT write.
 6. Check your own code's `/pps` paths and options against the compatibility matrix.
 
-The host steps were re-run on 2026-12-11 and match the codelab text (test count in [host-make-test-2026-12-11.log](docs/evidence/codelab/host-make-test-2026-12-11.log)). The QNX guest steps are shown with output recorded on 2026-12-07 ([logs](docs/evidence/codelab/)); they were not re-run for this edit. The QPP step was run on the guest against a real QPP (output in [docs/evidence/qpp/](docs/evidence/qpp/)). The MQTT steps use a small test broker; the bridge has separately passed its tests against Mosquitto 2.0.21.
+The host steps were re-run on 2026-12-12 (test count in [host-make-test-2026-12-12.log](docs/evidence/codelab/host-make-test-2026-12-12.log)). The QNX guest steps, including the QPP step, were re-run together on fresh QNX 8.0 guests on 2026-12-12 ([logs](docs/evidence/codelab/)). The MQTT steps use a small test broker; the bridge has separately passed its tests against Mosquitto 2.0.21.
 
 ## The Inspector
 

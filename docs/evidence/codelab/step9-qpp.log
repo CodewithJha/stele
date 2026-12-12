@@ -1,0 +1,50 @@
+# date: 2026-12-12 10:01:30 UTC (host clock)
+# host: Linux 6.12.115+ x86_64, QEMU 10.0.13 (Debian 1:10.0.13+ds-0+deb13u1)
+# target: QNX 8.0.0 x86_64 under QEMU, TCG (no KVM). Guest: image from qnx/build-image.sh (build/image), no policy
+# stele base commit: 89090aa
+# QPP: commit b5ca892f37464bea4ff88db3fdbbb2cc651da6a8, 1.1.0, built from source with the SDP 8.0 toolchain (not part of this repository)
+
+$ QPP=/tmp/qpp STELED=/tmp/steled BRIDGE=/tmp/stele-bridge sh /tmp/qpp-mirror-demo.sh    # on the image guest
+
+== start QPP 1.1.0, steled and the bridge (MQTT off, QPP on)
+
+== write two PPS objects through steled
+
+== QPP tree under /dev/qpp-demo/stele/demo
+/dev/qpp-demo/stele/demo:
+hvac
+lobby
+
+/dev/qpp-demo/stele/demo/hvac:
+name
+on
+temp_c
+
+/dev/qpp-demo/stele/demo/lobby:
+temp_c
+hvac/temp_c = 21.500000   (datatype double)
+hvac/on = true   (datatype boolean)
+hvac/name = kitchen   (datatype string)
+lobby/temp_c = 19.250000   (datatype double)
+
+== change a value, then delete an object in PPS
+hvac/temp_c = 23.000000
+/dev/qpp-demo/stele/demo:
+hvac
+
+/dev/qpp-demo/stele/demo/hvac:
+name
+on
+temp_c
+
+== QPP service stopped and started again: the mirror writes the state again
+mirror back after about 6 s
+/dev/qpp-demo/stele/demo:
+hvac
+
+/dev/qpp-demo/stele/demo/hvac:
+name
+on
+temp_c
+hvac/temp_c = 23.000000
+[exit 0]

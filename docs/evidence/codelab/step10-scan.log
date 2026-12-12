@@ -1,0 +1,30 @@
+# date: 2026-12-12 10:02:20 UTC (host clock)
+# host: Linux 6.12.115+ x86_64, Python 3.13.5
+# This step runs on the Linux host only. stele-scan reads source text; it does not run on or against QNX.
+# stele base commit: 89090aa
+
+$ python3 tools/stele-scan/stele-scan.py /tmp/stele-codelab-scan --format markdown | sed -n '/^## Totals/,/^## Occurrences/p'
+## Totals
+
+| Features found | Occurrences | Heuristic occurrences | Supported | Partial | Not supported | Unknown |
+|---:|---:|---:|---:|---:|---:|---:|
+| 7 | 9 | 0 | 7 | 0 | 0 | 0 |
+
+## Features
+
+| Scanner feature | Matrix row | Matrix status | Scanner status | Occurrences | Heuristic |
+|---|---|---|---|---:|---:|
+| PPS object path under /pps | [C-01](docs/PPS-COMPAT.md) (Objects as files under a mount point) | Supported | supported | 2 | 0 |
+| Open option ?wait | [C-18](docs/PPS-COMPAT.md) (`?wait`) | Supported | supported | 1 | 0 |
+| Open option ?delta | [C-22](docs/PPS-COMPAT.md) (`?delta`) | Supported | supported | 1 | 0 |
+| Special object .all in full mode | [C-30](docs/PPS-COMPAT.md) (`.all` in full mode) | Supported | supported | 1 | 0 |
+| Open option ?deltadir | [C-33](docs/PPS-COMPAT.md) (`?deltadir` on `.all`) | Supported | supported | 1 | 0 |
+| Open option ?f= filter | [C-36](docs/PPS-COMPAT.md) (`?f=` filters) | Supported | supported | 1 | 0 |
+| Multiple comma-separated open options | [C-39](docs/PPS-COMPAT.md) (Multiple options) | Supported | supported | 2 | 0 |
+
+## Occurrences
+[exit 0]
+
+$ python3 tools/stele-scan/stele-scan.py /tmp/stele-codelab-scan --format json | python3 -c 'import json,sys; d=json.load(sys.stdin); print(json.dumps(d["summary"], sort_keys=True))'
+{"features_found": 7, "heuristic_occurrences": 0, "not_supported": 0, "occurrences": 9, "partial": 0, "supported": 7, "unknown": 0}
+[exit 0]

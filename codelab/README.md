@@ -1,8 +1,8 @@
 # Codelab
 
-**Status: published in claat format; the QPP step is a design note only.**
+**Status: published in claat format, including the QPP step.**
 
-**Status of the runs: draft. Host and target steps run on 2026-12-07; the QPP step is not implemented.**
+**Status of the runs: HOST steps run on 2026-12-11 and 2026-12-12; TARGET steps (1 to 9) re-run together on fresh QNX 8.0 guests on 2026-12-12.**
 
 ## Formats
 
@@ -25,12 +25,13 @@ The claat `id` in the metadata block must equal the file name without `.md`.
 ## What is real
 
 - Steps marked **HOST** use only commands that work on a Linux host: `make host sim test`, `stele-sim`, `stele-replay -n`, `stele-bridge -n`, `stele-inspect` with `feed.py`, and `grep`. Their outputs were captured in a real run: [../docs/evidence/codelab/host-steps.log](../docs/evidence/codelab/host-steps.log). Re-create it with `sh docs/evidence/codelab/host-steps.sh` from the repository root after `make host sim`. The simulator stands in for `steled` there. It is not QNX.
-- Steps marked **TARGET** ran on QNX SDP 8.0 under QEMU (software emulation, no KVM). Their raw output is in `../docs/evidence/codelab/step1-boot.log` to `step8-inbound.log`. Re-create it with `docs/evidence/codelab/target-steps.sh` (needs a stock guest on port 2223 and a `qnx/build-image.sh` guest on port 2222; the header of the script says how).
+- Steps marked **TARGET** ran on QNX SDP 8.0 under QEMU (software emulation, no KVM). Their raw output is in `../docs/evidence/codelab/step1-boot.log` to `step9-qpp-tests.log`. Re-create it with `docs/evidence/codelab/target-steps.sh` (needs a stock guest on port 2223, a `qnx/build-image.sh` guest on port 2222 and QPP built from its own repository; the header of the script says how). The script also runs `stele-scan` on the host (`step10-scan.log`).
 - The MQTT broker in steps 7 and 8 is `tests/support/minibroker.py`, a small test broker. It is not Mosquitto.
 
 ## What is not run
 
-- Step 9 (QPP mirror): not implemented, not run.
+- Rewriting an app for QPP: not done. Only the one-way mirror ran.
+- Steps 7 and 8 against a real Mosquitto: not run.
 
 ## Checklist
 
@@ -42,7 +43,8 @@ The claat `id` in the metadata block must equal the file name without `.md`.
 - [x] Step 6: `SIGKILL`, restart, value still present (`step6-crash.log`)
 - [x] Step 7: bridge to a broker (test broker, not Mosquitto) (`step7-mqtt.log`)
 - [x] Step 8: inbound write (`step8-inbound.log`)
-- [ ] Step 9: QPP mirror (not implemented)
+- [x] Step 9: QPP mirror against a real QPP (`step9-qpp.log`, `step9-qpp-tests.log`)
+- [x] Step 10: `stele-scan` on the sample file, host only (`step10-scan.log`)
 - [ ] Run steps 7 and 8 against a real Mosquitto
 - [x] Check the format rules of `qnx/codelabs` (done: the claat export succeeds)
 - [ ] Open the pull request to `qnx/codelabs` (not done)

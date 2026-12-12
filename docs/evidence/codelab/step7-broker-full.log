@@ -1,36 +1,32 @@
 minibroker listening on port 18831; stdin lines 'pub TOPIC PAYLOAD' inject a message
-1.908 {'t': 1.908007378980983, 'dir': 'in', 'type': 'CONNECT', 'client': 'stele-qemu1', 'proto': 'MQTT', 'level': 4, 'flags': 46, 'keepalive': 30}
-1.908 {'t': 1.9081726159784012, 'dir': 'out', 'type': 'CONNACK', 'client': 'stele-qemu1', 'rc': 0}
-1.914 {'t': 1.913755007990403, 'dir': 'in', 'type': 'PUBLISH', 'client': 'stele-qemu1', 'topic': 'stele/qemu1/status', 'payload': b'online', 'qos': 0, 'retain': True, 'pid': 0, 'dup': False}
-1.930 {'t': 1.9295887709886301, 'dir': 'in', 'type': 'PUBLISH', 'client': 'stele-qemu1', 'topic': 'stele/qemu1/state/demo/hvac/status/temp_c', 'payload': b'21.5', 'qos': 1, 'retain': True, 'pid': 31300, 'dup': False}
-1.930 {'t': 1.9296954390010796, 'dir': 'out', 'type': 'PUBACK', 'client': 'stele-qemu1', 'pid': 31300}
-1.930 {'t': 1.929716249986086, 'dir': 'in', 'type': 'PUBLISH', 'client': 'stele-qemu1', 'topic': 'stele/qemu1/state/demo/hvac/status/setpoint_c', 'payload': b'21.0', 'qos': 1, 'retain': True, 'pid': 31301, 'dup': False}
-1.930 {'t': 1.9297307639790233, 'dir': 'out', 'type': 'PUBACK', 'client': 'stele-qemu1', 'pid': 31301}
-1.930 {'t': 1.9297452899918426, 'dir': 'in', 'type': 'PUBLISH', 'client': 'stele-qemu1', 'topic': 'stele/qemu1/state/demo/hvac/status/fan', 'payload': b'1', 'qos': 1, 'retain': True, 'pid': 31302, 'dup': False}
-1.930 {'t': 1.9297575429955032, 'dir': 'out', 'type': 'PUBACK', 'client': 'stele-qemu1', 'pid': 31302}
-1.930 {'t': 1.9297689909872133, 'dir': 'in', 'type': 'PUBLISH', 'client': 'stele-qemu1', 'topic': 'stele/qemu1/state/demo/hvac/status/mode', 'payload': b'auto', 'qos': 1, 'retain': True, 'pid': 31303, 'dup': False}
-1.930 {'t': 1.929779589001555, 'dir': 'out', 'type': 'PUBACK', 'client': 'stele-qemu1', 'pid': 31303}
-1.930 {'t': 1.9297909589949995, 'dir': 'in', 'type': 'PUBLISH', 'client': 'stele-qemu1', 'topic': 'stele/qemu1/state/demo/hvac/control/setpoint_c', 'payload': b'23.0', 'qos': 1, 'retain': True, 'pid': 31304, 'dup': False}
-1.930 {'t': 1.9298011449864134, 'dir': 'out', 'type': 'PUBACK', 'client': 'stele-qemu1', 'pid': 31304}
-1.930 {'t': 1.9298143539926969, 'dir': 'in', 'type': 'PUBLISH', 'client': 'stele-qemu1', 'topic': 'stele/qemu1/state/demo/hvac/control/fan', 'payload': b'1', 'qos': 1, 'retain': True, 'pid': 31305, 'dup': False}
-1.930 {'t': 1.9298247279948555, 'dir': 'out', 'type': 'PUBACK', 'client': 'stele-qemu1', 'pid': 31305}
-1.930 {'t': 1.9298353379999753, 'dir': 'in', 'type': 'PUBLISH', 'client': 'stele-qemu1', 'topic': 'stele/qemu1/state/demo/hvac/control/mode', 'payload': b'auto', 'qos': 1, 'retain': True, 'pid': 31306, 'dup': False}
-1.930 {'t': 1.929846943996381, 'dir': 'out', 'type': 'PUBACK', 'client': 'stele-qemu1', 'pid': 31306}
-1.930 {'t': 1.9298593970015645, 'dir': 'in', 'type': 'PUBLISH', 'client': 'stele-qemu1', 'topic': 'stele/qemu1/state/demo/hvac/zone2/temp_c', 'payload': b'19.7', 'qos': 1, 'retain': True, 'pid': 31307, 'dup': False}
-1.930 {'t': 1.9298711349838413, 'dir': 'out', 'type': 'PUBACK', 'client': 'stele-qemu1', 'pid': 31307}
-1.930 {'t': 1.929883497999981, 'dir': 'in', 'type': 'PUBLISH', 'client': 'stele-qemu1', 'topic': 'stele/qemu1/state/demo/hvac/zone2/setpoint_c', 'payload': b'-1.0', 'qos': 1, 'retain': True, 'pid': 31308, 'dup': False}
-1.930 {'t': 1.9298950389784295, 'dir': 'out', 'type': 'PUBACK', 'client': 'stele-qemu1', 'pid': 31308}
-9.446 {'t': 9.44623298899387, 'dir': 'in', 'type': 'PUBLISH', 'client': 'stele-qemu1', 'topic': 'stele/qemu1/state/demo/hvac/status/temp_c', 'payload': b'22.4', 'qos': 1, 'retain': True, 'pid': 31309, 'dup': False}
-9.446 {'t': 9.446388319978723, 'dir': 'out', 'type': 'PUBACK', 'client': 'stele-qemu1', 'pid': 31309}
-15.246 {'t': 15.245578048983589, 'dir': 'in', 'type': 'PUBLISH', 'client': 'stele-qemu1', 'topic': 'stele/qemu1/status', 'payload': b'offline', 'qos': 0, 'retain': True, 'pid': 0, 'dup': False}
-15.246 {'t': 15.245689824980218, 'dir': 'in', 'type': 'DISCONNECT', 'client': 'stele-qemu1'}
-17.431 {'t': 17.4308746229799, 'dir': 'in', 'type': 'CONNECT', 'client': 'stele-qemu1', 'proto': 'MQTT', 'level': 4, 'flags': 46, 'keepalive': 30}
-17.431 {'t': 17.431024381978204, 'dir': 'out', 'type': 'CONNACK', 'client': 'stele-qemu1', 'rc': 0}
-17.437 {'t': 17.43721577897668, 'dir': 'in', 'type': 'PUBLISH', 'client': 'stele-qemu1', 'topic': 'stele/qemu1/status', 'payload': b'online', 'qos': 0, 'retain': True, 'pid': 0, 'dup': False}
-17.437 {'t': 17.43728728199494, 'dir': 'in', 'type': 'SUBSCRIBE', 'client': 'stele-qemu1', 'topic': 'stele/qemu1/set/#', 'qos': 1, 'pid': 24016}
-17.437 {'t': 17.437329384993063, 'dir': 'out', 'type': 'SUBACK', 'client': 'stele-qemu1', 'pid': 24016, 'granted': [1]}
-24.412 {'t': 24.412356680986704, 'dir': 'out', 'type': 'PUBLISH', 'client': 'stele-qemu1', 'topic': 'stele/qemu1/set/demo/hvac/control/setpoint_c', 'payload': b'23.0', 'qos': 1, 'retain': False, 'pid': 1}
+1.885 {'t': 1.884511129996099, 'dir': 'in', 'type': 'CONNECT', 'client': 'stele-qemu1', 'proto': 'MQTT', 'level': 4, 'flags': 46, 'keepalive': 30}
+1.885 {'t': 1.88465365999582, 'dir': 'out', 'type': 'CONNACK', 'client': 'stele-qemu1', 'rc': 0}
+1.891 {'t': 1.8911305109941168, 'dir': 'in', 'type': 'PUBLISH', 'client': 'stele-qemu1', 'topic': 'stele/qemu1/status', 'payload': b'online', 'qos': 0, 'retain': True, 'pid': 0, 'dup': False}
+1.906 {'t': 1.9060969720012508, 'dir': 'in', 'type': 'PUBLISH', 'client': 'stele-qemu1', 'topic': 'stele/qemu1/state/demo/hvac/control/setpoint_c', 'payload': b'21.0', 'qos': 1, 'retain': True, 'pid': 4430, 'dup': False}
+1.906 {'t': 1.906153006995737, 'dir': 'out', 'type': 'PUBACK', 'client': 'stele-qemu1', 'pid': 4430}
+1.906 {'t': 1.9061714639974525, 'dir': 'in', 'type': 'PUBLISH', 'client': 'stele-qemu1', 'topic': 'stele/qemu1/state/demo/hvac/control/fan', 'payload': b'1', 'qos': 1, 'retain': True, 'pid': 4431, 'dup': False}
+1.906 {'t': 1.9061876959967776, 'dir': 'out', 'type': 'PUBACK', 'client': 'stele-qemu1', 'pid': 4431}
+1.906 {'t': 1.9062011809946853, 'dir': 'in', 'type': 'PUBLISH', 'client': 'stele-qemu1', 'topic': 'stele/qemu1/state/demo/hvac/control/mode', 'payload': b'auto', 'qos': 1, 'retain': True, 'pid': 4432, 'dup': False}
+1.906 {'t': 1.9062126939970767, 'dir': 'out', 'type': 'PUBACK', 'client': 'stele-qemu1', 'pid': 4432}
+1.906 {'t': 1.9062240819985163, 'dir': 'in', 'type': 'PUBLISH', 'client': 'stele-qemu1', 'topic': 'stele/qemu1/state/demo/hvac/status/temp_c', 'payload': b'21.5', 'qos': 1, 'retain': True, 'pid': 4433, 'dup': False}
+1.906 {'t': 1.9062344779958948, 'dir': 'out', 'type': 'PUBACK', 'client': 'stele-qemu1', 'pid': 4433}
+1.906 {'t': 1.906246202001057, 'dir': 'in', 'type': 'PUBLISH', 'client': 'stele-qemu1', 'topic': 'stele/qemu1/state/demo/hvac/status/setpoint_c', 'payload': b'21.0', 'qos': 1, 'retain': True, 'pid': 4434, 'dup': False}
+1.906 {'t': 1.9062559779995354, 'dir': 'out', 'type': 'PUBACK', 'client': 'stele-qemu1', 'pid': 4434}
+1.906 {'t': 1.9062663369986694, 'dir': 'in', 'type': 'PUBLISH', 'client': 'stele-qemu1', 'topic': 'stele/qemu1/state/demo/hvac/status/fan', 'payload': b'1', 'qos': 1, 'retain': True, 'pid': 4435, 'dup': False}
+1.906 {'t': 1.9062759230000665, 'dir': 'out', 'type': 'PUBACK', 'client': 'stele-qemu1', 'pid': 4435}
+1.906 {'t': 1.9062869569970644, 'dir': 'in', 'type': 'PUBLISH', 'client': 'stele-qemu1', 'topic': 'stele/qemu1/state/demo/hvac/status/mode', 'payload': b'auto', 'qos': 1, 'retain': True, 'pid': 4436, 'dup': False}
+1.906 {'t': 1.90629578899825, 'dir': 'out', 'type': 'PUBACK', 'client': 'stele-qemu1', 'pid': 4436}
+9.422 {'t': 9.421951485994214, 'dir': 'in', 'type': 'PUBLISH', 'client': 'stele-qemu1', 'topic': 'stele/qemu1/state/demo/hvac/status/temp_c', 'payload': b'22.4', 'qos': 1, 'retain': True, 'pid': 4437, 'dup': False}
+9.422 {'t': 9.422088842999074, 'dir': 'out', 'type': 'PUBACK', 'client': 'stele-qemu1', 'pid': 4437}
+15.354 {'t': 15.35403602400038, 'dir': 'in', 'type': 'PUBLISH', 'client': 'stele-qemu1', 'topic': 'stele/qemu1/status', 'payload': b'offline', 'qos': 0, 'retain': True, 'pid': 0, 'dup': False}
+15.354 {'t': 15.354123143995821, 'dir': 'in', 'type': 'DISCONNECT', 'client': 'stele-qemu1'}
+17.558 {'t': 17.557591589997173, 'dir': 'in', 'type': 'CONNECT', 'client': 'stele-qemu1', 'proto': 'MQTT', 'level': 4, 'flags': 46, 'keepalive': 30}
+17.558 {'t': 17.557703462000063, 'dir': 'out', 'type': 'CONNACK', 'client': 'stele-qemu1', 'rc': 0}
+17.564 {'t': 17.563771090994123, 'dir': 'in', 'type': 'PUBLISH', 'client': 'stele-qemu1', 'topic': 'stele/qemu1/status', 'payload': b'online', 'qos': 0, 'retain': True, 'pid': 0, 'dup': False}
+17.564 {'t': 17.563838326001132, 'dir': 'in', 'type': 'SUBSCRIBE', 'client': 'stele-qemu1', 'topic': 'stele/qemu1/set/#', 'qos': 1, 'pid': 18127}
+17.564 {'t': 17.563880446999974, 'dir': 'out', 'type': 'SUBACK', 'client': 'stele-qemu1', 'pid': 18127, 'granted': [1]}
+24.536 {'t': 24.535944836999988, 'dir': 'out', 'type': 'PUBLISH', 'client': 'stele-qemu1', 'topic': 'stele/qemu1/set/demo/hvac/control/setpoint_c', 'payload': b'23.0', 'qos': 1, 'retain': False, 'pid': 1}
 inject to 1 subscriber(s)
-24.418 {'t': 24.418015520990593, 'dir': 'in', 'type': 'PUBACK', 'client': 'stele-qemu1', 'pid': 1}
-28.287 {'t': 28.287467107002158, 'dir': 'in', 'type': 'PUBLISH', 'client': 'stele-qemu1', 'topic': 'stele/qemu1/status', 'payload': b'offline', 'qos': 0, 'retain': True, 'pid': 0, 'dup': False}
-28.288 {'t': 28.287703134992626, 'dir': 'in', 'type': 'DISCONNECT', 'client': 'stele-qemu1'}
+24.542 {'t': 24.54196080199472, 'dir': 'in', 'type': 'PUBACK', 'client': 'stele-qemu1', 'pid': 1}
+28.459 {'t': 28.459496192997904, 'dir': 'in', 'type': 'PUBLISH', 'client': 'stele-qemu1', 'topic': 'stele/qemu1/status', 'payload': b'offline', 'qos': 0, 'retain': True, 'pid': 0, 'dup': False}
+28.460 {'t': 28.45961259899923, 'dir': 'in', 'type': 'DISCONNECT', 'client': 'stele-qemu1'}

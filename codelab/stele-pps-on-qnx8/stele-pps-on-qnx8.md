@@ -1,6 +1,6 @@
 id: stele-pps-on-qnx8
 title: Run a PPS app on QNX 8.0 with Stele
-summary: Move a QNX 7.1 style PPS app to QNX 8.0 with Stele, a clean-room PPS resource manager. Kill the server and keep the state, then bridge the state to MQTT.
+summary: Move a QNX 7.1 style PPS app to QNX 8.0 with Stele, a clean-room PPS resource manager. Kill the server and keep the state, bridge it to MQTT, and mirror it into QPP.
 categories: Porting & Open Source, Getting Started
 tags: intermediate
 platforms: QEMU, x86_64 Linux host
@@ -19,35 +19,48 @@ PPS (Persistent Publish/Subscribe) kept system state as small text objects under
 
 [Stele](https://github.com/CodewithJha/stele) is an independent, clean-room project. It implements a documented subset of PPS behaviour as a resource manager (`steled`). It is not PPS and does not claim to be identical to it. The differences are listed in [docs/PPS-COMPAT.md](https://github.com/CodewithJha/stele/blob/master/docs/PPS-COMPAT.md).
 
-The goal of this codelab: **run an unchanged 7.1 style HVAC app on QNX 8.0, then bridge its state to MQTT.**
-
 ### What you'll learn
 
 - Why a PPS app fails on a stock QNX 8.0 image, and what `steled` changes.
 - How to build Stele and run its host tests, with and without QNX.
-- How to start `steled` as a non-root user and run the app unchanged.
+- How to start `steled` as a non-root user and run an unchanged 7.1 style app against it.
 - How the state survives a `SIGKILL` of the server.
 - How to publish the state to MQTT with `stele-bridge`, and accept one inbound write.
+- How to mirror the state one way into QPP, the QNX POSIX publish/subscribe service.
+- How to scan your own source for PPS features and compare them with the compatibility matrix.
+
+### What you'll build
+
+A QNX 8.0 x86_64 QEMU guest that runs three unchanged HVAC programs (`hvac-sim`, `hvac-panel`, `hvac-ctl`) against `steled`, with the state:
+
+- kept across a `kill -9` of the server,
+- published to an MQTT broker, with one write coming back in,
+- mirrored into QPP value files.
+
+The HOST steps also give you a simulator, a recording and replay tool, a web Inspector and a source scanner. They run on a Linux host without QNX.
 
 ### What you'll need
 
-- An x86-64 Linux host (Ubuntu 22.04 or 24.04 was used), with GNU make, gcc, Python 3 and git.
-- For the TARGET steps only: QNX SDP 8.0 on the host, and a QNX 8.0 x86_64 QEMU guest. A free non-commercial license is enough.
+- An x86-64 Linux host (Ubuntu 22.04 or 24.04 was used), with GNU make, gcc, Python 3 and git. The QNX SDP ships a `make` if your host has none.
+- For the TARGET steps only: QNX SDP 8.0 on the host, `qemu-system-x86_64`, and a QNX 8.0 x86_64 QEMU guest. A free non-commercial license is enough.
+- For the QPP step only: git, to fetch QPP from its own repository. QPP is not part of Stele.
 - A reading knowledge of C and a Linux shell.
-- About 75 minutes in total. The HOST-only steps take about 35 minutes and need no QNX software.
+- About 80 minutes in total. The HOST-only steps take about 35 minutes and need no QNX software.
+
+The goal of this codelab: **run an unchanged 7.1 style HVAC app on QNX 8.0, then bridge its state to MQTT and QPP.**
 
 ### How the steps are labelled
 
 Every step says where it runs.
 
 - **HOST** steps run on the Linux host only. They use the Stele simulator (`stele-sim`) in place of `steled`. The simulator is not QNX.
-- **TARGET** steps ran on QNX SDP 8.0 in a QEMU guest on 2026-12-07 (software emulation, no KVM).
+- **TARGET** steps ran on QNX SDP 8.0 in a QEMU guest on 2026-12-12 (software emulation, no KVM), on guest images built fresh for that run.
 
 Positive
-: All output shown is copied from real logs in [docs/evidence/codelab/](https://github.com/CodewithJha/stele/tree/master/docs/evidence/codelab). HOST output was reproduced again on 2026-12-12 (the simulator, replay, bridge dry run and inspector commands). TARGET output was not re-run for this edit.
+: All output shown is copied from real logs in [docs/evidence/codelab/](https://github.com/CodewithJha/stele/tree/master/docs/evidence/codelab). The TARGET logs come from one run of [target-steps.sh](https://github.com/CodewithJha/stele/blob/master/docs/evidence/codelab/target-steps.sh). HOST output was reproduced on 2026-12-12 (the simulator, replay, bridge dry run and inspector commands).
 
 Negative
-: The QPP mirror was run on the guest against a real QPP; step `Mirror into QPP` shows it. The MQTT steps use a small test broker, not Mosquitto.
+: The MQTT steps use a small test broker, not Mosquitto. Values that differ on every run (process IDs, timing) are noted where they appear.
 
 ## System Set Up
 Duration: 6:00
@@ -123,10 +136,10 @@ Duration: 8:00
 make host sim test
 ```
 
-The last line of the recorded run ([host-make-test-2026-12-11.log](https://github.com/CodewithJha/stele/blob/master/docs/evidence/codelab/host-make-test-2026-12-11.log); the count changes as tests are added):
+The last line of the recorded run ([host-make-test-2026-12-12.log](https://github.com/CodewithJha/stele/blob/master/docs/evidence/codelab/host-make-test-2026-12-12.log); the count changes as tests are added):
 
 ```text
-TOTAL tests run 224  passed 221  failed 0  skipped 3
+TOTAL tests run 290  passed 287  failed 0  skipped 3
 ```
 
 The 3 skipped tests are T-PER-017 and T-PER-018 (target only) and T-BRG-032 (needs a real Mosquitto broker).
@@ -143,13 +156,13 @@ scp -i ~/.ssh/stele_vm_key -P 2223 build/qnx-x86_64/bin/steled build/qnx-x86_64/
 scp -i ~/.ssh/stele_vm_key -P 2223 build/qnx-x86_64/bin/demo-hvac-hvac-* root@127.0.0.1:/tmp/
 ```
 
-Real output of the `ls` ([step3-build.log](https://github.com/CodewithJha/stele/blob/master/docs/evidence/codelab/step3-build.log)):
+Real output of the `ls` ([step3-build.log](https://github.com/CodewithJha/stele/blob/master/docs/evidence/codelab/step3-build.log); sizes and times depend on your toolchain):
 
 ```text
--rwxr-xr-x 1 box box  99840 Dec  7 20:46 build/qnx-x86_64/bin/ppsprobe
--rwxr-xr-x 1 box box 285744 Dec  7 20:46 build/qnx-x86_64/bin/stele-bridge
--rwxr-xr-x 1 box box 380520 Dec  7 20:46 build/qnx-x86_64/bin/stele-replay
--rwxr-xr-x 1 box box 524120 Dec  7 20:46 build/qnx-x86_64/bin/steled
+-rwxr-xr-x 1 box box 102392 Dec 12 10:00 build/qnx-x86_64/bin/ppsprobe
+-rwxr-xr-x 1 box box 552856 Dec 12 10:00 build/qnx-x86_64/bin/stele-bridge
+-rwxr-xr-x 1 box box 382696 Dec 12 10:00 build/qnx-x86_64/bin/stele-replay
+-rwxr-xr-x 1 box box 537680 Dec 12 10:00 build/qnx-x86_64/bin/steled
 ```
 
 ## Start steled (TARGET)
@@ -172,13 +185,12 @@ Real output ([step4-steled.log](https://github.com/CodewithJha/stele/blob/master
 ..
 .all
 .notify
-demo
-     pid name                          uid=       uid gid=       gid euid=      euid egid=      egid
- 1921046 tmp/steled                    uid=       450 gid=       450 euid=       450 egid=       450
-steled: serving /pps (uid 450, sync group:50, recovery clean)
+     pid name                                                                             uid=       uid gid=       gid euid=      euid egid=      egid
+ 1011734 tmp/steled                                                                       uid=       450 gid=       450 euid=       450 egid=       450
+steled: serving /pps (uid 450, sync group:50, recovery clean, pool fixed 16, stack 128 KiB)
 ```
 
-The `demo` directory was left by an earlier run on the same state directory. On a fresh state directory you see only the first four entries. The `pidin` header repeats the field names; the numbers are the user and group IDs.
+The `pidin` header repeats the field names; the numbers are the user and group IDs. This run used a fresh state directory, so `/pps` holds only the four entries. If an earlier run used the state directory, you also see its objects.
 
 ## Simulate the HVAC app (HOST)
 Duration: 8:00
@@ -235,7 +247,7 @@ In the guest, start the simulated sensor and the panel, then set a new setpoint 
 sleep 1; /tmp/demo-hvac-hvac-ctl 18 2 cool; sleep 9; cat /tmp/panel.out
 ```
 
-Real output ([step5-hvac.log](https://github.com/CodewithJha/stele/blob/master/docs/evidence/codelab/step5-hvac.log)). After `hvac-ctl` sets the setpoint to 18, the temperature walks down one degree per second. There are 10 blocks in the log; these are the first one and the one where the air conditioning stops:
+Real output ([step5-hvac.log](https://github.com/CodewithJha/stele/blob/master/docs/evidence/codelab/step5-hvac.log)). After `hvac-ctl` sets the setpoint to 18, the temperature walks down. The log has 11 blocks (the count depends on timing under emulation). These are the first one and block 8, where the air conditioning stops:
 
 ```text
 --- status change
@@ -315,9 +327,11 @@ The second start found an unclean stop, replayed 58 journal records and found no
 
 ### TARGET: SIGKILL on the guest
 
-Use the image built by `qnx/build-image.sh`. It starts `steled` at boot through `qnx/stele-start.sh`, which restarts the server if it dies. Write a value, kill the server and read the value back:
+Use the image built by `qnx/build-image.sh`. It starts `steled` at boot through `qnx/stele-start.sh`, which restarts the server if it dies. Its state directory is empty, so create the object directory first (`mkdir -p` does not work on the mount point, so use two plain `mkdir` calls). `hvac-ctl` creates the `control` object. Write a value, kill the server and read the value back:
 
 ```bash
+mkdir /pps/demo && mkdir /pps/demo/hvac
+/system/bin/demo-hvac-hvac-ctl 21 1 auto
 echo 'setpoint_c:n:21.0' >> /pps/demo/hvac/control
 pidin -p steled -F '%a %n uid=%U'
 slay -s KILL steled; sleep 4
@@ -325,13 +339,13 @@ pidin -p steled -F '%a %n uid=%U'
 cat /pps/demo/hvac/control
 ```
 
-Real output ([step6-crash.log](https://github.com/CodewithJha/stele/blob/master/docs/evidence/codelab/step6-crash.log)). The process ID changed (13852693 before, 14426133 after), the user ID is still 450, and the value is still there:
+Real output ([step6-crash.log](https://github.com/CodewithJha/stele/blob/master/docs/evidence/codelab/step6-crash.log)). The process ID changed (290837 before, 798741 after), the user ID is still 450, and the value is still there:
 
 ```text
-     pid name                          uid=       uid
-13852693 system/bin/steled    uid=       450
-     pid name                          uid=       uid
-14426133 system/bin/steled    uid=       450
+     pid name                                                                             uid=       uid
+  290837 system/bin/steled                                                                uid=       450
+     pid name                                                                             uid=       uid
+  798741 system/bin/steled                                                                uid=       450
 @control
 setpoint_c:n:21.0
 fan:n:1
@@ -401,27 +415,30 @@ qos = 1
 ```
 
 ```bash
+printf 'temp_c:n:21.5\nsetpoint_c:n:21.0\nfan:n:1\nmode::auto\n' > /pps/demo/hvac/status    # guest, before the bridge starts
 python3 tests/support/minibroker.py -p 18831          # host, prints every packet
 stele-bridge -D -v -c /tmp/bridge.conf                 # guest
-printf 'temp_c:n:22.4
-' >> /pps/demo/hvac/status      # guest, a few seconds later
+printf 'temp_c:n:22.4\n' >> /pps/demo/hvac/status      # guest, a few seconds later
 ```
 
-Real output ([step7-mqtt.log](https://github.com/CodewithJha/stele/blob/master/docs/evidence/codelab/step7-mqtt.log), full packet log in [step7-broker-full.log](https://github.com/CodewithJha/stele/blob/master/docs/evidence/codelab/step7-broker-full.log)). The broker received retained QoS 1 publications (topic and payload shown, other fields cut):
+Real output ([step7-mqtt.log](https://github.com/CodewithJha/stele/blob/master/docs/evidence/codelab/step7-mqtt.log), full packet log in [step7-broker-full.log](https://github.com/CodewithJha/stele/blob/master/docs/evidence/codelab/step7-broker-full.log)). These are the PUBLISH packets the broker received, as the test broker prints them (the first number is seconds since the broker started). The first is the bridge announcing itself. The next seven are the retained QoS 1 state of both objects. The last is `temp_c` published again after the write:
 
 ```text
-stele/qemu1/state/demo/hvac/status/temp_c      21.5
-stele/qemu1/state/demo/hvac/status/setpoint_c  21.0
-stele/qemu1/state/demo/hvac/status/fan         1
-stele/qemu1/state/demo/hvac/status/mode        auto
-...
-stele/qemu1/state/demo/hvac/status/temp_c      22.4    (after the write)
+1.891 {'dir': 'in', 'type': 'PUBLISH', 'client': 'stele-qemu1', 'topic': 'stele/qemu1/status', 'payload': b'online', 'qos': 0, 'retain': True, 'pid': 0, 'dup': False}
+1.906 {'dir': 'in', 'type': 'PUBLISH', 'client': 'stele-qemu1', 'topic': 'stele/qemu1/state/demo/hvac/control/setpoint_c', 'payload': b'21.0', 'qos': 1, 'retain': True, 'pid': 4430, 'dup': False}
+1.906 {'dir': 'in', 'type': 'PUBLISH', 'client': 'stele-qemu1', 'topic': 'stele/qemu1/state/demo/hvac/control/fan', 'payload': b'1', 'qos': 1, 'retain': True, 'pid': 4431, 'dup': False}
+1.906 {'dir': 'in', 'type': 'PUBLISH', 'client': 'stele-qemu1', 'topic': 'stele/qemu1/state/demo/hvac/control/mode', 'payload': b'auto', 'qos': 1, 'retain': True, 'pid': 4432, 'dup': False}
+1.906 {'dir': 'in', 'type': 'PUBLISH', 'client': 'stele-qemu1', 'topic': 'stele/qemu1/state/demo/hvac/status/temp_c', 'payload': b'21.5', 'qos': 1, 'retain': True, 'pid': 4433, 'dup': False}
+1.906 {'dir': 'in', 'type': 'PUBLISH', 'client': 'stele-qemu1', 'topic': 'stele/qemu1/state/demo/hvac/status/setpoint_c', 'payload': b'21.0', 'qos': 1, 'retain': True, 'pid': 4434, 'dup': False}
+1.906 {'dir': 'in', 'type': 'PUBLISH', 'client': 'stele-qemu1', 'topic': 'stele/qemu1/state/demo/hvac/status/fan', 'payload': b'1', 'qos': 1, 'retain': True, 'pid': 4435, 'dup': False}
+1.906 {'dir': 'in', 'type': 'PUBLISH', 'client': 'stele-qemu1', 'topic': 'stele/qemu1/state/demo/hvac/status/mode', 'payload': b'auto', 'qos': 1, 'retain': True, 'pid': 4436, 'dup': False}
+9.422 {'dir': 'in', 'type': 'PUBLISH', 'client': 'stele-qemu1', 'topic': 'stele/qemu1/state/demo/hvac/status/temp_c', 'payload': b'22.4', 'qos': 1, 'retain': True, 'pid': 4437, 'dup': False}
 ```
 
-The bridge log on the guest ended with:
+The last line of the bridge log on the guest:
 
 ```text
-stele-bridge: br state=connected published=10 acked=10 inflight=0 inbound=0 rejected=0 reconnects=0 purges=0
+stele-bridge: br link=mqtt state=connected published=8 acked=8 inflight=0 inbound=0 rejected=0 reconnects=0 purges=0
 ```
 
 Positive
@@ -452,26 +469,36 @@ echo 'pub stele/qemu1/set/demo/hvac/control/setpoint_c 23.0' | python3 tests/sup
 cat /pps/demo/hvac/control                                                                                       # guest
 ```
 
-Real output ([step8-inbound.log](https://github.com/CodewithJha/stele/blob/master/docs/evidence/codelab/step8-inbound.log)). The setpoint was `21.0` before and is `23.0` after, and the bridge counted one inbound message:
+Real output ([step8-inbound.log](https://github.com/CodewithJha/stele/blob/master/docs/evidence/codelab/step8-inbound.log)). The setpoint was `21.0` before:
 
 ```text
-@control                          @control
-setpoint_c:n:21.0     -->         setpoint_c:n:23.0
-fan:n:1                           fan:n:1
-mode::auto                        mode::auto
-
-stele-bridge: br state=connected published=0 acked=0 inflight=0 inbound=1 rejected=0 reconnects=0 purges=0
+@control
+setpoint_c:n:21.0
+fan:n:1
+mode::auto
 ```
 
-(The two columns join the "before" and "after" `cat` outputs from the log.)
+and is `23.0` after. The last line of the bridge log shows one inbound message (`inbound=1`):
+
+```text
+@control
+setpoint_c:n:23.0
+fan:n:1
+mode::auto
+---
+stele-bridge: connected to 10.0.2.2:18831 as stele-qemu1
+stele-bridge: br link=mqtt state=connected published=0 acked=0 inflight=0 inbound=0 rejected=0 reconnects=0 purges=0
+stele-bridge: resync of 0 objects
+stele-bridge: br link=mqtt state=connected published=0 acked=0 inflight=0 inbound=1 rejected=0 reconnects=0 purges=0
+```
 
 Negative
 : The bridge refuses an inbound path inside an exported directory, so this run needed two configs (D-87). Since D-92 one config can export `object = /pps/demo/hvac/status` and allow `/pps/demo/hvac/control` inbound ([BRIDGES.md](https://github.com/CodewithJha/stele/blob/master/docs/BRIDGES.md) section 5). Test T-BRG-034 covers that on the guest; this codelab step was not re-run with it.
 
-## Mirror into QPP
-Duration: 5:00
+## Mirror into QPP (TARGET)
+Duration: 6:00
 
-The bridge can mirror the same state one way into QPP value files. This was built and run on the QNX 8.0 QEMU guest against a real QPP 1.1.0 that was built from its own repository (commit `b5ca892`). QPP is not part of Stele and is not copied into it.
+The bridge can mirror the same state one way into QPP value files. This ran on the QNX 8.0 QEMU guest against a real QPP 1.1.0 that was built from its own repository (commit `b5ca892`). QPP is not part of Stele and is not copied into it.
 
 The bridge config. MQTT is off, and `mount` is where QPP is mounted. The demo uses its own mount names so it does not touch other services:
 
@@ -500,14 +527,19 @@ source ~/qnx800/qnxsdp-env.sh
 git clone https://github.com/qnx/qnx-posix-publish-subscribe qpp-src   # the run used commit b5ca892
 make -C qpp-src -j3                                                   # builds qpp-src/qpp/nto/x86_64/o/qpp
 scp -P 2222 qpp-src/qpp/nto/x86_64/o/qpp root@127.0.0.1:/tmp/qpp
-scp -P 2222 demo/qpp-mirror-demo.sh root@127.0.0.1:/tmp/
+scp -P 2222 build/qnx-x86_64/bin/steled build/qnx-x86_64/bin/stele-bridge demo/qpp-mirror-demo.sh root@127.0.0.1:/tmp/
 # On the guest: the script starts its own QPP, steled and bridge, then stops them
 QPP=/tmp/qpp STELED=/tmp/steled BRIDGE=/tmp/stele-bridge sh /tmp/qpp-mirror-demo.sh
 ```
 
-Real output ([qpp-mirror-demo.out](https://github.com/CodewithJha/stele/blob/master/docs/evidence/qpp/qpp-mirror-demo.out), trimmed here to the key lines). PPS `:n:` becomes a `double`, `:b:` a `boolean`, and `::` a `string`. QPP reads a double back with six decimals:
+Real output ([step9-qpp.log](https://github.com/CodewithJha/stele/blob/master/docs/evidence/codelab/step9-qpp.log)). PPS `:n:` becomes a `double`, `:b:` a `boolean`, and `::` a `string`. QPP reads a double back with six decimals:
 
 ```text
+
+== start QPP 1.1.0, steled and the bridge (MQTT off, QPP on)
+
+== write two PPS objects through steled
+
 == QPP tree under /dev/qpp-demo/stele/demo
 /dev/qpp-demo/stele/demo:
 hvac
@@ -516,6 +548,9 @@ lobby
 /dev/qpp-demo/stele/demo/hvac:
 name
 on
+temp_c
+
+/dev/qpp-demo/stele/demo/lobby:
 temp_c
 hvac/temp_c = 21.500000   (datatype double)
 hvac/on = true   (datatype boolean)
@@ -527,12 +562,38 @@ hvac/temp_c = 23.000000
 /dev/qpp-demo/stele/demo:
 hvac
 
+/dev/qpp-demo/stele/demo/hvac:
+name
+on
+temp_c
+
 == QPP service stopped and started again: the mirror writes the state again
 mirror back after about 6 s
+/dev/qpp-demo/stele/demo:
+hvac
+
+/dev/qpp-demo/stele/demo/hvac:
+name
+on
+temp_c
 hvac/temp_c = 23.000000
 ```
 
-The guest test suite for this step has 8 TAP tests and all pass against the real QPP ([qpp-mirror-guest.tap](https://github.com/CodewithJha/stele/blob/master/docs/evidence/qpp/qpp-mirror-guest.tap)). The raw checks of QPP's file interface are in [qpp-api-probe.log](https://github.com/CodewithJha/stele/blob/master/docs/evidence/qpp/qpp-api-probe.log).
+The guest test suite for this step ([tests/conformance/qpp.sh](https://github.com/CodewithJha/stele/blob/master/tests/conformance/qpp.sh)) ran again in the same session against the same real QPP. Its result lines ([step9-qpp-tests.log](https://github.com/CodewithJha/stele/blob/master/docs/evidence/codelab/step9-qpp-tests.log)):
+
+```text
+ok 1 - QPP-I1 100 attributes written through steled show up in the QPP value files with the chosen datatypes
+ok 2 - QPP-I1 later changes reach the value files
+ok 3 - QPP-I2 QPP stopped and started: the mirror waits, then writes the full current state again
+ok 4 - QPP-I3 steled restarted: the mirror reopens its streams, resyncs and keeps mirroring
+ok 5 - QPP-I4 an attribute and an object deleted in PPS are unlinked in QPP (unlink and rmdir work, nothing left stale)
+ok 6 - QPP-I5 a later value that does not fit the datatype is skipped and counted, the old value stays
+ok 7 - QPP-I6 names QPP refuses (a dot in an attribute or object name) are skipped and counted, other values continue
+ok 8 - QPP-I7 the mirror is still working after the size probe
+# 8 passed, 0 failed
+```
+
+The raw checks of QPP's file interface are in [qpp-api-probe.log](https://github.com/CodewithJha/stele/blob/master/docs/evidence/qpp/qpp-api-probe.log) (from an earlier session, not repeated here).
 
 Negative
 : Limits: QEMU only, not hardware. QPP refuses names with a `.` or `?` (such attributes are skipped and counted). Datatype `boolean` is spelled that way, not `bool`. QPP's own limit on string size was not found: 4000 bytes were held in full, and larger values never got past PPS. The QPP static (catalog) mode and control files were not used.
@@ -562,7 +623,36 @@ grep -rnoE '[?][a-z]+([=,][a-z0-9=,]+)*' /tmp/myapp.c
 4:?deltadir,f=title
 ```
 
-Look up each option (`wait`, `delta`, `deltadir`, `f=`) in the PPS-COMPAT matrix and write down its status and its "Verified" column. That column says `no` for rows that need QNX.
+`stele-scan` does the same for a whole source tree. It looks up every feature it finds in the PPS-COMPAT matrix and reports the row and status. It is a static inventory, not a compatibility test. It runs on the host and reads source text only. Run it on a directory that holds the sample:
+
+```bash
+mkdir -p /tmp/myapp && mv /tmp/myapp.c /tmp/myapp/
+python3 tools/stele-scan/stele-scan.py /tmp/myapp --format markdown | sed -n '/^## Totals/,/^## Occurrences/p'
+```
+
+Real output ([step10-scan.log](https://github.com/CodewithJha/stele/blob/master/docs/evidence/codelab/step10-scan.log); the final `## Occurrences` heading that `sed` prints is left out):
+
+```text
+## Totals
+
+| Features found | Occurrences | Heuristic occurrences | Supported | Partial | Not supported | Unknown |
+|---:|---:|---:|---:|---:|---:|---:|
+| 7 | 9 | 0 | 7 | 0 | 0 | 0 |
+
+## Features
+
+| Scanner feature | Matrix row | Matrix status | Scanner status | Occurrences | Heuristic |
+|---|---|---|---|---:|---:|
+| PPS object path under /pps | [C-01](docs/PPS-COMPAT.md) (Objects as files under a mount point) | Supported | supported | 2 | 0 |
+| Open option ?wait | [C-18](docs/PPS-COMPAT.md) (`?wait`) | Supported | supported | 1 | 0 |
+| Open option ?delta | [C-22](docs/PPS-COMPAT.md) (`?delta`) | Supported | supported | 1 | 0 |
+| Special object .all in full mode | [C-30](docs/PPS-COMPAT.md) (`.all` in full mode) | Supported | supported | 1 | 0 |
+| Open option ?deltadir | [C-33](docs/PPS-COMPAT.md) (`?deltadir` on `.all`) | Supported | supported | 1 | 0 |
+| Open option ?f= filter | [C-36](docs/PPS-COMPAT.md) (`?f=` filters) | Supported | supported | 1 | 0 |
+| Multiple comma-separated open options | [C-39](docs/PPS-COMPAT.md) (Multiple options) | Supported | supported | 2 | 0 |
+```
+
+Look up each row in the PPS-COMPAT matrix and write down its status and its "Verified" column. That column says `no` for rows that need QNX. For your own code, use `--format json -o report.json` and read the `features` array. See [tools/stele-scan/README.md](https://github.com/CodewithJha/stele/blob/master/tools/stele-scan/README.md).
 
 ## Wrap-up
 Duration: 2:00
@@ -571,13 +661,13 @@ What ran, and what did not:
 
 - Stage 1, run unchanged: the three HVAC apps worked against `steled` on a QNX 8.0 QEMU guest.
 - Stage 2, bridge: ran on the guest against a test broker written for this project, in both directions. It was not run against Mosquitto in this codelab.
-- Stage 3, QPP: the one-way mirror ran on the guest against a real QPP 1.1.0 (step `Mirror into QPP`). QPP code was not ported; no app was rewritten for QPP.
+- Stage 3, QPP: the one-way mirror ran on the guest against a real QPP 1.1.0 (step `Mirror into QPP (TARGET)`). QPP code was not ported; no app was rewritten for QPP.
 - These runs used software emulation. They say nothing about speed.
 
 Clean up the host files:
 
 ```bash
-rm -rf /tmp/hvac* /tmp/crash-events.jsonl /tmp/stele-state /tmp/fakepps /tmp/myapp.c
+rm -rf /tmp/hvac* /tmp/crash-events.jsonl /tmp/stele-state /tmp/fakepps /tmp/myapp.c /tmp/myapp
 ```
 
 ### Where to go next

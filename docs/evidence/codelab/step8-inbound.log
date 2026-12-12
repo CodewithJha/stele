@@ -1,7 +1,7 @@
-# date: 2026-12-07 20:49:33 UTC (host clock)
-# host: Linux 6.12.113+ x86_64, QEMU 10.0.13 (Debian 1:10.0.13+ds-0+deb13u1)
+# date: 2026-12-12 10:01:28 UTC (host clock)
+# host: Linux 6.12.115+ x86_64, QEMU 10.0.13 (Debian 1:10.0.13+ds-0+deb13u1)
 # target: QNX 8.0.0 x86_64 under QEMU, TCG (no KVM). Guest: image from qnx/build-image.sh (build/image), no policy; broker: tests/support/minibroker.py on the host
-# stele base commit: 4f5381f
+# stele base commit: 89090aa
 # bridge.conf on the guest (second run):
 #   [bridge]
 #   mount = /pps
@@ -31,6 +31,6 @@ fan:n:1
 mode::auto
 ---
 stele-bridge: connected to 10.0.2.2:18831 as stele-qemu1
-stele-bridge: br state=connected published=0 acked=0 inflight=0 inbound=0 rejected=0 reconnects=0 purges=0
+stele-bridge: br link=mqtt state=connected published=0 acked=0 inflight=0 inbound=0 rejected=0 reconnects=0 purges=0
 stele-bridge: resync of 0 objects
-stele-bridge: br state=connected published=0 acked=0 inflight=0 inbound=1 rejected=0 reconnects=0 purges=0
+stele-bridge: br link=mqtt state=connected published=0 acked=0 inflight=0 inbound=1 rejected=0 reconnects=0 purges=0
