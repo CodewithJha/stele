@@ -192,9 +192,18 @@ static void test_invalid(void)
     }
     {
         char many[SB_CFG_MAX_PATHS * 40 + 100];
-        size_t n = (size_t)snprintf(many, sizeof many, "[export]\n");
-        for (int i = 0; i < SB_CFG_MAX_PATHS + 1; i++)
-            n += (size_t)snprintf(many + n, sizeof many - n, "path = /pps/d%d\n", i);
+        size_t n = 0;
+        int w = snprintf(many, sizeof many, "[export]\n");
+
+        CHECK(w > 0 && (size_t)w < sizeof many);
+        n = (size_t)w;
+        for (int i = 0; i < SB_CFG_MAX_PATHS + 1; i++) {
+            w = snprintf(many + n, sizeof many - n, "path = /pps/d%d\n", i);
+            CHECK(w > 0 && (size_t)w < sizeof many - n);
+            if (w < 0 || (size_t)w >= sizeof many - n)
+                break;
+            n += (size_t)w;
+        }
         CHECK(bad(many, "too many"));
     }
     T_END();

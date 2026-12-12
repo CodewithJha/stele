@@ -75,6 +75,21 @@ static void anomaly(const char *fmt, ...)
     pthread_mutex_unlock(&LOGM);
 }
 
+/* Appends to buf[*len..cap); fails, leaving *len unchanged, if the text would not fit. */
+static int appendf(char *buf, size_t cap, size_t *len, const char *fmt, ...)
+{
+    va_list ap;
+    int n;
+
+    va_start(ap, fmt);
+    n = vsnprintf(buf + *len, cap - *len, fmt, ap);
+    va_end(ap);
+    if (n < 0 || (size_t)n >= cap - *len)
+        return -1;
+    *len += (size_t)n;
+    return 0;
+}
+
 /* The log is capped: at the cap the workload stops and says so. */
 static void wlog_put(const char *s)
 {
@@ -120,7 +135,8 @@ static void *publisher(void *va)
     while (!atomic_load(&STOP)) {
         char path[SK_PATHMAX], text[512], logs[1024];
         int obj = (int)(rnd(&a->rs) % (unsigned)C.objs), first = (int)(rnd(&a->rs) % NATTR);
-        int na = 1 + (int)(rnd(&a->rs) % 3), tl = 0, ll = 0, rc;
+        int na = 1 + (int)(rnd(&a->rs) % 3), rc, built = 1;
+        size_t tl = 0, ll = 0;
         uint64_t mine = ctr++;
 
         obj_path(path, sizeof path, a->id, obj);
@@ -129,9 +145,17 @@ static void *publisher(void *va)
             char val[64];
 
             snprintf(val, sizeof val, "p%d.%llu.%llx", a->id, (unsigned long long)mine, rnd(&a->rs) & 0xffffff);
-            tl += snprintf(text + tl, sizeof text - (size_t)tl, "%sa%d::%s\n", at >= NPATTR ? "[n]" : "", at, val);
-            ll += snprintf(logs + ll, sizeof logs - (size_t)ll, "W\t%s\t%c\ta%d\t%s\n", path,
-                           at >= NPATTR ? 'n' : 'p', at, val);
+            if (appendf(text, sizeof text, &tl, "%sa%d::%s\n", at >= NPATTR ? "[n]" : "", at, val) ||
+                appendf(logs, sizeof logs, &ll, "W\t%s\t%c\ta%d\t%s\n", path, at >= NPATTR ? 'n' : 'p', at,
+                        val)) {
+                built = 0;
+                break;
+            }
+        }
+        if (!built) {
+            anomaly("publisher %d: write batch for %s does not fit its buffer", a->id, path);
+            sk_usleep(period_us);
+            continue;
         }
         nth++;
         rc = BE->write(path, text, 0, every && nth % every == 0);
@@ -432,14 +456,15 @@ static int setup(void)
         wlog_put(logs);
         for (int o = 0; o < C.objs; o++) {
             char text[512], lg[1024];
-            int tl = 0, ll = 0;
+            size_t tl = 0, ll = 0;
 
             obj_path(path, sizeof path, p, o);
-            ll += snprintf(lg, sizeof lg, "C\t%s\n", path);
+            if (appendf(lg, sizeof lg, &ll, "C\t%s\n", path))
+                return -1;
             for (int a = 0; a < NATTR; a++) {
-                tl += snprintf(text + tl, sizeof text - (size_t)tl, "%sa%d::p%d.0.0\n", a >= NPATTR ? "[n]" : "", a, p);
-                ll += snprintf(lg + ll, sizeof lg - (size_t)ll, "W\t%s\t%c\ta%d\tp%d.0.0\n", path,
-                               a >= NPATTR ? 'n' : 'p', a, p);
+                if (appendf(text, sizeof text, &tl, "%sa%d::p%d.0.0\n", a >= NPATTR ? "[n]" : "", a, p) ||
+                    appendf(lg, sizeof lg, &ll, "W\t%s\t%c\ta%d\tp%d.0.0\n", path, a >= NPATTR ? 'n' : 'p', a, p))
+                    return -1;
             }
             if (BE->write(path, text, 1, 0))
                 return -1;

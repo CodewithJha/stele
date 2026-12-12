@@ -1250,7 +1250,12 @@ static void handle_inbound(sb_bridge_t *b, const sb_mqtt_pkt_t *pkt)
         reject(b, "bad topic", topic, tl);
         return;
     }
-    pos = (size_t)snprintf(objpath, sizeof objpath, "%s", b->cfg.mount);
+    if (ml >= sizeof objpath) {
+        reject(b, "bad object path", topic, tl);
+        return;
+    }
+    memcpy(objpath, b->cfg.mount, ml + 1);
+    pos = ml;
     for (size_t i = 0; i + 1 < nc; i++) {
         size_t cl = strlen(comps[i]);
 
@@ -1258,9 +1263,10 @@ static void handle_inbound(sb_bridge_t *b, const sb_mqtt_pkt_t *pkt)
             reject(b, "bad object path", topic, tl);
             return;
         }
-        pos += (size_t)snprintf(objpath + pos, sizeof objpath - pos, "/%s", comps[i]);
+        objpath[pos++] = '/';
+        memcpy(objpath + pos, comps[i], cl + 1);
+        pos += cl;
     }
-    (void)ml;
     idx = sb_inbound_match(&b->cfg, objpath);
     if (idx < 0) {
         reject(b, "not allowlisted", topic, tl);
