@@ -311,7 +311,7 @@ function tickHeader() {
     const age = (now - app.conn.lastEventHost) / 1000;
     if (age >= 30) { state = 'crit'; label = 'no events ' + Math.floor(age) + ' s'; }
     else if (age >= 5) { state = 'warn'; label = 'quiet ' + Math.floor(age) + ' s'; }
-    else { state = 'ok'; label = name + ' \u00b7 live'; }
+    else { state = 'ok'; label = name + ' \u00b7 ' + (app.status && app.status.source === 'replay' ? 'replay' : 'live'); }
   }
   const rateText = (app.conn.lastEventHost != null && state !== 'crit' && state !== 'warn') ? fmtInt(rate) + ' ev/s' : '';
   const sig = state + label + rateText;

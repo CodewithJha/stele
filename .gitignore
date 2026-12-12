@@ -2,3 +2,4 @@ build/
 codelab/build-html/
 __pycache__/
 *.pyc
+_site/

@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stele: PPS for QNX 8.0</title>
+<meta name="description" content="QNX 8.0 removed PPS. Stele is an open-source /pps resource manager that brings it back for existing apps, with a journal that survives kill -9.">
+<meta name="theme-color" content="#141414" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f7f5f3" media="(prefers-color-scheme: light)">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="canonical" href="https://codewithjha.github.io/stele/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Stele: PPS for QNX 8.0">
+<meta property="og:description" content="QNX 8.0 removed PPS. Stele brings it back for existing apps.">
+<meta property="og:url" content="https://codewithjha.github.io/stele/">
+<meta property="og:image" content="https://codewithjha.github.io/stele/assets/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="fonts/Newsreader-Variable.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/AlbertSans-Variable.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script src="main.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="mark" viewBox="0 0 64 64">
+    <path d="M13 54V20Q13 4 32 4T51 20V54Z" fill="var(--stone)"/>
+    <rect x="8" y="54" width="48" height="5" rx="1" fill="var(--stone)"/>
+    <g fill="#1d2125">
+      <rect x="19" y="22" width="7" height="3.2" rx="1.6"/><circle cx="29" cy="23.6" r="1.1"/><circle cx="32" cy="23.6" r="1.1"/><rect x="34" y="22" width="11" height="3.2" rx="1.6"/>
+      <rect x="19" y="32" width="5" height="3.2" rx="1.6"/><circle cx="27" cy="33.6" r="1.1"/><circle cx="30" cy="33.6" r="1.1"/>
+      <rect x="19" y="42" width="9" height="3.2" rx="1.6"/><circle cx="31" cy="43.6" r="1.1"/><circle cx="34" cy="43.6" r="1.1"/><rect x="36" y="42" width="9" height="3.2" rx="1.6"/>
+    </g>
+    <rect x="32" y="32" width="13" height="3.2" rx="1.6" fill="var(--ember)"/>
+  </symbol>
+</svg>
+
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="#top" aria-label="Stele, back to top">
+      <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true"><use href="#mark"/></svg>
+      <span class="brand-word">Stele</span>
+    </a>
+    <nav class="nav" aria-label="Sections">
+      <a href="#demo">Demo</a>
+      <a href="#try">Try it</a>
+      <a href="#results">Results</a>
+      <a href="#docs">Docs</a>
+    </nav>
+    <a class="pill pill-solid" href="https://github.com/CodewithJha/stele">GitHub<span class="sr-only"> repository</span></a>
+  </div>
+</header>
+
+<main id="main">
+<section class="hero wrap" id="top" aria-labelledby="h1">
+  <div class="hero-copy">
+    <p class="eyebrow rise" style="--i:0">Persistent publish/subscribe for QNX 8.0</p>
+    <h1 id="h1" class="rise" style="--i:1">QNX 8.0 removed PPS. <span class="hl">Stele brings it back</span> for existing apps.</h1>
+    <p class="lead rise" style="--i:2">Stele is an open-source resource manager that mounts <code>/pps</code> on QNX 8.0 and keeps the 7.x file interface: plain <code>open</code>, <code>read</code> and <code>write</code>. Kill the server, restart it, and the saved state is still there.</p>
+    <div class="cta rise" style="--i:3">
+      <a class="pill pill-solid" href="#demo">Watch the demo <span aria-hidden="true">&rarr;</span></a>
+      <a class="pill pill-ghost" href="https://github.com/CodewithJha/stele/blob/master/codelab/stele-pps-on-qnx8/stele-pps-on-qnx8.md">Follow the codelab</a>
+    </div>
+    <p class="fine rise" style="--i:4">Apache-2.0 &middot; C11 &middot; QNX SDP 8.0 on QEMU x86_64 &middot; not yet run on hardware</p>
+  </div>
+
+  <figure class="arch rise" style="--i:2">
+    <div class="arch-crown"><span class="dot" aria-hidden="true"></span>Recorded on the QNX 8.0 guest</div>
+    <div class="arch-body">
+      <img id="loop" src="assets/crash-recover.gif" width="900" height="396"
+           alt="Two terminals on a QNX 8.0 guest. On the left an odometer script saves odometer_km 1 to 14, with one write failing while Stele is down. On the right, steled is force-killed, a new steled starts under a new process id, and cat /pps/car/status still prints speed_kmh 63 and odometer_km 14."
+           data-still="assets/crash-recover-still.webp" data-live="assets/crash-recover.gif">
+    </div>
+    <figcaption class="arch-cap">
+      <span><code>slay -s KILL steled</code>, restart, <code>cat /pps/car/status</code>: <b>odometer_km:n:14</b> is still there.</span>
+      <button class="loop-btn" type="button" id="loop-toggle" aria-pressed="false">Pause</button>
+    </figcaption>
+    <div class="plinth" aria-hidden="true"></div>
+  </figure>
+</section>
+
+<section class="sec wrap" id="idea" aria-labelledby="idea-h">
+  <div class="sec-label"><span class="num" aria-hidden="true">I</span><h2 id="idea-h">The idea</h2></div>
+  <div class="sec-body">
+    <p class="big">Car software on QNX 7.x shares state through <code>/pps</code>: an HVAC controller, a media player, a cluster and a telematics app all read and write small text objects in one place. The QNX SDP 8.0 discontinuation notice lists PPS as discontinued. Stele serves the same files again.</p>
+    <div class="trio">
+      <article class="card">
+        <h3>Same files</h3>
+        <p>Objects are files. Attributes are <code>name:encoding:value</code> lines, writes merge, and <code>?wait</code> and <code>?delta</code> reads block until something changes.</p>
+<pre class="obj" aria-label="Example output of cat /pps/car/status"><span class="dim">$ cat /pps/car/status</span>
+@status
+speed_kmh:n:63
+<span class="chg">odometer_km:n:14</span></pre>
+        <p class="note">The 7.1-style demo apps run unchanged. No real 7.1 product has been tried yet.</p>
+      </article>
+      <article class="card">
+        <h3>Survives a crash</h3>
+        <p>Every persistent change is appended to a CRC32-checked journal before the writer gets its reply. After <code>kill -9</code> and a restart, recovery replays the journal and cuts off a torn tail.</p>
+        <p class="note">Power-cut behaviour depends on the sync mode. See PERSISTENCE.md.</p>
+      </article>
+      <article class="card">
+        <h3>One program at a time</h3>
+        <p><code>stele-bridge</code> mirrors objects to MQTT 3.1.1 and takes allow-listed writes back, so old and new programs can look at the same state while you migrate. A one-way mirror into QPP is built in.</p>
+        <p class="note">No TLS, MQTT 5 or QoS 2 in the bridge yet.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="sec wrap" id="demo" aria-labelledby="demo-h">
+  <div class="sec-label"><span class="num" aria-hidden="true">II</span><h2 id="demo-h">Demo video</h2><p class="meta">2:54</p></div>
+  <div class="sec-body">
+    <div class="video" id="video" data-id="7eAHTL3Y5M4">
+      <a class="video-poster" href="https://www.youtube.com/watch?v=7eAHTL3Y5M4" aria-label="Play the Stele demo video, 2 minutes 54 seconds">
+        <img src="assets/video-poster.webp" width="1280" height="720" loading="lazy" alt="Title card: PPS for QNX 8.0. Kill it. It comes back. Stele brings /pps back for existing apps.">
+        <span class="play" aria-hidden="true"><svg viewBox="0 0 24 24" width="28" height="28"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></span>
+      </a>
+    </div>
+    <p class="fine video-note">The video loads from YouTube only after you press play. <a href="https://www.youtube.com/watch?v=7eAHTL3Y5M4">Open it on YouTube</a>.</p>
+    <ol class="chapters">
+      <li><a href="https://www.youtube.com/watch?v=7eAHTL3Y5M4&amp;t=13s"><time>0:13</time><span>A stock QNX 8.0 has no <code>/pps</code>, and the HVAC controller fails at once</span></a></li>
+      <li><a href="https://www.youtube.com/watch?v=7eAHTL3Y5M4&amp;t=38s"><time>0:38</time><span>One program writes, another is told</span></a></li>
+      <li><a href="https://www.youtube.com/watch?v=7eAHTL3Y5M4&amp;t=65s"><time>1:05</time><span>Kill <code>steled</code>, restart, nothing is lost</span></a></li>
+    </ol>
+  </div>
+</section>
+
+<section class="sec wrap" id="try" aria-labelledby="try-h">
+  <div class="sec-label"><span class="num" aria-hidden="true">III</span><h2 id="try-h">Try it in your browser</h2></div>
+  <div class="sec-body">
+    <p class="big">The Stele Inspector runs on this page with nothing to install. It replays events that <code>steled</code> sent from a QNX 8.0 guest, including a <code>kill -9</code> and the recovery after it.</p>
+    <div class="cta try-cta">
+      <a class="pill pill-solid" href="try/">Open the Inspector <span aria-hidden="true">&rarr;</span></a>
+      <a class="pill pill-ghost" href="codelab/">Follow the codelab</a>
+    </div>
+    <a class="try-shot" href="try/" aria-label="Open the Inspector with the recorded QNX 8.0 session">
+      <img src="assets/try-board.webp" width="1440" height="560" loading="lazy" alt="The Stele Inspector in a browser, showing a strip that says it replays a recording, and the Board with the object tiles of the recorded session.">
+    </a>
+    <p class="fine">This is a recording, not a live target. It holds 223 events from one run on QEMU x86_64 under software emulation on 2026-12-12 (<a href="https://github.com/CodewithJha/stele/tree/master/docs/evidence/site-replay">raw files and the script that made it</a>). The page is the Inspector's own code; a small script in the browser plays the recording where a server would send events. Nothing is sent from your browser.</p>
+  </div>
+</section>
+
+<section class="sec wrap" id="results" aria-labelledby="res-h">
+  <div class="sec-label"><span class="num" aria-hidden="true">IV</span><h2 id="res-h">Results</h2></div>
+  <div class="sec-body">
+    <p class="big">Every figure is copied from a raw log in <code>docs/evidence</code>. QNX runs are on a QEMU x86_64 guest under software emulation, so they show correctness, not speed. Nothing here ran on hardware, and nothing compares Stele with other software.</p>
+    <div class="ledger-wrap">
+    <table class="ledger">
+      <caption class="sr-only">Test and run results, with the evidence file for each</caption>
+      <thead><tr><th scope="col">Check</th><th scope="col">Result</th><th scope="col">Evidence</th></tr></thead>
+      <tbody>
+        <tr>
+          <th scope="row">Conformance<small>QNX 8.0 guest</small></th>
+          <td><span class="fig">87 of 87</span> <span class="unit">checks pass, 0 fail, 0 skip</span><p>The <code>/pps</code> file interface: objects, writes, reads, <code>?wait</code>, <code>?delta</code>, <code>?opens</code>, filters, notification and restart persistence.</p></td>
+          <td><a href="https://github.com/CodewithJha/stele/blob/master/docs/evidence/target/conformance-enc-nb.tap">conformance-enc-nb.tap</a></td>
+        </tr>
+        <tr>
+          <th scope="row">Crash recovery<small>QNX 8.0 guest</small></th>
+          <td><span class="fig">238 kills</span> <span class="unit">with 0 failed verifies</span><p><code>kill -9</code> on <code>steled</code> while 200,951 writes were acknowledged, then a check of all 64 objects after each restart. Killing the QEMU process (a stand-in for a power cut, not a real one) 18 times: 0 lost or corrupt, 1,152 objects checked.</p></td>
+          <td><a href="https://github.com/CodewithJha/stele/blob/master/docs/evidence/target/killtorture-2026-12-07.log">killtorture</a><a href="https://github.com/CodewithJha/stele/blob/master/docs/evidence/target/powercut-always-2026-12-07.log">powercut-always</a></td>
+        </tr>
+        <tr>
+          <th scope="row">Fuzzing<small>Linux host, ASan + UBSan</small></th>
+          <td><span class="fig">351,705,058</span> <span class="unit">executions, 9 targets, 0 crashes</span><p>30 to 60 minutes per target. One bug (a NULL <code>memcpy</code> in the journal reader) was found in a smoke run and fixed; the timed run confirmed it. Not fuzzed: the QNX layer and sockets. Zero findings is not proof of absence.</p></td>
+          <td><a href="https://github.com/CodewithJha/stele/blob/master/docs/evidence/fuzz/SUMMARY.md">fuzz/SUMMARY.md</a></td>
+        </tr>
+        <tr>
+          <th scope="row">Soak, 3 hours<small>QNX 8.0 guest</small></th>
+          <td><span class="fig">3,034,492</span> <span class="unit">writes acknowledged, 0 errors, 0 events lost</span><p><code>steled</code> memory (MAP_PRIVATE) was 13,668&nbsp;KiB at start and at end; settled drift 0.00&nbsp;%. The host run did 3,876,400 writes with 0 errors and 0 events lost, drift 0.50&nbsp;%. Three hours, not the eight planned, and no bridge or demo apps.</p></td>
+          <td><a href="https://github.com/CodewithJha/stele/blob/master/docs/evidence/soak-3h-v2/SOAK-RESULT.md">soak-3h-v2</a></td>
+        </tr>
+        <tr>
+          <th scope="row">QPP mirror<small>QNX 8.0 guest</small></th>
+          <td><span class="fig">8 of 8</span> <span class="unit">guest tests pass</span><p>A one-way mirror from <code>/pps</code> into value files, run against QPP 1.1.0 built from source. Off by default; QEMU only.</p></td>
+          <td><a href="https://github.com/CodewithJha/stele/blob/master/docs/evidence/qpp/qpp-mirror-guest.tap">qpp-mirror-guest.tap</a></td>
+        </tr>
+        <tr>
+          <th scope="row">Public-code scan<small>static, host</small></th>
+          <td><span class="fig">3 code bases</span> <span class="unit">342 heuristic matches, 0 features not supported</span><p>Qt Base 5.6.3, Qt Multimedia 5.6.3 and the GarageGames qtconnectivity QNX backend, all from before QNX 8.0. Of the 9 distinct PPS features found, 4 are supported and 5 partial. This is an inventory of source, not a test that those apps run.</p></td>
+          <td><a href="https://github.com/CodewithJha/stele/blob/master/docs/evidence/scan/summary.md">scan/summary.md</a></td>
+        </tr>
+        <tr>
+          <th scope="row">libstelepps<small>the <code>sys/pps.h</code> library</small></th>
+          <td><span class="fig">37 of 40</span> <span class="unit">pass on the guest, 40 of 40 on the host</span><p>The 3 guest failures trace to the guest's <code>strtod</code> rounding the last digit of some 17-digit numbers, not to library logic. Source-compatible only; not compared with the real 7.1 library. A 300 s fuzz run: 3,581,028 executions, 0 crashes.</p></td>
+          <td><a href="https://github.com/CodewithJha/stele/blob/master/docs/evidence/libpps/guest-tests.log">guest-tests.log</a><a href="https://github.com/CodewithJha/stele/blob/master/docs/LIBPPS.md">LIBPPS.md</a></td>
+        </tr>
+      </tbody>
+    </table>
+    </div>
+    <aside class="limits" aria-label="Limits">
+      <h3>What is not shown</h3>
+      <ul>
+        <li>No hardware run and no real power cut.</li>
+        <li>No comparison with a real QNX 7.1 PPS; the <code>?opens</code> rules follow the public documentation.</li>
+        <li>The priority demo did not meet its pass mark under emulation, so no benefit is claimed.</li>
+      </ul>
+    </aside>
+  </div>
+</section>
+
+<section class="sec wrap" id="inside" aria-labelledby="in-h">
+  <div class="sec-label"><span class="num" aria-hidden="true">V</span><h2 id="in-h">Around the core</h2></div>
+  <div class="sec-body split">
+    <ul class="parts">
+      <li><b>steled</b> the resource manager at <code>/pps</code>, a portable C11 core under a thin QNX layer</li>
+      <li><b>stele-bridge</b> MQTT 3.1.1 out and allow-listed writes in</li>
+      <li><b>stele-replay</b> record changes, play them back into <code>/pps</code></li>
+      <li><b>Inspector</b> read-only web dashboard: objects, event stream, subscribers, journal health</li>
+      <li><b>stele-sim</b> the real core on a Linux host, with scripted scenarios</li>
+    </ul>
+    <figure class="shot">
+      <img src="assets/inspector-board.webp" width="1100" height="440" loading="lazy" alt="The Stele Inspector Board in the dark theme, with tabs for Board, Stream, Subscribers, Persistence, Bridges and Replay, a live connection pill, and three object tiles under /pps-ev/demo: hvac, tmpobj and status.">
+      <figcaption>The Inspector Board, fed by the QNX 8.0 guest.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="sec wrap" id="docs" aria-labelledby="docs-h">
+  <div class="sec-label"><span class="num" aria-hidden="true">VI</span><h2 id="docs-h">Read, run, check</h2></div>
+  <div class="sec-body">
+    <ul class="links">
+      <li><a href="https://github.com/CodewithJha/stele"><b>Repository</b><span>Source, issues and CI. Apache-2.0.</span></a></li>
+      <li><a href="codelab/"><b>Codelab</b><span>Move a 7.1-style HVAC app to QNX 8.0, kill the server, bridge it to MQTT. Host steps need no QNX.</span></a></li>
+      <li><a href="https://github.com/CodewithJha/stele/blob/master/docs/BUILDING.md"><b>Building</b><span>QNX version, target and toolchain.</span></a></li>
+      <li><a href="https://github.com/CodewithJha/stele/blob/master/docs/ARCHITECTURE.md"><b>Architecture</b><span>Core, resource manager layer and journal.</span></a></li>
+      <li><a href="https://github.com/CodewithJha/stele/blob/master/docs/PPS-COMPAT.md"><b>PPS 7.x compatibility</b><span>Row by row, with status.</span></a></li>
+      <li><a href="https://github.com/CodewithJha/stele/tree/master/docs/evidence"><b>Evidence</b><span>The raw logs behind every number on this page.</span></a></li>
+    </ul>
+  </div>
+</section>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <svg class="foot-mark" viewBox="0 0 64 64" aria-hidden="true"><use href="#mark"/></svg>
+    <p>A stele is a carved slab that publicly records an inscription meant to last.</p>
+    <p class="fine">Independent project, not affiliated with BlackBerry Limited or QNX Software Systems. Written from the public QNX 7.1 PPS documentation only. Fonts: Newsreader, Albert Sans and DM Mono under the SIL Open Font License.</p>
+  </div>
+</footer>
+</body>
+</html>

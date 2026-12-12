@@ -1,0 +1,671 @@
+retry: 4000
+
+id: 1
+data: {"v":1,"src":"noname","seq":1,"t":1797067220.623,"k":"rc","boot":1,"gen":0,"replayed":0,"torn":0,"result":"ok","quarantine":null,"clean":true,"ri":1,"rt":1797067221.755}
+
+id: 2
+data: {"v":1,"src":"noname","seq":2,"t":1797067220.631,"k":"hello","ver":"0.1.0-dev","pid":1085462,"mount":"/pps","sync":"group:50","dir":"/var/stele-rec","boot":1,"limits":{"objects":4096,"depth":16,"name":255,"attrs":256,"value":32768,"write":65536,"object":65536,"mem":67108864,"backlog":262144,"backlog_max":4194304,"backlog_total":67108864,"opens":200,"ocbs":2048,"groups":256,"journal":4194304,"journal_records":65536},"ri":2,"rt":1797067221.755}
+
+id: 3
+data: {"v":1,"src":"noname","seq":3,"t":1797067221.832,"k":"sync","ocbs":[],"ri":3,"rt":1797067222.954}
+
+id: 4
+data: {"v":1,"src":"noname","seq":4,"t":1797067222.562,"k":"cr","p":"/pps/demo","type":"dir","ocb":0,"pid":1097751,"ri":4,"rt":1797067223.684}
+
+id: 5
+data: {"v":1,"src":"noname","seq":5,"t":1797067222.566,"k":"j","rec":1,"bytes":50,"size":90,"records":1,"gen":0,"dseq":1,"ri":5,"rt":1797067223.691}
+
+id: 6
+data: {"v":1,"src":"noname","seq":6,"t":1797067222.569,"k":"cr","p":"/pps/demo/hvac","type":"dir","ocb":0,"pid":1097751,"ri":6,"rt":1797067223.692}
+
+id: 7
+data: {"v":1,"src":"noname","seq":7,"t":1797067222.571,"k":"cr","p":"/pps/demo/hvac/control","type":"obj","ocb":0,"pid":1097751,"ri":7,"rt":1797067223.692}
+
+id: 8
+data: {"v":1,"src":"noname","seq":8,"t":1797067222.572,"k":"open","ocb":1,"pid":1097751,"tid":1,"prio":10,"p":"/pps/demo/hvac/control","kind":"obj","mode":"full","opts":[],"f":null,"bl":262144,"grp":null,"ri":8,"rt":1797067223.692}
+
+id: 9
+data: {"v":1,"src":"noname","seq":9,"t":1797067222.572,"k":"cr","p":"/pps/demo/hvac/status","type":"obj","ocb":0,"pid":1097752,"ri":9,"rt":1797067223.692}
+
+id: 10
+data: {"v":1,"src":"noname","seq":10,"t":1797067222.573,"k":"open","ocb":2,"pid":1097752,"tid":1,"prio":10,"p":"/pps/demo/hvac/status","kind":"obj","mode":"full","opts":[],"f":null,"bl":262144,"grp":null,"ri":10,"rt":1797067223.693}
+
+id: 11
+data: {"v":1,"src":"noname","seq":11,"t":1797067222.573,"k":"close","ocb":1,"ri":11,"rt":1797067223.693}
+
+id: 12
+data: {"v":1,"src":"noname","seq":12,"t":1797067222.573,"k":"close","ocb":2,"ri":12,"rt":1797067223.694}
+
+id: 13
+data: {"v":1,"src":"noname","seq":13,"t":1797067222.574,"k":"open","ocb":3,"pid":1097752,"tid":1,"prio":10,"p":"/pps/demo/hvac/status","kind":"obj","mode":"full+delta","opts":["wait","delta"],"f":null,"bl":262144,"grp":null,"ri":13,"rt":1797067223.695}
+
+id: 14
+data: {"v":1,"src":"noname","seq":14,"t":1797067222.575,"k":"open","ocb":4,"pid":1097751,"tid":1,"prio":10,"p":"/pps/demo/hvac/control","kind":"obj","mode":"full+delta","opts":["wait","delta"],"f":null,"bl":262144,"grp":null,"ri":14,"rt":1797067223.695}
+
+id: 15
+data: {"v":1,"src":"noname","seq":15,"t":1797067222.576,"k":"open","ocb":5,"pid":1097751,"tid":1,"prio":10,"p":"/pps/demo/hvac/status","kind":"obj","mode":"full","opts":[],"f":null,"bl":262144,"grp":null,"ri":15,"rt":1797067223.697}
+
+id: 16
+data: {"v":1,"src":"noname","seq":16,"t":1797067222.58,"k":"w","p":"/pps/demo/hvac/status","cseq":5,"a":[["temp_c","n","24.0",""],["setpoint_c","n","21.0",""],["fan","n","1",""],["mode","","auto",""],["ac","b","true",""]],"d":[],"ocb":5,"pid":1097751,"prio":10,"np":false,"ri":16,"rt":1797067223.7}
+
+id: 17
+data: {"v":1,"src":"noname","seq":17,"t":1797067222.581,"k":"close","ocb":5,"ri":17,"rt":1797067223.701}
+
+id: 18
+data: {"v":1,"src":"noname","seq":18,"t":1797067222.582,"k":"cr","p":"/pps/demo/hvac/zone2","type":"obj","ocb":0,"pid":1097751,"ri":18,"rt":1797067223.702}
+
+id: 19
+data: {"v":1,"src":"noname","seq":19,"t":1797067222.582,"k":"open","ocb":6,"pid":1097751,"tid":1,"prio":10,"p":"/pps/demo/hvac/zone2","kind":"obj","mode":"full","opts":[],"f":null,"bl":262144,"grp":null,"ri":19,"rt":1797067223.702}
+
+id: 20
+data: {"v":1,"src":"noname","seq":20,"t":1797067222.583,"k":"w","p":"/pps/demo/hvac/zone2","cseq":7,"a":[["temp_c","n","22.0",""],["setpoint_c","n","20.0",""]],"d":[],"ocb":6,"pid":1097751,"prio":10,"np":false,"ri":20,"rt":1797067223.702}
+
+id: 21
+data: {"v":1,"src":"noname","seq":21,"t":1797067222.583,"k":"close","ocb":6,"ri":21,"rt":1797067223.703}
+
+id: 22
+data: {"v":1,"src":"noname","seq":22,"t":1797067222.584,"k":"open","ocb":7,"pid":1097751,"tid":1,"prio":10,"p":"/pps/demo/hvac/status","kind":"obj","mode":"full","opts":[],"f":null,"bl":262144,"grp":null,"ri":22,"rt":1797067223.704}
+
+id: 23
+data: {"v":1,"src":"noname","seq":23,"t":1797067222.585,"k":"w","p":"/pps/demo/hvac/status","cseq":8,"a":[["temp_c","n","23.5",""],["setpoint_c","n","21.0",""],["fan","n","1",""],["mode","","auto",""],["ac","b","true",""]],"d":[],"ocb":7,"pid":1097751,"prio":10,"np":false,"ri":23,"rt":1797067223.705}
+
+id: 24
+data: {"v":1,"src":"noname","seq":24,"t":1797067222.585,"k":"close","ocb":7,"ri":24,"rt":1797067223.706}
+
+id: 25
+data: {"v":1,"src":"noname","seq":25,"t":1797067222.586,"k":"open","ocb":8,"pid":1097751,"tid":1,"prio":10,"p":"/pps/demo/hvac/zone2","kind":"obj","mode":"full","opts":[],"f":null,"bl":262144,"grp":null,"ri":25,"rt":1797067223.706}
+
+id: 26
+data: {"v":1,"src":"noname","seq":26,"t":1797067222.587,"k":"w","p":"/pps/demo/hvac/zone2","cseq":9,"a":[["temp_c","n","21.8",""],["setpoint_c","n","20.0",""]],"d":[],"ocb":8,"pid":1097751,"prio":10,"np":false,"ri":26,"rt":1797067223.707}
+
+id: 27
+data: {"v":1,"src":"noname","seq":27,"t":1797067222.587,"k":"close","ocb":8,"ri":27,"rt":1797067223.707}
+
+id: 28
+data: {"v":1,"src":"noname","seq":28,"t":1797067222.623,"k":"j","rec":8,"bytes":703,"size":793,"records":9,"gen":0,"dseq":9,"ri":28,"rt":1797067223.743}
+
+id: 29
+data: {"v":1,"src":"noname","seq":29,"t":1797067222.832,"k":"sync","ocbs":[[3,"idle",0],[4,"idle",0]],"ri":29,"rt":1797067223.952}
+
+id: 30
+data: {"v":1,"src":"noname","seq":30,"t":1797067223.588,"k":"open","ocb":9,"pid":1097751,"tid":1,"prio":10,"p":"/pps/demo/hvac/status","kind":"obj","mode":"full","opts":[],"f":null,"bl":262144,"grp":null,"ri":30,"rt":1797067224.706}
+
+id: 31
+data: {"v":1,"src":"noname","seq":31,"t":1797067223.59,"k":"w","p":"/pps/demo/hvac/status","cseq":10,"a":[["temp_c","n","23.0",""],["setpoint_c","n","21.0",""],["fan","n","1",""],["mode","","auto",""],["ac","b","true",""]],"d":[],"ocb":9,"pid":1097751,"prio":10,"np":false,"ri":31,"rt":1797067224.708}
+
+id: 32
+data: {"v":1,"src":"noname","seq":32,"t":1797067223.591,"k":"close","ocb":9,"ri":32,"rt":1797067224.709}
+
+id: 33
+data: {"v":1,"src":"noname","seq":33,"t":1797067223.591,"k":"open","ocb":10,"pid":1097751,"tid":1,"prio":10,"p":"/pps/demo/hvac/zone2","kind":"obj","mode":"full","opts":[],"f":null,"bl":262144,"grp":null,"ri":33,"rt":1797067224.709}
+
+id: 34
+data: {"v":1,"src":"noname","seq":34,"t":1797067223.592,"k":"w","p":"/pps/demo/hvac/zone2","cseq":11,"a":[["temp_c","n","21.6",""],["setpoint_c","n","20.0",""]],"d":[],"ocb":10,"pid":1097751,"prio":10,"np":false,"ri":34,"rt":1797067224.71}
+
+id: 35
+data: {"v":1,"src":"noname","seq":35,"t":1797067223.594,"k":"j","rec":2,"bytes":231,"size":1024,"records":11,"gen":0,"dseq":11,"ri":35,"rt":1797067224.711}
+
+id: 36
+data: {"v":1,"src":"noname","seq":36,"t":1797067223.594,"k":"close","ocb":10,"ri":36,"rt":1797067224.712}
+
+id: 37
+data: {"v":1,"src":"noname","seq":37,"t":1797067223.832,"k":"sync","ocbs":[[3,"idle",0],[4,"idle",0]],"ri":37,"rt":1797067224.95}
+
+id: 38
+data: {"v":1,"src":"noname","seq":38,"t":1797067224.595,"k":"open","ocb":11,"pid":1097751,"tid":1,"prio":10,"p":"/pps/demo/hvac/status","kind":"obj","mode":"full","opts":[],"f":null,"bl":262144,"grp":null,"ri":38,"rt":1797067225.711}
+
+id: 39
+data: {"v":1,"src":"noname","seq":39,"t":1797067224.597,"k":"w","p":"/pps/demo/hvac/status","cseq":12,"a":[["temp_c","n","22.5",""],["setpoint_c","n","21.0",""],["fan","n","1",""],["mode","","auto",""],["ac","b","true",""]],"d":[],"ocb":11,"pid":1097751,"prio":10,"np":false,"ri":39,"rt":1797067225.712}
+
+id: 40
+data: {"v":1,"src":"noname","seq":40,"t":1797067224.597,"k":"close","ocb":11,"ri":40,"rt":1797067225.713}
+
+id: 41
+data: {"v":1,"src":"noname","seq":41,"t":1797067224.598,"k":"open","ocb":12,"pid":1097751,"tid":1,"prio":10,"p":"/pps/demo/hvac/zone2","kind":"obj","mode":"full","opts":[],"f":null,"bl":262144,"grp":null,"ri":41,"rt":1797067225.713}
+
+id: 42
+data: {"v":1,"src":"noname","seq":42,"t":1797067224.598,"k":"w","p":"/pps/demo/hvac/zone2","cseq":13,"a":[["temp_c","n","21.5",""],["setpoint_c","n","20.0",""]],"d":[],"ocb":12,"pid":1097751,"prio":10,"np":false,"ri":42,"rt":1797067225.714}
+
+id: 43
+data: {"v":1,"src":"noname","seq":43,"t":1797067224.598,"k":"close","ocb":12,"ri":43,"rt":1797067225.714}
+
+id: 44
+data: {"v":1,"src":"noname","seq":44,"t":1797067224.604,"k":"j","rec":2,"bytes":231,"size":1255,"records":13,"gen":0,"dseq":13,"ri":44,"rt":1797067225.72}
+
+id: 45
+data: {"v":1,"src":"noname","seq":45,"t":1797067224.832,"k":"sync","ocbs":[[3,"idle",0],[4,"idle",0]],"ri":45,"rt":1797067225.947}
+
+id: 46
+data: {"v":1,"src":"noname","seq":46,"t":1797067225.6,"k":"open","ocb":13,"pid":1097751,"tid":1,"prio":10,"p":"/pps/demo/hvac/status","kind":"obj","mode":"full","opts":[],"f":null,"bl":262144,"grp":null,"ri":46,"rt":1797067226.714}
+
+id: 47
+data: {"v":1,"src":"noname","seq":47,"t":1797067225.602,"k":"w","p":"/pps/demo/hvac/status","cseq":14,"a":[["temp_c","n","22.0",""],["setpoint_c","n","21.0",""],["fan","n","1",""],["mode","","auto",""],["ac","b","true",""]],"d":[],"ocb":13,"pid":1097751,"prio":10,"np":false,"ri":47,"rt":1797067226.715}
+
+id: 48
+data: {"v":1,"src":"noname","seq":48,"t":1797067225.604,"k":"j","rec":1,"bytes":138,"size":1393,"records":14,"gen":0,"dseq":14,"ri":48,"rt":1797067226.717}
+
+id: 49
+data: {"v":1,"src":"noname","seq":49,"t":1797067225.604,"k":"close","ocb":13,"ri":49,"rt":1797067226.718}
+
+id: 50
+data: {"v":1,"src":"noname","seq":50,"t":1797067225.605,"k":"open","ocb":14,"pid":1097751,"tid":1,"prio":10,"p":"/pps/demo/hvac/zone2","kind":"obj","mode":"full","opts":[],"f":null,"bl":262144,"grp":null,"ri":50,"rt":1797067226.719}
+
+id: 51
+data: {"v":1,"src":"noname","seq":51,"t":1797067225.605,"k":"w","p":"/pps/demo/hvac/zone2","cseq":15,"a":[["temp_c","n","21.3",""],["setpoint_c","n","20.0",""]],"d":[],"ocb":14,"pid":1097751,"prio":10,"np":false,"ri":51,"rt":1797067226.719}
+
+id: 52
+data: {"v":1,"src":"noname","seq":52,"t":1797067225.606,"k":"close","ocb":14,"ri":52,"rt":1797067226.719}
+
+id: 53
+data: {"v":1,"src":"noname","seq":53,"t":1797067225.663,"k":"j","rec":1,"bytes":93,"size":1486,"records":15,"gen":0,"dseq":15,"ri":53,"rt":1797067226.777}
+
+id: 54
+data: {"v":1,"src":"noname","seq":54,"t":1797067225.832,"k":"sync","ocbs":[[3,"idle",0],[4,"idle",0]],"ri":54,"rt":1797067226.945}
+
+id: 55
+data: {"v":1,"src":"noname","seq":55,"t":1797067226.586,"k":"open","ocb":15,"pid":1114137,"tid":1,"prio":10,"p":"/pps/demo/hvac/control","kind":"obj","mode":"full","opts":[],"f":null,"bl":262144,"grp":null,"ri":55,"rt":1797067227.698}
+
+id: 56
+data: {"v":1,"src":"noname","seq":56,"t":1797067226.587,"k":"w","p":"/pps/demo/hvac/control","cseq":16,"a":[["setpoint_c","n","18",""],["fan","n","2",""],["mode","","cool",""]],"d":[],"ocb":15,"pid":1114137,"prio":10,"np":false,"ri":56,"rt":1797067227.699}
+
+id: 57
+data: {"v":1,"src":"noname","seq":57,"t":1797067226.589,"k":"close","ocb":15,"ri":57,"rt":1797067227.704}
+
+id: 58
+data: {"v":1,"src":"noname","seq":58,"t":1797067226.59,"k":"open","ocb":16,"pid":1097751,"tid":1,"prio":10,"p":"/pps/demo/hvac/status","kind":"obj","mode":"full","opts":[],"f":null,"bl":262144,"grp":null,"ri":58,"rt":1797067227.705}
+
+id: 59
+data: {"v":1,"src":"noname","seq":59,"t":1797067226.59,"k":"w","p":"/pps/demo/hvac/status","cseq":17,"a":[["temp_c","n","21.0",""],["setpoint_c","n","18.0",""],["fan","n","2",""],["mode","","cool",""],["ac","b","true",""]],"d":[],"ocb":16,"pid":1097751,"prio":10,"np":false,"ri":59,"rt":1797067227.705}
+
+id: 60
+data: {"v":1,"src":"noname","seq":60,"t":1797067226.591,"k":"close","ocb":16,"ri":60,"rt":1797067227.706}
+
+id: 61
+data: {"v":1,"src":"noname","seq":61,"t":1797067226.591,"k":"open","ocb":17,"pid":1097751,"tid":1,"prio":10,"p":"/pps/demo/hvac/zone2","kind":"obj","mode":"full","opts":[],"f":null,"bl":262144,"grp":null,"ri":61,"rt":1797067227.706}
+
+id: 62
+data: {"v":1,"src":"noname","seq":62,"t":1797067226.592,"k":"w","p":"/pps/demo/hvac/zone2","cseq":18,"a":[["temp_c","n","20.9",""],["setpoint_c","n","17.0",""]],"d":[],"ocb":17,"pid":1097751,"prio":10,"np":false,"ri":62,"rt":1797067227.707}
+
+id: 63
+data: {"v":1,"src":"noname","seq":63,"t":1797067226.595,"k":"j","rec":3,"bytes":334,"size":1820,"records":18,"gen":0,"dseq":18,"ri":63,"rt":1797067227.707}
+
+id: 64
+data: {"v":1,"src":"noname","seq":64,"t":1797067226.596,"k":"close","ocb":17,"ri":64,"rt":1797067227.708}
+
+id: 65
+data: {"v":1,"src":"noname","seq":65,"t":1797067226.832,"k":"sync","ocbs":[[3,"idle",0],[4,"idle",0]],"ri":65,"rt":1797067227.943}
+
+id: 66
+data: {"v":1,"src":"noname","seq":66,"t":1797067227.597,"k":"open","ocb":18,"pid":1097751,"tid":1,"prio":10,"p":"/pps/demo/hvac/status","kind":"obj","mode":"full","opts":[],"f":null,"bl":262144,"grp":null,"ri":66,"rt":1797067228.707}
+
+id: 67
+data: {"v":1,"src":"noname","seq":67,"t":1797067227.599,"k":"w","p":"/pps/demo/hvac/status","cseq":19,"a":[["temp_c","n","20.0",""],["setpoint_c","n","18.0",""],["fan","n","2",""],["mode","","cool",""],["ac","b","true",""]],"d":[],"ocb":18,"pid":1097751,"prio":10,"np":false,"ri":67,"rt":1797067228.708}
+
+id: 68
+data: {"v":1,"src":"noname","seq":68,"t":1797067227.599,"k":"close","ocb":18,"ri":68,"rt":1797067228.709}
+
+id: 69
+data: {"v":1,"src":"noname","seq":69,"t":1797067227.6,"k":"open","ocb":19,"pid":1097751,"tid":1,"prio":10,"p":"/pps/demo/hvac/zone2","kind":"obj","mode":"full","opts":[],"f":null,"bl":262144,"grp":null,"ri":69,"rt":1797067228.71}
+
+id: 70
+data: {"v":1,"src":"noname","seq":70,"t":1797067227.601,"k":"w","p":"/pps/demo/hvac/zone2","cseq":20,"a":[["temp_c","n","20.5",""],["setpoint_c","n","17.0",""]],"d":[],"ocb":19,"pid":1097751,"prio":10,"np":false,"ri":70,"rt":1797067228.71}
+
+id: 71
+data: {"v":1,"src":"noname","seq":71,"t":1797067227.601,"k":"close","ocb":19,"ri":71,"rt":1797067228.71}
+
+id: 72
+data: {"v":1,"src":"noname","seq":72,"t":1797067227.604,"k":"j","rec":2,"bytes":231,"size":2051,"records":20,"gen":0,"dseq":20,"ri":72,"rt":1797067228.713}
+
+id: 73
+data: {"v":1,"src":"noname","seq":73,"t":1797067227.832,"k":"sync","ocbs":[[3,"idle",0],[4,"idle",0]],"ri":73,"rt":1797067228.941}
+
+id: 74
+data: {"v":1,"src":"noname","seq":74,"t":1797067228.602,"k":"open","ocb":20,"pid":1097751,"tid":1,"prio":10,"p":"/pps/demo/hvac/status","kind":"obj","mode":"full","opts":[],"f":null,"bl":262144,"grp":null,"ri":74,"rt":1797067229.71}
+
+id: 75
+data: {"v":1,"src":"noname","seq":75,"t":1797067228.604,"k":"w","p":"/pps/demo/hvac/status","cseq":21,"a":[["temp_c","n","19.0",""],["setpoint_c","n","18.0",""],["fan","n","2",""],["mode","","cool",""],["ac","b","true",""]],"d":[],"ocb":20,"pid":1097751,"prio":10,"np":false,"ri":75,"rt":1797067229.711}
+
+id: 76
+data: {"v":1,"src":"noname","seq":76,"t":1797067228.604,"k":"close","ocb":20,"ri":76,"rt":1797067229.712}
+
+id: 77
+data: {"v":1,"src":"noname","seq":77,"t":1797067228.605,"k":"open","ocb":21,"pid":1097751,"tid":1,"prio":10,"p":"/pps/demo/hvac/zone2","kind":"obj","mode":"full","opts":[],"f":null,"bl":262144,"grp":null,"ri":77,"rt":1797067229.712}
+
+id: 78
+data: {"v":1,"src":"noname","seq":78,"t":1797067228.606,"k":"w","p":"/pps/demo/hvac/zone2","cseq":22,"a":[["temp_c","n","20.1",""],["setpoint_c","n","17.0",""]],"d":[],"ocb":21,"pid":1097751,"prio":10,"np":false,"ri":78,"rt":1797067229.713}
+
+id: 79
+data: {"v":1,"src":"noname","seq":79,"t":1797067228.606,"k":"close","ocb":21,"ri":79,"rt":1797067229.713}
+
+id: 80
+data: {"v":1,"src":"noname","seq":80,"t":1797067228.613,"k":"j","rec":2,"bytes":231,"size":2282,"records":22,"gen":0,"dseq":22,"ri":80,"rt":1797067229.721}
+
+id: 81
+data: {"v":1,"src":"noname","seq":81,"t":1797067228.732,"k":"sync","ocbs":[[3,"idle",0],[4,"idle",0]],"ri":81,"rt":1797067229.839}
+
+id: 82
+data: {"v":1,"src":"noname","seq":82,"t":1797067229.607,"k":"open","ocb":22,"pid":1097751,"tid":1,"prio":10,"p":"/pps/demo/hvac/status","kind":"obj","mode":"full","opts":[],"f":null,"bl":262144,"grp":null,"ri":82,"rt":1797067230.716}
+
+id: 83
+data: {"v":1,"src":"noname","seq":83,"t":1797067229.608,"k":"w","p":"/pps/demo/hvac/status","cseq":23,"a":[["temp_c","n","18.0",""],["setpoint_c","n","18.0",""],["fan","n","2",""],["mode","","cool",""],["ac","b","false",""]],"d":[],"ocb":22,"pid":1097751,"prio":10,"np":false,"ri":83,"rt":1797067230.716}
+
+id: 84
+data: {"v":1,"src":"noname","seq":84,"t":1797067229.609,"k":"close","ocb":22,"ri":84,"rt":1797067230.716}
+
+id: 85
+data: {"v":1,"src":"noname","seq":85,"t":1797067229.609,"k":"open","ocb":23,"pid":1097751,"tid":1,"prio":10,"p":"/pps/demo/hvac/zone2","kind":"obj","mode":"full","opts":[],"f":null,"bl":262144,"grp":null,"ri":85,"rt":1797067230.718}
+
+id: 86
+data: {"v":1,"src":"noname","seq":86,"t":1797067229.61,"k":"w","p":"/pps/demo/hvac/zone2","cseq":24,"a":[["temp_c","n","19.8",""],["setpoint_c","n","17.0",""]],"d":[],"ocb":23,"pid":1097751,"prio":10,"np":false,"ri":86,"rt":1797067230.72}
+
+id: 87
+data: {"v":1,"src":"noname","seq":87,"t":1797067229.61,"k":"close","ocb":23,"ri":87,"rt":1797067230.72}
+
+id: 88
+data: {"v":1,"src":"noname","seq":88,"t":1797067229.615,"k":"j","rec":2,"bytes":232,"size":2514,"records":24,"gen":0,"dseq":24,"ri":88,"rt":1797067230.72}
+
+id: 89
+data: {"v":1,"src":"noname","seq":89,"t":1797067229.62,"k":"cr","p":"/pps/demo/media","type":"dir","ocb":0,"pid":1130521,"ri":89,"rt":1797067230.725}
+
+id: 90
+data: {"v":1,"src":"noname","seq":90,"t":1797067229.621,"k":"cr","p":"/pps/demo/media/PlayCurrent","type":"obj","ocb":0,"pid":1130521,"ri":90,"rt":1797067230.726}
+
+id: 91
+data: {"v":1,"src":"noname","seq":91,"t":1797067229.621,"k":"open","ocb":24,"pid":1130521,"tid":1,"prio":10,"p":"/pps/demo/media/PlayCurrent","kind":"obj","mode":"full","opts":[],"f":null,"bl":262144,"grp":null,"ri":91,"rt":1797067230.726}
+
+id: 92
+data: {"v":1,"src":"noname","seq":92,"t":1797067229.622,"k":"w","p":"/pps/demo/media/PlayCurrent","cseq":27,"a":[["title","","Quiet Harbor",""],["artist","","Stele Demo Band",""],["duration","n","214",""],["time","n","0",""]],"d":[],"ocb":24,"pid":1130521,"prio":10,"np":false,"ri":92,"rt":1797067230.726}
+
+id: 93
+data: {"v":1,"src":"noname","seq":93,"t":1797067229.622,"k":"close","ocb":24,"ri":93,"rt":1797067230.727}
+
+id: 94
+data: {"v":1,"src":"noname","seq":94,"t":1797067229.673,"k":"j","rec":3,"bytes":270,"size":2784,"records":27,"gen":0,"dseq":27,"ri":94,"rt":1797067230.778}
+
+id: 95
+data: {"v":1,"src":"noname","seq":95,"t":1797067229.75,"k":"sync","ocbs":[[3,"idle",0],[4,"idle",0]],"ri":95,"rt":1797067230.854}
+
+id: 96
+data: {"v":1,"src":"noname","seq":96,"t":1797067230.611,"k":"open","ocb":25,"pid":1097751,"tid":1,"prio":10,"p":"/pps/demo/hvac/status","kind":"obj","mode":"full","opts":[],"f":null,"bl":262144,"grp":null,"ri":96,"rt":1797067231.714}
+
+id: 97
+data: {"v":1,"src":"noname","seq":97,"t":1797067230.613,"k":"w","p":"/pps/demo/hvac/status","cseq":28,"a":[["temp_c","n","18.0",""],["setpoint_c","n","18.0",""],["fan","n","2",""],["mode","","cool",""],["ac","b","false",""]],"d":[],"ocb":25,"pid":1097751,"prio":10,"np":false,"ri":97,"rt":1797067231.716}
+
+id: 98
+data: {"v":1,"src":"noname","seq":98,"t":1797067230.613,"k":"close","ocb":25,"ri":98,"rt":1797067231.717}
+
+id: 99
+data: {"v":1,"src":"noname","seq":99,"t":1797067230.614,"k":"open","ocb":26,"pid":1097751,"tid":1,"prio":10,"p":"/pps/demo/hvac/zone2","kind":"obj","mode":"full","opts":[],"f":null,"bl":262144,"grp":null,"ri":99,"rt":1797067231.717}
+
+id: 100
+data: {"v":1,"src":"noname","seq":100,"t":1797067230.615,"k":"w","p":"/pps/demo/hvac/zone2","cseq":29,"a":[["temp_c","n","19.5",""],["setpoint_c","n","17.0",""]],"d":[],"ocb":26,"pid":1097751,"prio":10,"np":false,"ri":100,"rt":1797067231.718}
+
+id: 101
+data: {"v":1,"src":"noname","seq":101,"t":1797067230.615,"k":"close","ocb":26,"ri":101,"rt":1797067231.718}
+
+id: 102
+data: {"v":1,"src":"noname","seq":102,"t":1797067230.623,"k":"j","rec":2,"bytes":232,"size":3016,"records":29,"gen":0,"dseq":29,"ri":102,"rt":1797067231.726}
+
+id: 103
+data: {"v":1,"src":"noname","seq":103,"t":1797067230.623,"k":"open","ocb":27,"pid":1130521,"tid":1,"prio":10,"p":"/pps/demo/media/PlayCurrent","kind":"obj","mode":"full","opts":[],"f":null,"bl":262144,"grp":null,"ri":103,"rt":1797067231.726}
+
+id: 104
+data: {"v":1,"src":"noname","seq":104,"t":1797067230.624,"k":"w","p":"/pps/demo/media/PlayCurrent","cseq":30,"a":[["title","","Quiet Harbor",""],["artist","","Stele Demo Band",""],["duration","n","214",""],["time","n","1",""]],"d":[],"ocb":27,"pid":1130521,"prio":10,"np":false,"ri":104,"rt":1797067231.727}
+
+id: 105
+data: {"v":1,"src":"noname","seq":105,"t":1797067230.624,"k":"close","ocb":27,"ri":105,"rt":1797067231.727}
+
+id: 106
+data: {"v":1,"src":"noname","seq":106,"t":1797067230.681,"k":"j","rec":1,"bytes":146,"size":3162,"records":30,"gen":0,"dseq":30,"ri":106,"rt":1797067231.784}
+
+id: 107
+data: {"v":1,"src":"noname","seq":107,"t":1797067230.75,"k":"sync","ocbs":[[3,"idle",0],[4,"idle",0]],"ri":107,"rt":1797067231.852}
+
+id: 108
+data: {"v":1,"src":"noname","seq":108,"t":1797067231.616,"k":"open","ocb":28,"pid":1097751,"tid":1,"prio":10,"p":"/pps/demo/hvac/status","kind":"obj","mode":"full","opts":[],"f":null,"bl":262144,"grp":null,"ri":108,"rt":1797067232.717}
+
+id: 109
+data: {"v":1,"src":"noname","seq":109,"t":1797067231.618,"k":"w","p":"/pps/demo/hvac/status","cseq":31,"a":[["temp_c","n","18.0",""],["setpoint_c","n","18.0",""],["fan","n","2",""],["mode","","cool",""],["ac","b","false",""]],"d":[],"ocb":28,"pid":1097751,"prio":10,"np":false,"ri":109,"rt":1797067232.719}
+
+id: 110
+data: {"v":1,"src":"noname","seq":110,"t":1797067231.618,"k":"close","ocb":28,"ri":110,"rt":1797067232.719}
+
+id: 111
+data: {"v":1,"src":"noname","seq":111,"t":1797067231.619,"k":"open","ocb":29,"pid":1097751,"tid":1,"prio":10,"p":"/pps/demo/hvac/zone2","kind":"obj","mode":"full","opts":[],"f":null,"bl":262144,"grp":null,"ri":111,"rt":1797067232.72}
+
+id: 112
+data: {"v":1,"src":"noname","seq":112,"t":1797067231.619,"k":"w","p":"/pps/demo/hvac/zone2","cseq":32,"a":[["temp_c","n","19.3",""],["setpoint_c","n","17.0",""]],"d":[],"ocb":29,"pid":1097751,"prio":10,"np":false,"ri":112,"rt":1797067232.72}
+
+id: 113
+data: {"v":1,"src":"noname","seq":113,"t":1797067231.622,"k":"j","rec":2,"bytes":232,"size":3394,"records":32,"gen":0,"dseq":32,"ri":113,"rt":1797067232.722}
+
+id: 114
+data: {"v":1,"src":"noname","seq":114,"t":1797067231.622,"k":"close","ocb":29,"ri":114,"rt":1797067232.723}
+
+id: 115
+data: {"v":1,"src":"noname","seq":115,"t":1797067231.626,"k":"open","ocb":30,"pid":1130521,"tid":1,"prio":10,"p":"/pps/demo/media/PlayCurrent","kind":"obj","mode":"full","opts":[],"f":null,"bl":262144,"grp":null,"ri":115,"rt":1797067232.726}
+
+id: 116
+data: {"v":1,"src":"noname","seq":116,"t":1797067231.627,"k":"w","p":"/pps/demo/media/PlayCurrent","cseq":33,"a":[["title","","Quiet Harbor",""],["artist","","Stele Demo Band",""],["duration","n","214",""],["time","n","2",""]],"d":[],"ocb":30,"pid":1130521,"prio":10,"np":false,"ri":116,"rt":1797067232.727}
+
+id: 117
+data: {"v":1,"src":"noname","seq":117,"t":1797067231.627,"k":"close","ocb":30,"ri":117,"rt":1797067232.727}
+
+id: 118
+data: {"v":1,"src":"noname","seq":118,"t":1797067231.682,"k":"j","rec":1,"bytes":146,"size":3540,"records":33,"gen":0,"dseq":33,"ri":118,"rt":1797067232.782}
+
+id: 119
+data: {"v":1,"src":"noname","seq":119,"t":1797067231.75,"k":"sync","ocbs":[[3,"idle",0],[4,"idle",0]],"ri":119,"rt":1797067232.85}
+
+id: 120
+data: {"v":1,"src":"noname","seq":120,"t":1797067232.623,"k":"open","ocb":31,"pid":1097751,"tid":1,"prio":10,"p":"/pps/demo/hvac/status","kind":"obj","mode":"full","opts":[],"f":null,"bl":262144,"grp":null,"ri":120,"rt":1797067233.722}
+
+id: 121
+data: {"v":1,"src":"noname","seq":121,"t":1797067232.625,"k":"w","p":"/pps/demo/hvac/status","cseq":34,"a":[["temp_c","n","18.0",""],["setpoint_c","n","18.0",""],["fan","n","2",""],["mode","","cool",""],["ac","b","false",""]],"d":[],"ocb":31,"pid":1097751,"prio":10,"np":false,"ri":121,"rt":1797067233.723}
+
+id: 122
+data: {"v":1,"src":"noname","seq":122,"t":1797067232.625,"k":"close","ocb":31,"ri":122,"rt":1797067233.724}
+
+id: 123
+data: {"v":1,"src":"noname","seq":123,"t":1797067232.626,"k":"open","ocb":32,"pid":1097751,"tid":1,"prio":10,"p":"/pps/demo/hvac/zone2","kind":"obj","mode":"full","opts":[],"f":null,"bl":262144,"grp":null,"ri":123,"rt":1797067233.724}
+
+id: 124
+data: {"v":1,"src":"noname","seq":124,"t":1797067232.626,"k":"w","p":"/pps/demo/hvac/zone2","cseq":35,"a":[["temp_c","n","19.1",""],["setpoint_c","n","17.0",""]],"d":[],"ocb":32,"pid":1097751,"prio":10,"np":false,"ri":124,"rt":1797067233.725}
+
+id: 125
+data: {"v":1,"src":"noname","seq":125,"t":1797067232.626,"k":"close","ocb":32,"ri":125,"rt":1797067233.725}
+
+id: 126
+data: {"v":1,"src":"noname","seq":126,"t":1797067232.632,"k":"j","rec":2,"bytes":232,"size":3772,"records":35,"gen":0,"dseq":35,"ri":126,"rt":1797067233.73}
+
+id: 127
+data: {"v":1,"src":"noname","seq":127,"t":1797067232.75,"k":"sync","ocbs":[[3,"idle",0],[4,"idle",0]],"ri":127,"rt":1797067233.848}
+
+id: 128
+data: {"v":1,"src":"noname","seq":128,"t":1797067233.628,"k":"open","ocb":33,"pid":1097751,"tid":1,"prio":10,"p":"/pps/demo/hvac/status","kind":"obj","mode":"full","opts":[],"f":null,"bl":262144,"grp":null,"ri":128,"rt":1797067234.725}
+
+id: 129
+data: {"v":1,"src":"noname","seq":129,"t":1797067233.63,"k":"w","p":"/pps/demo/hvac/status","cseq":36,"a":[["temp_c","n","18.0",""],["setpoint_c","n","18.0",""],["fan","n","2",""],["mode","","cool",""],["ac","b","false",""]],"d":[],"ocb":33,"pid":1097751,"prio":10,"np":false,"ri":129,"rt":1797067234.726}
+
+id: 130
+data: {"v":1,"src":"noname","seq":130,"t":1797067233.632,"k":"j","rec":1,"bytes":139,"size":3911,"records":36,"gen":0,"dseq":36,"ri":130,"rt":1797067234.729}
+
+id: 131
+data: {"v":1,"src":"noname","seq":131,"t":1797067233.633,"k":"close","ocb":33,"ri":131,"rt":1797067234.729}
+
+id: 132
+data: {"v":1,"src":"noname","seq":132,"t":1797067233.633,"k":"open","ocb":34,"pid":1097751,"tid":1,"prio":10,"p":"/pps/demo/hvac/zone2","kind":"obj","mode":"full","opts":[],"f":null,"bl":262144,"grp":null,"ri":132,"rt":1797067234.73}
+
+id: 133
+data: {"v":1,"src":"noname","seq":133,"t":1797067233.634,"k":"w","p":"/pps/demo/hvac/zone2","cseq":37,"a":[["temp_c","n","18.9",""],["setpoint_c","n","17.0",""]],"d":[],"ocb":34,"pid":1097751,"prio":10,"np":false,"ri":133,"rt":1797067234.73}
+
+id: 134
+data: {"v":1,"src":"noname","seq":134,"t":1797067233.634,"k":"close","ocb":34,"ri":134,"rt":1797067234.73}
+
+id: 135
+data: {"v":1,"src":"noname","seq":135,"t":1797067233.692,"k":"j","rec":1,"bytes":93,"size":4004,"records":37,"gen":0,"dseq":37,"ri":135,"rt":1797067234.788}
+
+id: 136
+data: {"v":1,"src":"noname","seq":136,"t":1797067233.75,"k":"sync","ocbs":[[3,"idle",0],[4,"idle",0]],"ri":136,"rt":1797067234.846}
+
+id: 137
+data: {"v":1,"src":"noname","seq":137,"t":1797067234.635,"k":"open","ocb":35,"pid":1097751,"tid":1,"prio":10,"p":"/pps/demo/hvac/status","kind":"obj","mode":"full","opts":[],"f":null,"bl":262144,"grp":null,"ri":137,"rt":1797067235.73}
+
+id: 138
+data: {"v":1,"src":"noname","seq":138,"t":1797067234.637,"k":"w","p":"/pps/demo/hvac/status","cseq":38,"a":[["temp_c","n","18.0",""],["setpoint_c","n","18.0",""],["fan","n","2",""],["mode","","cool",""],["ac","b","false",""]],"d":[],"ocb":35,"pid":1097751,"prio":10,"np":false,"ri":138,"rt":1797067235.731}
+
+id: 139
+data: {"v":1,"src":"noname","seq":139,"t":1797067234.637,"k":"close","ocb":35,"ri":139,"rt":1797067235.732}
+
+id: 140
+data: {"v":1,"src":"noname","seq":140,"t":1797067234.638,"k":"open","ocb":36,"pid":1097751,"tid":1,"prio":10,"p":"/pps/demo/hvac/zone2","kind":"obj","mode":"full","opts":[],"f":null,"bl":262144,"grp":null,"ri":140,"rt":1797067235.732}
+
+id: 141
+data: {"v":1,"src":"noname","seq":141,"t":1797067234.638,"k":"w","p":"/pps/demo/hvac/zone2","cseq":39,"a":[["temp_c","n","18.7",""],["setpoint_c","n","17.0",""]],"d":[],"ocb":36,"pid":1097751,"prio":10,"np":false,"ri":141,"rt":1797067235.732}
+
+id: 142
+data: {"v":1,"src":"noname","seq":142,"t":1797067234.639,"k":"close","ocb":36,"ri":142,"rt":1797067235.733}
+
+id: 143
+data: {"v":1,"src":"noname","seq":143,"t":1797067234.642,"k":"j","rec":2,"bytes":232,"size":4236,"records":39,"gen":0,"dseq":39,"ri":143,"rt":1797067235.736}
+
+id: 144
+data: {"v":1,"src":"noname","seq":144,"t":1797067234.75,"k":"sync","ocbs":[[3,"idle",0],[4,"idle",0]],"ri":144,"rt":1797067235.844}
+
+id: 145
+data: {"v":1,"src":"noname","seq":145,"t":1797067235.64,"k":"open","ocb":37,"pid":1097751,"tid":1,"prio":10,"p":"/pps/demo/hvac/status","kind":"obj","mode":"full","opts":[],"f":null,"bl":262144,"grp":null,"ri":145,"rt":1797067236.732}
+
+id: 146
+data: {"v":1,"src":"noname","seq":146,"t":1797067235.642,"k":"w","p":"/pps/demo/hvac/status","cseq":40,"a":[["temp_c","n","18.0",""],["setpoint_c","n","18.0",""],["fan","n","2",""],["mode","","cool",""],["ac","b","false",""]],"d":[],"ocb":37,"pid":1097751,"prio":10,"np":false,"ri":146,"rt":1797067236.734}
+
+id: 147
+data: {"v":1,"src":"noname","seq":147,"t":1797067235.642,"k":"close","ocb":37,"ri":147,"rt":1797067236.735}
+
+id: 148
+data: {"v":1,"src":"noname","seq":148,"t":1797067235.642,"k":"open","ocb":38,"pid":1097751,"tid":1,"prio":10,"p":"/pps/demo/hvac/zone2","kind":"obj","mode":"full","opts":[],"f":null,"bl":262144,"grp":null,"ri":148,"rt":1797067236.735}
+
+id: 149
+data: {"v":1,"src":"noname","seq":149,"t":1797067235.643,"k":"w","p":"/pps/demo/hvac/zone2","cseq":41,"a":[["temp_c","n","18.5",""],["setpoint_c","n","17.0",""]],"d":[],"ocb":38,"pid":1097751,"prio":10,"np":false,"ri":149,"rt":1797067236.735}
+
+id: 150
+data: {"v":1,"src":"noname","seq":150,"t":1797067235.643,"k":"close","ocb":38,"ri":150,"rt":1797067236.736}
+
+id: 151
+data: {"v":1,"src":"noname","seq":151,"t":1797067235.652,"k":"j","rec":2,"bytes":232,"size":4468,"records":41,"gen":0,"dseq":41,"ri":151,"rt":1797067236.749}
+
+id: 152
+data: {"v":1,"src":"noname","seq":152,"t":1797067235.75,"k":"sync","ocbs":[[3,"idle",0],[4,"idle",0]],"ri":152,"rt":1797067236.842}
+
+id: 153
+data: {"v":1,"src":"noname","seq":153,"t":1797067236.15,"k":"close","ocb":3,"ri":153,"rt":1797067237.241}
+
+id: 154
+data: {"v":1,"src":"noname","seq":154,"t":1797067236.645,"k":"open","ocb":39,"pid":1097751,"tid":1,"prio":10,"p":"/pps/demo/hvac/status","kind":"obj","mode":"full","opts":[],"f":null,"bl":262144,"grp":null,"ri":154,"rt":1797067237.735}
+
+id: 155
+data: {"v":1,"src":"noname","seq":155,"t":1797067236.646,"k":"w","p":"/pps/demo/hvac/status","cseq":42,"a":[["temp_c","n","18.0",""],["setpoint_c","n","18.0",""],["fan","n","2",""],["mode","","cool",""],["ac","b","false",""]],"d":[],"ocb":39,"pid":1097751,"prio":10,"np":false,"ri":155,"rt":1797067237.736}
+
+id: 156
+data: {"v":1,"src":"noname","seq":156,"t":1797067236.647,"k":"close","ocb":39,"ri":156,"rt":1797067237.736}
+
+id: 157
+data: {"v":1,"src":"noname","seq":157,"t":1797067236.647,"k":"open","ocb":40,"pid":1097751,"tid":1,"prio":10,"p":"/pps/demo/hvac/zone2","kind":"obj","mode":"full","opts":[],"f":null,"bl":262144,"grp":null,"ri":157,"rt":1797067237.737}
+
+id: 158
+data: {"v":1,"src":"noname","seq":158,"t":1797067236.648,"k":"w","p":"/pps/demo/hvac/zone2","cseq":43,"a":[["temp_c","n","18.4",""],["setpoint_c","n","17.0",""]],"d":[],"ocb":40,"pid":1097751,"prio":10,"np":false,"ri":158,"rt":1797067237.738}
+
+id: 159
+data: {"v":1,"src":"noname","seq":159,"t":1797067236.648,"k":"close","ocb":40,"ri":159,"rt":1797067237.738}
+
+id: 160
+data: {"v":1,"src":"noname","seq":160,"t":1797067236.649,"k":"close","ocb":4,"ri":160,"rt":1797067237.739}
+
+id: 161
+data: {"v":1,"src":"noname","seq":161,"t":1797067236.653,"k":"j","rec":2,"bytes":232,"size":4700,"records":43,"gen":0,"dseq":43,"ri":161,"rt":1797067237.744}
+
+id: 162
+data: {"v":1,"src":"noname","seq":1,"t":1797067237.77,"k":"cp","gen":1,"snap":748,"objects":4,"dirs":3,"ms":17,"ri":162,"rt":1797067238.871}
+
+id: 163
+data: {"v":1,"src":"noname","seq":2,"t":1797067237.777,"k":"rc","boot":2,"gen":1,"replayed":43,"torn":0,"result":"ok","quarantine":null,"clean":false,"ri":163,"rt":1797067238.872}
+
+id: 164
+data: {"v":1,"src":"noname","seq":3,"t":1797067237.784,"k":"hello","ver":"0.1.0-dev","pid":1175574,"mount":"/pps","sync":"group:50","dir":"/var/stele-rec","boot":2,"limits":{"objects":4096,"depth":16,"name":255,"attrs":256,"value":32768,"write":65536,"object":65536,"mem":67108864,"backlog":262144,"backlog_max":4194304,"backlog_total":67108864,"opens":200,"ocbs":2048,"groups":256,"journal":4194304,"journal_records":65536},"ri":164,"rt":1797067238.872}
+
+id: 165
+data: {"v":1,"src":"noname","seq":4,"t":1797067237.887,"k":"obj","p":"/pps/demo/hvac/control","ver":1,"a":[["setpoint_c","n","18",""],["fan","n","2",""],["mode","","cool",""]],"q":"","np":false,"ri":165,"rt":1797067238.975}
+
+id: 166
+data: {"v":1,"src":"noname","seq":5,"t":1797067237.887,"k":"obj","p":"/pps/demo/hvac/status","ver":16,"a":[["temp_c","n","18.0",""],["setpoint_c","n","18.0",""],["fan","n","2",""],["mode","","cool",""],["ac","b","false",""]],"q":"","np":false,"ri":166,"rt":1797067238.975}
+
+id: 167
+data: {"v":1,"src":"noname","seq":6,"t":1797067237.887,"k":"obj","p":"/pps/demo/hvac/zone2","ver":16,"a":[["temp_c","n","18.4",""],["setpoint_c","n","17.0",""]],"q":"","np":false,"ri":167,"rt":1797067238.975}
+
+id: 168
+data: {"v":1,"src":"noname","seq":7,"t":1797067237.888,"k":"obj","p":"/pps/demo/media/PlayCurrent","ver":3,"a":[["title","","Quiet Harbor",""],["artist","","Stele Demo Band",""],["duration","n","214",""],["time","n","2",""]],"q":"","np":false,"ri":168,"rt":1797067238.975}
+
+id: 169
+data: {"v":1,"src":"noname","seq":8,"t":1797067238.986,"k":"sync","ocbs":[],"ri":169,"rt":1797067240.071}
+
+id: 170
+data: {"v":1,"src":"noname","seq":9,"t":1797067239.986,"k":"sync","ocbs":[],"ri":170,"rt":1797067241.069}
+
+id: 171
+data: {"v":1,"src":"noname","seq":10,"t":1797067240.744,"k":"open","ocb":1,"pid":1187863,"tid":1,"prio":10,"p":"/pps/demo/hvac/control","kind":"obj","mode":"full","opts":[],"f":null,"bl":262144,"grp":null,"ri":171,"rt":1797067241.826}
+
+id: 172
+data: {"v":1,"src":"noname","seq":11,"t":1797067240.745,"k":"close","ocb":1,"ri":172,"rt":1797067241.827}
+
+id: 173
+data: {"v":1,"src":"noname","seq":12,"t":1797067240.746,"k":"open","ocb":2,"pid":1187863,"tid":1,"prio":10,"p":"/pps/demo/hvac/control","kind":"obj","mode":"full+delta","opts":["wait","delta"],"f":null,"bl":262144,"grp":null,"ri":173,"rt":1797067241.828}
+
+id: 174
+data: {"v":1,"src":"noname","seq":13,"t":1797067240.747,"k":"open","ocb":3,"pid":1187863,"tid":1,"prio":10,"p":"/pps/demo/hvac/status","kind":"obj","mode":"full","opts":[],"f":null,"bl":262144,"grp":null,"ri":174,"rt":1797067241.828}
+
+id: 175
+data: {"v":1,"src":"noname","seq":14,"t":1797067240.749,"k":"w","p":"/pps/demo/hvac/status","cseq":44,"a":[["temp_c","n","24.0",""],["setpoint_c","n","21.0",""],["fan","n","1",""],["mode","","auto",""],["ac","b","true",""]],"d":[],"ocb":3,"pid":1187863,"prio":10,"np":false,"ri":175,"rt":1797067241.83}
+
+id: 176
+data: {"v":1,"src":"noname","seq":15,"t":1797067240.75,"k":"close","ocb":3,"ri":176,"rt":1797067241.831}
+
+id: 177
+data: {"v":1,"src":"noname","seq":16,"t":1797067240.75,"k":"open","ocb":4,"pid":1187863,"tid":1,"prio":10,"p":"/pps/demo/hvac/zone2","kind":"obj","mode":"full","opts":[],"f":null,"bl":262144,"grp":null,"ri":177,"rt":1797067241.831}
+
+id: 178
+data: {"v":1,"src":"noname","seq":17,"t":1797067240.751,"k":"w","p":"/pps/demo/hvac/zone2","cseq":45,"a":[["temp_c","n","22.0",""],["setpoint_c","n","20.0",""]],"d":[],"ocb":4,"pid":1187863,"prio":10,"np":false,"ri":178,"rt":1797067241.832}
+
+id: 179
+data: {"v":1,"src":"noname","seq":18,"t":1797067240.751,"k":"close","ocb":4,"ri":179,"rt":1797067241.832}
+
+id: 180
+data: {"v":1,"src":"noname","seq":19,"t":1797067240.753,"k":"open","ocb":5,"pid":1187863,"tid":1,"prio":10,"p":"/pps/demo/hvac/status","kind":"obj","mode":"full","opts":[],"f":null,"bl":262144,"grp":null,"ri":180,"rt":1797067241.834}
+
+id: 181
+data: {"v":1,"src":"noname","seq":20,"t":1797067240.754,"k":"w","p":"/pps/demo/hvac/status","cseq":46,"a":[["temp_c","n","23.0",""],["setpoint_c","n","18.0",""],["fan","n","2",""],["mode","","cool",""],["ac","b","true",""]],"d":[],"ocb":5,"pid":1187863,"prio":10,"np":false,"ri":181,"rt":1797067241.835}
+
+id: 182
+data: {"v":1,"src":"noname","seq":21,"t":1797067240.754,"k":"close","ocb":5,"ri":182,"rt":1797067241.835}
+
+id: 183
+data: {"v":1,"src":"noname","seq":22,"t":1797067240.754,"k":"open","ocb":6,"pid":1187863,"tid":1,"prio":10,"p":"/pps/demo/hvac/zone2","kind":"obj","mode":"full","opts":[],"f":null,"bl":262144,"grp":null,"ri":183,"rt":1797067241.835}
+
+id: 184
+data: {"v":1,"src":"noname","seq":23,"t":1797067240.755,"k":"w","p":"/pps/demo/hvac/zone2","cseq":47,"a":[["temp_c","n","21.5",""],["setpoint_c","n","17.0",""]],"d":[],"ocb":6,"pid":1187863,"prio":10,"np":false,"ri":184,"rt":1797067241.836}
+
+id: 185
+data: {"v":1,"src":"noname","seq":24,"t":1797067240.755,"k":"close","ocb":6,"ri":185,"rt":1797067241.836}
+
+id: 186
+data: {"v":1,"src":"noname","seq":25,"t":1797067240.758,"k":"j","rec":4,"bytes":462,"size":502,"records":4,"gen":1,"dseq":47,"ri":186,"rt":1797067241.839}
+
+id: 187
+data: {"v":1,"src":"noname","seq":26,"t":1797067240.989,"k":"sync","ocbs":[[2,"idle",0]],"ri":187,"rt":1797067242.07}
+
+id: 188
+data: {"v":1,"src":"noname","seq":27,"t":1797067241.756,"k":"open","ocb":7,"pid":1187863,"tid":1,"prio":10,"p":"/pps/demo/hvac/status","kind":"obj","mode":"full","opts":[],"f":null,"bl":262144,"grp":null,"ri":188,"rt":1797067242.835}
+
+id: 189
+data: {"v":1,"src":"noname","seq":28,"t":1797067241.758,"k":"w","p":"/pps/demo/hvac/status","cseq":48,"a":[["temp_c","n","22.0",""],["setpoint_c","n","18.0",""],["fan","n","2",""],["mode","","cool",""],["ac","b","true",""]],"d":[],"ocb":7,"pid":1187863,"prio":10,"np":false,"ri":189,"rt":1797067242.837}
+
+id: 190
+data: {"v":1,"src":"noname","seq":29,"t":1797067241.758,"k":"close","ocb":7,"ri":190,"rt":1797067242.837}
+
+id: 191
+data: {"v":1,"src":"noname","seq":30,"t":1797067241.758,"k":"open","ocb":8,"pid":1187863,"tid":1,"prio":10,"p":"/pps/demo/hvac/zone2","kind":"obj","mode":"full","opts":[],"f":null,"bl":262144,"grp":null,"ri":191,"rt":1797067242.837}
+
+id: 192
+data: {"v":1,"src":"noname","seq":31,"t":1797067241.759,"k":"w","p":"/pps/demo/hvac/zone2","cseq":49,"a":[["temp_c","n","21.1",""],["setpoint_c","n","17.0",""]],"d":[],"ocb":8,"pid":1187863,"prio":10,"np":false,"ri":192,"rt":1797067242.838}
+
+id: 193
+data: {"v":1,"src":"noname","seq":32,"t":1797067241.759,"k":"close","ocb":8,"ri":193,"rt":1797067242.838}
+
+id: 194
+data: {"v":1,"src":"noname","seq":33,"t":1797067241.768,"k":"j","rec":2,"bytes":231,"size":733,"records":6,"gen":1,"dseq":49,"ri":194,"rt":1797067242.847}
+
+id: 195
+data: {"v":1,"src":"noname","seq":34,"t":1797067241.986,"k":"sync","ocbs":[[2,"idle",0]],"ri":195,"rt":1797067243.064}
+
+id: 196
+data: {"v":1,"src":"noname","seq":35,"t":1797067242.761,"k":"open","ocb":9,"pid":1187863,"tid":1,"prio":10,"p":"/pps/demo/hvac/status","kind":"obj","mode":"full","opts":[],"f":null,"bl":262144,"grp":null,"ri":196,"rt":1797067243.838}
+
+id: 197
+data: {"v":1,"src":"noname","seq":36,"t":1797067242.762,"k":"w","p":"/pps/demo/hvac/status","cseq":50,"a":[["temp_c","n","21.0",""],["setpoint_c","n","18.0",""],["fan","n","2",""],["mode","","cool",""],["ac","b","true",""]],"d":[],"ocb":9,"pid":1187863,"prio":10,"np":false,"ri":197,"rt":1797067243.839}
+
+id: 198
+data: {"v":1,"src":"noname","seq":37,"t":1797067242.763,"k":"close","ocb":9,"ri":198,"rt":1797067243.839}
+
+id: 199
+data: {"v":1,"src":"noname","seq":38,"t":1797067242.763,"k":"open","ocb":10,"pid":1187863,"tid":1,"prio":10,"p":"/pps/demo/hvac/zone2","kind":"obj","mode":"full","opts":[],"f":null,"bl":262144,"grp":null,"ri":199,"rt":1797067243.84}
+
+id: 200
+data: {"v":1,"src":"noname","seq":39,"t":1797067242.764,"k":"w","p":"/pps/demo/hvac/zone2","cseq":51,"a":[["temp_c","n","20.6",""],["setpoint_c","n","17.0",""]],"d":[],"ocb":10,"pid":1187863,"prio":10,"np":false,"ri":200,"rt":1797067243.841}
+
+id: 201
+data: {"v":1,"src":"noname","seq":40,"t":1797067242.764,"k":"close","ocb":10,"ri":201,"rt":1797067243.841}
+
+id: 202
+data: {"v":1,"src":"noname","seq":41,"t":1797067242.767,"k":"j","rec":2,"bytes":231,"size":964,"records":8,"gen":1,"dseq":51,"ri":202,"rt":1797067243.844}
+
+id: 203
+data: {"v":1,"src":"noname","seq":42,"t":1797067242.986,"k":"sync","ocbs":[[2,"idle",0]],"ri":203,"rt":1797067244.063}
+
+id: 204
+data: {"v":1,"src":"noname","seq":43,"t":1797067243.765,"k":"open","ocb":11,"pid":1187863,"tid":1,"prio":10,"p":"/pps/demo/hvac/status","kind":"obj","mode":"full","opts":[],"f":null,"bl":262144,"grp":null,"ri":204,"rt":1797067244.841}
+
+id: 205
+data: {"v":1,"src":"noname","seq":44,"t":1797067243.767,"k":"w","p":"/pps/demo/hvac/status","cseq":52,"a":[["temp_c","n","20.0",""],["setpoint_c","n","18.0",""],["fan","n","2",""],["mode","","cool",""],["ac","b","true",""]],"d":[],"ocb":11,"pid":1187863,"prio":10,"np":false,"ri":205,"rt":1797067244.842}
+
+id: 206
+data: {"v":1,"src":"noname","seq":45,"t":1797067243.767,"k":"close","ocb":11,"ri":206,"rt":1797067244.842}
+
+id: 207
+data: {"v":1,"src":"noname","seq":46,"t":1797067243.767,"k":"open","ocb":12,"pid":1187863,"tid":1,"prio":10,"p":"/pps/demo/hvac/zone2","kind":"obj","mode":"full","opts":[],"f":null,"bl":262144,"grp":null,"ri":207,"rt":1797067244.842}
+
+id: 208
+data: {"v":1,"src":"noname","seq":47,"t":1797067243.768,"k":"w","p":"/pps/demo/hvac/zone2","cseq":53,"a":[["temp_c","n","20.3",""],["setpoint_c","n","17.0",""]],"d":[],"ocb":12,"pid":1187863,"prio":10,"np":false,"ri":208,"rt":1797067244.843}
+
+id: 209
+data: {"v":1,"src":"noname","seq":48,"t":1797067243.769,"k":"close","ocb":12,"ri":209,"rt":1797067244.843}
+
+id: 210
+data: {"v":1,"src":"noname","seq":49,"t":1797067243.778,"k":"j","rec":2,"bytes":231,"size":1195,"records":10,"gen":1,"dseq":53,"ri":210,"rt":1797067244.852}
+
+id: 211
+data: {"v":1,"src":"noname","seq":50,"t":1797067243.986,"k":"sync","ocbs":[[2,"idle",0]],"ri":211,"rt":1797067245.06}
+
+id: 212
+data: {"v":1,"src":"noname","seq":51,"t":1797067244.771,"k":"open","ocb":13,"pid":1187863,"tid":1,"prio":10,"p":"/pps/demo/hvac/status","kind":"obj","mode":"full","opts":[],"f":null,"bl":262144,"grp":null,"ri":212,"rt":1797067245.843}
+
+id: 213
+data: {"v":1,"src":"noname","seq":52,"t":1797067244.772,"k":"w","p":"/pps/demo/hvac/status","cseq":54,"a":[["temp_c","n","19.0",""],["setpoint_c","n","18.0",""],["fan","n","2",""],["mode","","cool",""],["ac","b","true",""]],"d":[],"ocb":13,"pid":1187863,"prio":10,"np":false,"ri":213,"rt":1797067245.844}
+
+id: 214
+data: {"v":1,"src":"noname","seq":53,"t":1797067244.772,"k":"close","ocb":13,"ri":214,"rt":1797067245.844}
+
+id: 215
+data: {"v":1,"src":"noname","seq":54,"t":1797067244.773,"k":"open","ocb":14,"pid":1187863,"tid":1,"prio":10,"p":"/pps/demo/hvac/zone2","kind":"obj","mode":"full","opts":[],"f":null,"bl":262144,"grp":null,"ri":215,"rt":1797067245.849}
+
+id: 216
+data: {"v":1,"src":"noname","seq":55,"t":1797067244.773,"k":"w","p":"/pps/demo/hvac/zone2","cseq":55,"a":[["temp_c","n","20.0",""],["setpoint_c","n","17.0",""]],"d":[],"ocb":14,"pid":1187863,"prio":10,"np":false,"ri":216,"rt":1797067245.849}
+
+id: 217
+data: {"v":1,"src":"noname","seq":56,"t":1797067244.773,"k":"close","ocb":14,"ri":217,"rt":1797067245.849}
+
+id: 218
+data: {"v":1,"src":"noname","seq":57,"t":1797067244.774,"k":"close","ocb":2,"ri":218,"rt":1797067245.849}
+
+id: 219
+data: {"v":1,"src":"noname","seq":58,"t":1797067244.777,"k":"j","rec":2,"bytes":231,"size":1426,"records":12,"gen":1,"dseq":55,"ri":219,"rt":1797067245.85}
+
+id: 220
+data: {"v":1,"src":"noname","seq":59,"t":1797067244.986,"k":"sync","ocbs":[],"ri":220,"rt":1797067246.058}
+
+id: 221
+data: {"v":1,"src":"noname","seq":60,"t":1797067245.986,"k":"sync","ocbs":[],"ri":221,"rt":1797067247.056}
+
+id: 222
+data: {"v":1,"src":"noname","seq":61,"t":1797067246.986,"k":"sync","ocbs":[],"ri":222,"rt":1797067248.054}
+
+id: 223
+data: {"v":1,"src":"noname","seq":62,"t":1797067247.789,"k":"cp","gen":2,"snap":747,"objects":4,"dirs":3,"ms":22,"ri":223,"rt":1797067248.855}
+

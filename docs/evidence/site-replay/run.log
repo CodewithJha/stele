@@ -1,0 +1,10 @@
+# console output of the session script, as printed by ssh (first attempt used /pps-ev and the demos could not open /pps/demo; its output is not kept)
+# Sat Dec 12 09:20:20 UTC 2026 QNX 8.0.0 x86pc
+killing steled
+done
+# tail of /tmp/panel.out on the guest
+temp_c:n:18.0
+setpoint_c:n:18.0
+fan:n:2
+mode::cool
+ac:b:false

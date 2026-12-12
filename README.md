@@ -14,7 +14,7 @@
 [![License](https://img.shields.io/badge/license-Apache--2.0-c9b38a?style=flat-square&labelColor=1d2125)](LICENSE)
 [![QNX](https://img.shields.io/badge/QNX-8.0%20(QEMU%20x86__64)-c9b38a?style=flat-square&labelColor=1d2125)](docs/BUILDING.md)
 [![Language](https://img.shields.io/badge/core-C11-c9b38a?style=flat-square&labelColor=1d2125)](src/)
-[![Guest conformance](https://img.shields.io/badge/QNX%20guest%20conformance-85%20of%2085-c9b38a?style=flat-square&labelColor=1d2125)](docs/evidence/target/conformance-opens.tap)
+[![Guest conformance](https://img.shields.io/badge/QNX%20guest%20conformance-87%20of%2087-c9b38a?style=flat-square&labelColor=1d2125)](docs/evidence/target/conformance-enc-nb.tap)
 
 </div>
 
@@ -231,7 +231,7 @@ Every result below is read from a file in the repository. Nothing here compares 
 | Suite | Where it runs | Result | Evidence |
 |---|---|---|---|
 | Host unit, persistence, power-cut model, bridge, replay, simulator, inspector and scanner tests (`make test`) | Linux | 247 run, 244 pass, 0 fail, 3 skipped (2 need a QNX target, 1 needs Mosquitto) | [host-make-test.log](docs/evidence/scan/host-make-test.log); earlier counts in [docs/evidence/phaseh/](docs/evidence/phaseh/) |
-| Conformance runner (`tests/conformance/run.sh`) | QNX 8.0 guest, QEMU | 85 of 85 TAP lines pass, 0 skipped | [conformance-opens.tap](docs/evidence/target/conformance-opens.tap) |
+| Conformance runner (`tests/conformance/run.sh`) | QNX 8.0 guest, QEMU | 87 of 87 TAP lines pass, 0 skipped | [conformance-enc-nb.tap](docs/evidence/target/conformance-enc-nb.tap) |
 | Limits (T-LIM) | guest | 10 of 10 | [lim-final.tap](docs/evidence/target/lim-final.tap) |
 | Replay against a real `/pps` (T-RPL) | guest | 6 of 6 | [rpl-final.tap](docs/evidence/target/rpl-final.tap) |
 | MQTT bridge, test broker written for this project | guest | 10 of 10 | [brg-final.tap](docs/evidence/bridge/brg-final.tap) |
