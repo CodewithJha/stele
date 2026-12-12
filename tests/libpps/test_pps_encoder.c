@@ -1,4 +1,4 @@
-/* T-PPS-ENC-001 to T-PPS-ENC-014: libstelepps encoder */
+/* T-PPS-ENC-001 to T-PPS-ENC-015: libstelepps encoder */
 #include <float.h>
 #include <math.h>
 #include <stdint.h>
@@ -320,6 +320,28 @@ static void enc_014(void)
     T_END();
 }
 
+static void enc_015(void)
+{
+    pps_encoder_t e;
+    pps_decoder_t d;
+    char text[64];
+    double v = 1.0;
+    T_BEGIN("T-PPS-ENC-015", "negative zero keeps its sign through encode and decode (found by fuzz_pps)");
+    pps_encoder_initialize(&e, true);
+    CHECK_EQ(pps_encoder_add_double(&e, "z", -0.0), PPS_ENCODER_OK);
+    CHECK_STR(pps_encoder_buffer(&e), "{\"z\":-0.0}");
+    snprintf(text, sizeof text, "%s", pps_encoder_buffer(&e));
+    pps_decoder_initialize(&d, NULL);
+    CHECK_EQ(pps_decoder_parse_json_str(&d, text), PPS_DECODER_OK);
+    CHECK_EQ(pps_decoder_push(&d, NULL), PPS_DECODER_OK);
+    CHECK(!pps_decoder_is_integer(&d, "z"));
+    CHECK_EQ(pps_decoder_get_double(&d, "z", &v), PPS_DECODER_OK);
+    CHECK(v == 0.0 && signbit(v));
+    pps_decoder_cleanup(&d);
+    pps_encoder_cleanup(&e);
+    T_END();
+}
+
 int main(void)
 {
     TAP_START("pps_encoder");
@@ -337,5 +359,6 @@ int main(void)
     enc_012();
     enc_013();
     enc_014();
+    enc_015();
     return tap_finish();
 }

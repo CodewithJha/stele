@@ -1,0 +1,4 @@
+fuzz_pps (tests/fuzz/fuzz_pps.c), clang 19.1.7 libFuzzer + ASan + UBSan, host x86_64, 2026-12-12
+timed run: 300 s (log: fuzz-pps-5min.log): executions 3,581,028, crashes 0, timeouts 0, sanitizer reports 0, cov 588 ft 3470, mean 11,897 exec/s
+earlier 30 s smoke run: 1 finding (negative zero encoded as "-0", read back as integer 0; log: fuzz-pps-finding1-smoke.log), fixed in src/libpps/encoder.c, regression input tests/fuzz/regress/pps/negative-zero-not-fixpoint, test T-PPS-ENC-015
+after the fix: 30 s rerun 858,347 executions, 0 crashes; then the 300 s run above

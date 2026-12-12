@@ -1,0 +1,22 @@
+# qcc -Vgcc_ntox86_64 -x c++ -fsyntax-only (compile only), 2026-12-12T07:11:40Z
+Toolchain:  gcc	Version:  12.2.0	
+
+## plugins/platforms/qnx/qqnxnavigatorpps.cpp
+$ qcc -Vgcc_ntox86_64 -x c++ -fsyntax-only -Iinclude -I/workspace/qnx-hack/scan-targets/qtbase-5.6/src/plugins/platforms/qnx -I/workspace/qnx-hack/scan-targets/qtbase-5.6/src/corelib/kernel -I/workspace/qnx-hack/scan-targets/qtbase-5.6/src/corelib/global -I/workspace/qnx-hack/scan-targets/qtbase-5.6/src/corelib/tools -I/workspace/qnx-hack/scan-targets/qtbase-5.6/src/corelib /workspace/qnx-hack/scan-targets/qtbase-5.6/src/plugins/platforms/qnx/qqnxnavigatorpps.cpp
+In file included from /workspace/qnx-hack/scan-targets/qtbase-5.6/src/plugins/platforms/qnx/qqnxnavigatorpps.h:37,
+                 from /workspace/qnx-hack/scan-targets/qtbase-5.6/src/plugins/platforms/qnx/qqnxnavigatorpps.cpp:34:
+/workspace/qnx-hack/scan-targets/qtbase-5.6/src/plugins/platforms/qnx/qqnxabstractnavigator.h:37:10: fatal error: QObject: No such file or directory
+   37 | #include <QObject>
+      |          ^~~~~~~~~
+compilation terminated.
+exit=1
+
+## corelib/kernel/qppsobject.cpp
+$ qcc -Vgcc_ntox86_64 -x c++ -fsyntax-only -Iinclude -I/workspace/qnx-hack/scan-targets/qtbase-5.6/src/plugins/platforms/qnx -I/workspace/qnx-hack/scan-targets/qtbase-5.6/src/corelib/kernel -I/workspace/qnx-hack/scan-targets/qtbase-5.6/src/corelib/global -I/workspace/qnx-hack/scan-targets/qtbase-5.6/src/corelib/tools -I/workspace/qnx-hack/scan-targets/qtbase-5.6/src/corelib /workspace/qnx-hack/scan-targets/qtbase-5.6/src/corelib/kernel/qppsobject.cpp
+In file included from /workspace/qnx-hack/scan-targets/qtbase-5.6/src/corelib/kernel/qppsobject_p.h:48,
+                 from /workspace/qnx-hack/scan-targets/qtbase-5.6/src/corelib/kernel/qppsobject.cpp:35:
+/workspace/qnx-hack/scan-targets/qtbase-5.6/src/corelib/kernel/qppsattribute_p.h:48:10: fatal error: QList: No such file or directory
+   48 | #include <QList>
+      |          ^~~~~~~
+compilation terminated.
+exit=1

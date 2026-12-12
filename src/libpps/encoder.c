@@ -229,6 +229,9 @@ pps_encoder_error_t pps_encoder_add_double(pps_encoder_t *e, const char *name, d
         if (prec == 17 || strtod(tmp, NULL) == value)
             break;
     }
+    /* "-0" would decode as the integer 0 and lose the sign. */
+    if (strcmp(tmp, "-0") == 0)
+        strcpy(tmp, "-0.0");
     const struct lconv *lc = localeconv();
     if (lc && lc->decimal_point && lc->decimal_point[0] && lc->decimal_point[0] != '.' &&
         lc->decimal_point[1] == '\0') {

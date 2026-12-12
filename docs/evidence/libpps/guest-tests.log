@@ -1,0 +1,196 @@
+# libstelepps unit tests on QNX 8.0 x86_64 guest (QEMU TCG), 2026-12-12T07:11:45Z
+QNX noname 8.0.0 2026/10/30-09:10:05EDT x86pc x86_64
+## test_pps_encoder
+TAP version 13
+# suite: pps_encoder
+ok 1 - T-PPS-ENC-001 documented gps example encodes as PPS text
+ok 2 - T-PPS-ENC-002 each scalar type at top level
+ok 3 - T-PPS-ENC-003 arrays, including nested arrays and objects in arrays
+ok 4 - T-PPS-ENC-004 top-level array and plain-named object are json attributes; '@' names give headers
+ok 5 - T-PPS-ENC-005 strings that need escaping are written as json
+ok 6 - T-PPS-ENC-006 json mode wraps everything in one object
+# tests/libpps/test_pps_encoder.c:144: CHECK failed: strtod(b + 5, NULL) == vals[i]
+# tests/libpps/test_pps_encoder.c:144: CHECK failed: strtod(b + 5, NULL) == vals[i]
+not ok 7 - T-PPS-ENC-007 doubles read back exactly and non-finite values are refused
+ok 8 - T-PPS-ENC-008 buffer is NULL until every object and array is closed
+ok 9 - T-PPS-ENC-009 bad nesting is reported and sticky until reset
+ok 10 - T-PPS-ENC-010 name rules: required in objects, forbidden in arrays
+ok 11 - T-PPS-ENC-011 add_json normalises valid json and refuses invalid json
+ok 12 - T-PPS-ENC-012 add_from_decoder copies a node and leaves the decoder unmoved
+ok 13 - T-PPS-ENC-013 reset reuses the buffer, cleanup is safe twice, big output grows
+ok 14 - T-PPS-ENC-014 long string value is kept whole
+ok 15 - T-PPS-ENC-015 negative zero keeps its sign through encode and decode (found by fuzz_pps)
+1..15
+# tests 15 pass 14 fail 1 skip 0
+exit=1
+## test_pps_decoder
+TAP version 13
+# suite: pps_decoder
+ok 1 - T-PPS-DEC-001 documented gps example decodes in any attribute order
+ok 2 - T-PPS-DEC-002 each attribute encoding gives the right type and value
+ok 3 - T-PPS-DEC-003 numeric conversions and their failure codes
+ok 4 - T-PPS-DEC-004 wrong type, missing and deleted attributes give the documented codes
+ok 5 - T-PPS-DEC-005 array walk: unnamed gets advance, nested containers, pop moves past
+ok 6 - T-PPS-DEC-006 length, name, next and goto_index in an object
+ok 7 - T-PPS-DEC-007 several objects: pop moves to the next one
+ok 8 - T-PPS-DEC-008 pop at the root fails with POP_AT_ROOT and records it
+ok 9 - T-PPS-DEC-009 object change prefixes set flags and types
+ok 10 - T-PPS-DEC-010 CRLF, blank lines and a missing final newline
+ok 11 - T-PPS-DEC-011 malformed PPS text fails with PARSE_ERROR and leaves an empty tree
+ok 12 - T-PPS-DEC-012 parse_json_str: the value is the single root element
+ok 13 - T-PPS-DEC-013 json nesting limit: deep input fails cleanly
+ok 14 - T-PPS-DEC-014 a decoder is reusable; a failed parse does not keep old data
+ok 15 - T-PPS-DEC-015 dump_tree prints one line per node
+ok 16 - T-PPS-DEC-016 many attributes and a long value
+1..16
+# tests 16 pass 16 fail 0 skip 0
+exit=0
+## test_pps_qt
+TAP version 13
+# suite: pps_qt_patterns
+ok 1 - T-PPS-QT-001 generic attribute walk by type, as QPpsObject does
+ok 2 - T-PPS-QT-002 encode every QVariant-like kind, decode the result
+ok 3 - T-PPS-QT-003 heap encoder: msg/dat control message, reset and reuse
+ok 4 - T-PPS-QT-004 control reply: strings by name, then iterate dat with name()/type()/next()
+ok 5 - T-PPS-QT-005 loop get_string(NULL) over named arrays with pop between
+ok 6 - T-PPS-QT-006 control message with a json dat attribute and an array url list
+ok 7 - T-PPS-QT-007 locale read: initialize(NULL), parse, push(0), get_string, get_int
+1..7
+# tests 7 pass 7 fail 0 skip 0
+exit=0
+## test_pps_roundtrip
+TAP version 13
+# suite: pps_roundtrip
+# seed 2: mismatch
+#  want {"attr0":993934226489344,"attr1":true,"attr2":-463746.44009272818,"attr3":[],"attr4":1369609948102656}
+#  got  {"attr0":993934226489344,"attr1":true,"attr2":-463746.4400927281,"attr3":[],"attr4":1369609948102656}
+# seed 19: mismatch
+#  want {"attr0":362648.67069302098,"attr1":[],"attr2":"Xa;c\t]- é-\t{\u001f;\n\\.]\u0001 1\"bX]%[\"Z9-","attr3":null,"attr4":null,"attr5":151102316085248}
+#  got  {"attr0":362648.6706930209,"attr1":[],"attr2":"Xa;c\t]- é-\t{\u001f;\n\\.]\u0001 1\"bX]%[\"Z9-","attr3":null,"attr4":null,"attr5":151102316085248}
+# seed 43: mismatch
+#  want {"attr0":431539.42618350417,"attr1":503555,"attr2":"ba|@]0*\n[}Y[Xc#,{\u001fX\u007f-\\{\r{.b-c\r\récb","attr3":-189387.97938018545,"attr4":false,"attr5":"\u001f;*\n\n\"|-0\n } +,;}\rY\u001f{ 1,:\r\u007f\\\r\r\u0001\n{0{X%]a"}
+#  got  {"attr0":431539.4261835041,"attr1":503555,"attr2":"ba|@]0*\n[}Y[Xc#,{\u001fX\u007f-\\{\r{.b-c\r\récb","attr3":-189387.97938018542,"attr4":false,"attr5":"\u001f;*\n\n\"|-0\n } +,;}\rY\u001f{ 1,:\r\u007f\\\r\r\u0001\n{0{X%]a"}
+# seed 51: mismatch
+#  want {"attr0":105148.26171303075,"attr1":{"k0_41":[true,"\",,\"\"c9\t 0b-{[}:\r{-{@\u00011\nZé\"a#9-Y0\\",190175.64189848705],"k1_16":"a-\"*}0%{\néZ\u007f19b\u0001c\"€:/][\u007f;\u001fY9|\u007f\\é","k2_85":[],"k3_37":{"k0_32":"@#X}\u0001*1 ;@a\\0 0;}}*9a\r{\n;##Y:a#  .\u001f\"#\"@}\r\nZ\t0|{-c\"c,/}\u007f%*ZZ","k1_34":null,"k2_79":"\\\\[#:]\u0001]\r%\\\\\né\u001f[[\u0001\u007f]*\u007f+\r\\\u001fXZ[c91€X:}é/","k3_13":-55.477672035139094}},"attr2":-651437}
+#  got  {"attr0":105148.26171303075,"attr1":{"k0_41":[true,"\",,\"\"c9\t 0b-{[}:\r{-{@\u00011\nZé\"a#9-Y0\\",190175.641898487],"k1_16":"a-\"*}0%{\néZ\u007f19b\u0001c\"€:/][\u007f;\u001fY9|\u007f\\é","k2_85":[],"k3_37":{"k0_32":"@#X}\u0001*1 ;@a\\0 0;}}*9a\r{\n;##Y:a#  .\u001f\"#\"@}\r\nZ\t0|{-c\"c,/}\u007f%*ZZ","k1_34":null,"k2_79":"\\\\[#:]\u0001]\r%\\\\\né\u001f[[\u0001\u007f]*\u007f+\r\\\u001fXZ[c91€X:}é/","k3_13":-55.4776720351391}},"attr2":-651437}
+# seed 53: mismatch
+#  want {"attr0":null,"attr1":-766525,"attr2":{"k0_38":338262993403904,"k1_49":null,"k2_15":-13222.996461688628,"k3_17":1267233180352512},"attr3":"*X;a€-\u0001}{\"\r\nb\u001f{\r\u007f#b/-@|+:[Za\n-*\n+]#9Z0/*\t\\\n\u007f\r\u0001{Y}","attr4":false,"attr5":-280565,"attr6":-328703.00719863345,"attr7":[false,{},-296620,822963273203712]}
+#  got  {"attr0":null,"attr1":-766525,"attr2":{"k0_38":338262993403904,"k1_49":null,"k2_15":-13222.996461688628,"k3_17":1267233180352512},"attr3":"*X;a€-\u0001}{\"\r\nb\u001f{\r\u007f#b/-@|+:[Za\n-*\n+]#9Z0/*\t\\\n\u007f\r\u0001{Y}","attr4":false,"attr5":-280565,"attr6":-328703.0071986334,"attr7":[false,{},-296620,822963273203712]}
+# seed 60: mismatch
+#  want {"attr0":"\u007f[-|\u001f;:%€é9b\\\r,,, , }]b:\\\u007f@a \r\u0001:\u001f\"{€","attr1":null,"attr2":"0ab\t@@X1#,%@0+a*\u0001}X€|€","attr3":null,"attr4":237225,"attr5":[-119601.99987798926,[1060019480035328,{"k0_62":null},-281875560005632],null],"attr6":"a\u007f+Z\\XX#[\r\u0001:\n€[;\u007f"}
+#  got  {"attr0":"\u007f[-|\u001f;:%€é9b\\\r,,, , }]b:\\\u007f@a \r\u0001:\u001f\"{€","attr1":null,"attr2":"0ab\t@@X1#,%@0+a*\u0001}X€|€","attr3":null,"attr4":237225,"attr5":[-119601.99987798925,[1060019480035328,{"k0_62":null},-281875560005632],null],"attr6":"a\u007f+Z\\XX#[\r\u0001:\n€[;\u007f"}
+# seed 80: mismatch
+#  want {"attr0":528102,"attr1":166395.13726207905,"attr2":[],"attr3":{"k0_82":-778982,"k1_97":223347.95619814543,"k2_31":399148}}
+#  got  {"attr0":528102,"attr1":166395.137262079,"attr2":[],"attr3":{"k0_82":-778982,"k1_97":223347.95619814543,"k2_31":399148}}
+# seed 81: mismatch
+#  want {"attr0":-357484252364800,"attr1":null,"attr2":{"k0_11":{"k0_89":null,"k1_38":307080.80636896048},"k1_39":179024513990656,"k2_66":-259571.07747681797}}
+#  got  {"attr0":-357484252364800,"attr1":null,"attr2":{"k0_11":{"k0_89":null,"k1_38":307080.80636896048},"k1_39":179024513990656,"k2_66":-259571.07747681794}}
+# seed 82: mismatch
+#  want {"attr0":-242561.28343094193}
+#  got  {"attr0":-242561.2834309419}
+# seed 90: mismatch
+#  want {"attr0":479111.8019765739,"attr1":null,"attr2":[false,null,10438.600414836506,-99435.5713762811],"attr3":{"k0_94":{"k0_71":[true,1032032174997504,949568,-904937],"k1_91":"a1://-\nZ\u001f{.#c\nXX\".b+Zbc1}}\u001fcb[Y,|-Z#:\u001f\u001fZ1\r|,é€Y19\u001f\"c","k2_41":-115215.89934114202,"k3_42":-891055},"k1_17":[]},"attr4":{"k0_20":"[*c{\u007fa\r:}","k1_15":-301306.8041727672,"k2_26":1609179731066880},"attr5":{}}
+#  got  {"attr0":479111.8019765739,"attr1":null,"attr2":[false,null,10438.600414836506,-99435.5713762811],"attr3":{"k0_94":{"k0_71":[true,1032032174997504,949568,-904937],"k1_91":"a1://-\nZ\u001f{.#c\nXX\".b+Zbc1}}\u001fcb[Y,|-Z#:\u001f\u001fZ1\r|,é€Y19\u001f\"c","k2_41":-115215.899341142,"k3_42":-891055},"k1_17":[]},"attr4":{"k0_20":"[*c{\u007fa\r:}","k1_15":-301306.8041727672,"k2_26":1609179731066880},"attr5":{}}
+# seed 102: mismatch
+#  want {"attr0":{"k0_78":"\n.0:+a%-b/€10Y0{0/\"\u0001\u007f\u007f\\ Z]é|+a/|b\r\\|9;\rb\"1\u001f%c0."},"attr1":"#[}cé\r+], 9,a\\}\n ","attr2":{"k0_52":-426260.07698877499,"k1_78":-21525342191616,"k2_83":"X}\u007f@€0{:[9c1,[ b@\nY*é0#9c%+;\":-|-X@%%@1\n,*,."},"attr3":true,"attr4":-280801.51378721325,"attr5":442868}
+#  got  {"attr0":{"k0_78":"\n.0:+a%-b/€10Y0{0/\"\u0001\u007f\u007f\\ Z]é|+a/|b\r\\|9;\rb\"1\u001f%c0."},"attr1":"#[}cé\r+], 9,a\\}\n ","attr2":{"k0_52":-426260.0769887749,"k1_78":-21525342191616,"k2_83":"X}\u007f@€0{:[9c1,[ b@\nY*é0#9c%+;\":-|-X@%%@1\n,*,."},"attr3":true,"attr4":-280801.51378721325,"attr5":442868}
+# seed 107: mismatch
+#  want {"attr0":"","attr1":416238.39738897025,"attr2":{"k0_17":1454339996516352,"k1_70":"b-0}@é1#0+9,\u001f\t\r+;\u0001,\n #+€[X\n\u007f* \\X]/c9{\\\u0001;+%\t","k2_17":"a:Y\n,Y|]#@.{}€@\u001f9éa\t#\\;#%a:*a]cb|\u0001c","k3_19":[{},1103061485355008,null]},"attr3":".:X:€Y","attr4":{"k0_76":null,"k1_5":{},"k2_94":null,"k3_53":false},"attr5":312510.39543679846,"attr6":514383.6731332357}
+#  got  {"attr0":"","attr1":416238.3973889702,"attr2":{"k0_17":1454339996516352,"k1_70":"b-0}@é1#0+9,\u001f\t\r+;\u0001,\n #+€[X\n\u007f* \\X]/c9{\\\u0001;+%\t","k2_17":"a:Y\n,Y|]#@.{}€@\u001f9éa\t#\\;#%a:*a]cb|\u0001c","k3_19":[{},1103061485355008,null]},"attr3":".:X:€Y","attr4":{"k0_76":null,"k1_5":{},"k2_94":null,"k3_53":false},"attr5":312510.39543679846,"attr6":514383.6731332357}
+# seed 108: mismatch
+#  want {"attr0":null,"attr1":true,"attr2":-433399.94228892145,"attr3":-155108,"attr4":895583843778560,"attr5":1207305740746752}
+#  got  {"attr0":null,"attr1":true,"attr2":-433399.9422889214,"attr3":-155108,"attr4":895583843778560,"attr5":1207305740746752}
+# seed 114: mismatch
+#  want {"attr0":-500061.69143484626,"attr1":false,"attr2":{"k0_6":"*0\u0001\\.Z\u001fa\u001f[%\"b"},"attr3":null,"attr4":true,"attr5":369856.9420449}
+#  got  {"attr0":-500061.6914348462,"attr1":false,"attr2":{"k0_6":"*0\u0001\\.Z\u001fa\u001f[%\"b"},"attr3":null,"attr4":true,"attr5":369856.9420449}
+# seed 119: mismatch
+#  want {"attr0":false,"attr1":-540436,"attr2":{"k0_40":[{"k0_34":-926413,"k1_44":-405112979718144,"k2_80":null,"k3_26":null}],"k1_10":1419455391334400},"attr3":218442.04404587604,"attr4":255004.9498535871,"attr5":false,"attr6":{"k0_4":true,"k1_63":379239,"k2_27":893435427946496}}
+#  got  {"attr0":false,"attr1":-540436,"attr2":{"k0_40":[{"k0_34":-926413,"k1_44":-405112979718144,"k2_80":null,"k3_26":null}],"k1_10":1419455391334400},"attr3":218442.044045876,"attr4":255004.9498535871,"attr5":false,"attr6":{"k0_4":true,"k1_63":379239,"k2_27":893435427946496}}
+# seed 122: mismatch
+#  want {"attr0":221611.39299658369,"attr1":[{},{"k0_68":-159193.48938506588,"k1_48":true,"k2_19":1379034731642880,"k3_88":1536929397997568},{"k0_18":[true],"k1_36":false,"k2_25":709731,"k3_88":{"k0_90":-395668,"k1_41":"%0Z\u001f |-11#é\\]éY0]","k2_79":455926,"k3_92":"\"c@"}}],"attr2":null}
+#  got  {"attr0":221611.39299658366,"attr1":[{},{"k0_68":-159193.48938506588,"k1_48":true,"k2_19":1379034731642880,"k3_88":1536929397997568},{"k0_18":[true],"k1_36":false,"k2_25":709731,"k3_88":{"k0_90":-395668,"k1_41":"%0Z\u001f |-11#é\\]éY0]","k2_79":455926,"k3_92":"\"c@"}}],"attr2":null}
+# seed 127: mismatch
+#  want {"attr0":false,"attr1":{"k0_87":null,"k1_57":false,"k2_75":[[true,-1810.1091996095656]]},"attr2":197830.49402147389,"attr3":-166218167222272}
+#  got  {"attr0":false,"attr1":{"k0_87":null,"k1_57":false,"k2_75":[[true,-1810.1091996095656]]},"attr2":197830.49402147386,"attr3":-166218167222272}
+# seed 130: mismatch
+#  want {"attr0":-104779.7714738897,"attr1":"\nY Za%\u0001a9/*0#;-+*]#]#:#%.,;1\u001f+€","attr2":333446.03428501706,"attr3":[],"attr4":{"k0_90":"/\u001fé;]/éé\"*[\taZ]ZéX\r*\t\t]\u0001\u001f\t}Z|[]€\u007fX+YY.a","k1_49":"-|\nYYc\u0001X+,-/|%c\u007f+/,€#\"+é+aY, Z-|1\"\nb€€X+]X €;Y\u0001\u007f"},"attr5":201710.268545632,"attr6":[[],{"k0_5":91426469707776},-21635],"attr7":{"k0_6":"\"a1é{}] }\\@c\"{b%\u001f\n\u007fX ;*,\\\n a\u007féa0@X{+\nc|X|\u0001+\u001f€*.}#,\t/-","k1_24":{"k0_15":null,"k1_89":{"k0_42":-74797555908608,"k1_92":"Zb\t\"9\u001fc\u001f;.\\a%.\u0001@- *-bbcX}é+[\u0001 #%9%;\"%9:c1}1#a|\n*ac\u00010\r€ "}},"k2_82":-50680}}
+#  got  {"attr0":-104779.7714738897,"attr1":"\nY Za%\u0001a9/*0#;-+*]#]#:#%.,;1\u001f+€","attr2":333446.034285017,"attr3":[],"attr4":{"k0_90":"/\u001fé;]/éé\"*[\taZ]ZéX\r*\t\t]\u0001\u001f\t}Z|[]€\u007fX+YY.a","k1_49":"-|\nYYc\u0001X+,-/|%c\u007f+/,€#\"+é+aY, Z-|1\"\nb€€X+]X €;Y\u0001\u007f"},"attr5":201710.268545632,"attr6":[[],{"k0_5":91426469707776},-21635],"attr7":{"k0_6":"\"a1é{}] }\\@c\"{b%\u001f\n\u007fX ;*,\\\n a\u007féa0@X{+\nc|X|\u0001+\u001f€*.}#,\t/-","k1_24":{"k0_15":null,"k1_89":{"k0_42":-74797555908608,"k1_92":"Zb\t\"9\u001fc\u001f;.\\a%.\u0001@- *-bbcX}é+[\u0001 #%9%;\"%9:c1}1#a|\n*ac\u00010\r€ "}},"k2_82":-50680}}
+# seed 142: mismatch
+#  want {"attr0":{"k0_78":505992.7927037579,"k1_44":{"k0_53":-345144.0662518301,"k1_28":{},"k2_96":[],"k3_30":-356521.43570034165},"k2_58":{"k0_47":{},"k1_97":-47362.3219863348,"k2_45":"\t% @\u0001{Y@€b@#;€|;1Y,Z\nb[#%#é\\|}|/{/9|*Z@++00é:\r\u007f\u007f\"\u0001","k3_45":true},"k3_80":867255784046592},"attr1":{"k0_9":{},"k1_17":-474032},"attr2":-387543.45229380188,"attr3":-707114,"attr4":762544794894336,"attr5":{"k0_16":-444388},"attr6":1570414413217792,"attr7":{}}
+#  got  {"attr0":{"k0_78":505992.7927037579,"k1_44":{"k0_53":-345144.0662518301,"k1_28":{},"k2_96":[],"k3_30":-356521.4357003416},"k2_58":{"k0_47":{},"k1_97":-47362.3219863348,"k2_45":"\t% @\u0001{Y@€b@#;€|;1Y,Z\nb[#%#é\\|}|/{/9|*Z@++00é:\r\u007f\u007f\"\u0001","k3_45":true},"k3_80":867255784046592},"attr1":{"k0_9":{},"k1_17":-474032},"attr2":-387543.45229380188,"attr3":-707114,"attr4":762544794894336,"attr5":{"k0_16":-444388},"attr6":1570414413217792,"attr7":{}}
+# seed 145: mismatch
+#  want {"attr0":1341067634933760,"attr1":{"k0_8":{"k0_94":399206.01183504146,"k1_96":1598909671538688,"k2_53":-202326.34834065399,"k3_62":[]},"k1_0":332303.01915568567,"k2_92":true,"k3_49":1658978400468992},"attr2":null,"attr3":null}
+#  got  {"attr0":1341067634933760,"attr1":{"k0_8":{"k0_94":399206.0118350414,"k1_96":1598909671538688,"k2_53":-202326.34834065399,"k3_62":[]},"k1_0":332303.01915568567,"k2_92":true,"k3_49":1658978400468992},"attr2":null,"attr3":null}
+# seed 152: mismatch
+#  want {"attr0":263840,"attr1":"+1|é+\"\u001f@b\nc-\u001f9- [-\u001f/;","attr2":["",[],-518612.76805758907,{"k0_24":-407892.693875061,"k1_27":"b|9€;9\n:Z\t;[Y/\"\t\\:*\t*b,é\n}9\n;}","k2_48":{"k0_64":24349.49450951684,"k1_32":-508905,"k2_40":418247.1206686188}}]}
+#  got  {"attr0":263840,"attr1":"+1|é+\"\u001f@b\nc-\u001f9- [-\u001f/;","attr2":["",[],-518612.768057589,{"k0_24":-407892.693875061,"k1_27":"b|9€;9\n:Z\t;[Y/\"\t\\:*\t*b,é\n}9\n;}","k2_48":{"k0_64":24349.49450951684,"k1_32":-508905,"k2_40":418247.1206686188}}]}
+# seed 156: mismatch
+#  want {"attr0":null,"attr1":[-216913.52257198634],"attr2":false,"attr3":1096886239887360,"attr4":"\u0001-\r]]/-99%b@\tY|\u001f\u001f[bYY9%\u007f[#[% "}
+#  got  {"attr0":null,"attr1":[-216913.5225719863],"attr2":false,"attr3":1096886239887360,"attr4":"\u0001-\r]]/-99%b@\tY|\u001f\u001f[bYY9%\u007f[#[% "}
+# seed 165: mismatch
+#  want {"attr0":[176594.8444363104,189781,[null,false,-813145,133575.19973157637],-414309.68850658857]}
+#  got  {"attr0":[176594.8444363104,189781,[null,false,-813145,133575.19973157634],-414309.6885065885]}
+# seed 178: mismatch
+#  want {"attr0":33001.74048316252,"attr1":986138270498816,"attr2":-885805,"attr3":-947480,"attr4":-205984.94082479257,"attr5":285906.4120302587,"attr6":-296.5269643728648,"attr7":1073601250852864}
+#  got  {"attr0":33001.74048316252,"attr1":986138270498816,"attr2":-885805,"attr3":-947480,"attr4":-205984.94082479255,"attr5":285906.4120302587,"attr6":-296.5269643728648,"attr7":1073601250852864}
+# seed 185: mismatch
+#  want {"attr0":713812704493568,"attr1":{"k0_65":-309471.84565641778,"k1_95":["+"],"k2_58":[-495278.413738409,770277,-707931]},"attr2":null,"attr3":388859.3910444119,"attr4":false,"attr5":134726}
+#  got  {"attr0":713812704493568,"attr1":{"k0_65":-309471.8456564177,"k1_95":["+"],"k2_58":[-495278.413738409,770277,-707931]},"attr2":null,"attr3":388859.3910444119,"attr4":false,"attr5":134726}
+# seed 194: mismatch
+#  want {"attr0":428283.66044411907,"attr1":{"k0_49":true,"k1_69":true,"k2_97":{"k0_31":["9a\t\ncé#€",869907873923072,".}Xc"]}}}
+#  got  {"attr0":428283.660444119,"attr1":{"k0_49":true,"k1_69":true,"k2_97":{"k0_31":["9a\t\ncé#€",869907873923072,".}Xc"]}}}
+# seed 196: mismatch
+#  want {"attr0":null,"attr1":-283950,"attr2":1086680146640896,"attr3":null,"attr4":431386848657408,"attr5":[null,-174067.2902635432,382527.35492923378],"attr6":[{"k0_3":{"k0_4":728409,"k1_73":-944198,"k2_75":-287963.94228892145}}]}
+#  got  {"attr0":null,"attr1":-283950,"attr2":1086680146640896,"attr3":null,"attr4":431386848657408,"attr5":[null,-174067.2902635432,382527.3549292337],"attr6":[{"k0_3":{"k0_4":728409,"k1_73":-944198,"k2_75":-287963.94228892145}}]}
+# seed 213: mismatch
+#  want {"attr0":[-597246,-74674981568512],"attr1":":+X{ b€*}9\t\\:|\r|#X\r\u001f,,.  9}0,Z\u0001[\n","attr2":null,"attr3":-679281,"attr4":90352.990849194728,"attr5":true,"attr6":null,"attr7":"\\%}X|][[ 0-\tc9\u0001\"\u0001} 1@/ cX/\"\u0001c aZ/ .\t*["}
+#  got  {"attr0":[-597246,-74674981568512],"attr1":":+X{ b€*}9\t\\:|\r|#X\r\u001f,,.  9}0,Z\u0001[\n","attr2":null,"attr3":-679281,"attr4":90352.99084919471,"attr5":true,"attr6":null,"attr7":"\\%}X|][[ 0-\tc9\u0001\"\u0001} 1@/ cX/\"\u0001c aZ/ .\t*["}
+# seed 218: mismatch
+#  want {"attr0":497174.41691068816,"attr1":-200834714435584}
+#  got  {"attr0":497174.4169106881,"attr1":-200834714435584}
+# seed 235: mismatch
+#  want {"attr0":",\n|Y+-YY0%Z%X","attr1":-439697.79685212299,"attr2":" @/\u0001\"]0\"#"}
+#  got  {"attr0":",\n|Y+-YY0%Z%X","attr1":-439697.7968521229,"attr2":" @/\u0001\"]0\"#"}
+# seed 237: mismatch
+#  want {"attr0":["\r;+\u007f}]-\u00011|]€0#0a]+\u001f/",".c\n\t-}Zc}X,],\u007f€\u0001cb]|;|X-]1é%[00\"@\n*9ac[€{9\\c/Yc"],"attr1":-379233361723392,"attr2":{"k0_63":{"k0_6":{"k0_61":"\n\\Y[","k1_38":null},"k1_20":[668217,null,"{\nY\\\t\"",-225885]},"k1_86":241029.77074182528,"k2_27":null},"attr3":566395619246080,"attr4":-392344,"attr5":{"k0_10":[],"k1_17":true,"k2_39":"é] .cZéé*\u007f,.|-\\Y*X{\\]Z\u00010/Z\u0001,c[\u001f]é]\u001f\r@#\t\"aaY[X%\"\tZ0\t.","k3_72":{"k0_50":"%é,a:.X9X;\u007f,\"Zba-\"Yb\u001f\r%c#@0","k1_32":{"k0_78":-260018,"k1_41":false,"k2_42":321551.93179599807,"k3_14":false},"k2_24":-400629.5381893606,"k3_8":394928644423680}},"attr6":-645055,"attr7":false}
+#  got  {"attr0":["\r;+\u007f}]-\u00011|]€0#0a]+\u001f/",".c\n\t-}Zc}X,],\u007f€\u0001cb]|;|X-]1é%[00\"@\n*9ac[€{9\\c/Yc"],"attr1":-379233361723392,"attr2":{"k0_63":{"k0_6":{"k0_61":"\n\\Y[","k1_38":null},"k1_20":[668217,null,"{\nY\\\t\"",-225885]},"k1_86":241029.77074182525,"k2_27":null},"attr3":566395619246080,"attr4":-392344,"attr5":{"k0_10":[],"k1_17":true,"k2_39":"é] .cZéé*\u007f,.|-\\Y*X{\\]Z\u00010/Z\u0001,c[\u001f]é]\u001f\r@#\t\"aaY[X%\"\tZ0\t.","k3_72":{"k0_50":"%é,a:.X9X;\u007f,\"Zba-\"Yb\u001f\r%c#@0","k1_32":{"k0_78":-260018,"k1_41":false,"k2_42":321551.93179599807,"k3_14":false},"k2_24":-400629.5381893606,"k3_8":394928644423680}},"attr6":-645055,"attr7":false}
+# seed 244: mismatch
+#  want {"attr0":null,"attr1":false,"attr2":1319244171051008,"attr3":"Y0{\u0001\\}/1{}-YX\".Xc{\n€9a|+9\r\r+\n/#\u007f}.;.\r","attr4":"\u007fc€éX/Z\t\"X-;\rY\\\na }b}é\\\t#\t 1:+\\\u0001/","attr5":[{"k0_53":-208441820839936,"k1_51":{"k0_51":982362,"k1_32":1458392048599040,"k2_85":null,"k3_17":true},"k2_93":-259079.66312835529},true,-450982.46644704737]}
+#  got  {"attr0":null,"attr1":false,"attr2":1319244171051008,"attr3":"Y0{\u0001\\}/1{}-YX\".Xc{\n€9a|+9\r\r+\n/#\u007f}.;.\r","attr4":"\u007fc€éX/Z\t\"X-;\rY\\\na }b}é\\\t#\t 1:+\\\u0001/","attr5":[{"k0_53":-208441820839936,"k1_51":{"k0_51":982362,"k1_32":1458392048599040,"k2_85":null,"k3_17":true},"k2_93":-259079.66312835526},true,-450982.4664470473]}
+# seed 251: mismatch
+#  want {"attr0":"+%+#9Z{\n\t|0é.9.Z#\u001f[-.,b%\u007f\\Z| \t\r*{/:1/\t,|a+\u0001 ;\u0001%\u0001Y0+;1]%","attr1":{"k0_6":null,"k1_27":null},"attr2":[{"k0_92":{"k0_23":"\n\"\r]{€","k1_34":-391267,"k2_30":1535347284508672,"k3_90":125510.47938018545},"k1_68":[null,".\\]]#b9Y-\t"],"k2_32":"//ca%-XYY1;+|\"-]1\u007f:","k3_34":[319766477668352]},[533522],{}],"attr3":-296917.3956808199,"attr4":480849}
+#  got  {"attr0":"+%+#9Z{\n\t|0é.9.Z#\u001f[-.,b%\u007f\\Z| \t\r*{/:1/\t,|a+\u0001 ;\u0001%\u0001Y0+;1]%","attr1":{"k0_6":null,"k1_27":null},"attr2":[{"k0_92":{"k0_23":"\n\"\r]{€","k1_34":-391267,"k2_30":1535347284508672,"k3_90":125510.47938018544},"k1_68":[null,".\\]]#b9Y-\t"],"k2_32":"//ca%-XYY1;+|\"-]1\u007f:","k3_34":[319766477668352]},[533522],{}],"attr3":-296917.3956808199,"attr4":480849}
+# seed 252: mismatch
+#  want {"attr0":null,"attr1":":.+1{{\u001f91\";a};1X[/a}c;+\\/@.X[11b\rZ}9\t]]b*#€%%@ \\","attr2":-221719.98133235725,"attr3":-105499.25122010737}
+#  got  {"attr0":null,"attr1":":.+1{{\u001f91\";a};1X[/a}c;+\\/@.X[11b\rZ}9\t]]b*#€%%@ \\","attr2":-221719.9813323572,"attr3":-105499.25122010737}
+# seed 261: mismatch
+#  want {"attr0":[["Y#\t+@\"é\n]|\\\u001f\\;X\"c|],b;\u0001\t1|\\.*#€*éa,","Y//\t -@* \"1\u001f\\c/\t\u007f9€XX\t |}\tc\u0001Z }@\t1.0@\u000101+|,cé@|\n0%|]c\u007f#"]],"attr1":[{"k0_12":{"k0_95":-434241.9784040996,"k1_25":"\t-","k2_13":null,"k3_92":690712514396160},"k1_81":false},293451.4583943387],"attr2":{"k0_33":-389922,"k1_64":null,"k2_39":[-434267.18387018057,319924],"k3_24":[-954953,true,true,641599450120192]},"attr3":null,"attr4":174035.77367008297,"attr5":true,"attr6":{"k0_71":" #\t,9+%\u001fb]\u007f\u0001aé.€@,Z%}\rX\\{-\\\r9\t0"},"attr7":496163.306124939}
+#  got  {"attr0":[["Y#\t+@\"é\n]|\\\u001f\\;X\"c|],b;\u0001\t1|\\.*#€*éa,","Y//\t -@* \"1\u001f\\c/\t\u007f9€XX\t |}\tc\u0001Z }@\t1.0@\u000101+|,cé@|\n0%|]c\u007f#"]],"attr1":[{"k0_12":{"k0_95":-434241.9784040996,"k1_25":"\t-","k2_13":null,"k3_92":690712514396160},"k1_81":false},293451.4583943387],"attr2":{"k0_33":-389922,"k1_64":null,"k2_39":[-434267.1838701805,319924],"k3_24":[-954953,true,true,641599450120192]},"attr3":null,"attr4":174035.77367008297,"attr5":true,"attr6":{"k0_71":" #\t,9+%\u001fb]\u007f\u0001aé.€@,Z%}\rX\\{-\\\r9\t0"},"attr7":496163.306124939}
+# seed 263: mismatch
+#  want {"attr0":false,"attr1":997095469219840,"attr2":";+]1+c\",\\\\\u00010-\u001f#|/a##{ #*Z\u0001Z1\t##X,,#\t€,}*X\tcZa\n\u001f,.1","attr3":-481556,"attr4":12377.425207418253}
+#  got  {"attr0":false,"attr1":997095469219840,"attr2":";+]1+c\",\\\\\u00010-\u001f#|/a##{ #*Z\u0001Z1\t##X,,#\t€,}*X\tcZa\n\u001f,.1","attr3":-481556,"attr4":12377.425207418251}
+# seed 267: mismatch
+#  want {"attr0":"*Y+é{\t,; \r}é+:\u001fZc{é@1Z[9, %,1}0@{b0\n{","attr1":"X;][9}\"{} 9\t1 %*]\t{[- /\r1[0/ :-\r] @.\t%X\"\n\u007fX:\u0001\u0001*\"-;.\";","attr2":[null,845583047720960,[-3749.3947047340166,-505688.46449487557,{"k0_20":131314.3368716447,"k1_64":":-:{,X\\;{;0\u007f[c:Z\":.|Z,*.aé,c{X9\t\rcca9ca;,@","k2_56":930123,"k3_30":968182204465152},-959388]],"attr3":154689.6545876037,"attr4":true,"attr5":false,"attr6":-316308}
+#  got  {"attr0":"*Y+é{\t,; \r}é+:\u001fZc{é@1Z[9, %,1}0@{b0\n{","attr1":"X;][9}\"{} 9\t1 %*]\t{[- /\r1[0/ :-\r] @.\t%X\"\n\u007fX:\u0001\u0001*\"-;.\";","attr2":[null,845583047720960,[-3749.394704734017,-505688.46449487557,{"k0_20":131314.3368716447,"k1_64":":-:{,X\\;{;0\u007f[c:Z\":.|Z,*.aé,c{X9\t\rcca9ca;,@","k2_56":930123,"k3_30":968182204465152},-959388]],"attr3":154689.6545876037,"attr4":true,"attr5":false,"attr6":-316308}
+# seed 270: mismatch
+#  want {"attr0":{"k0_98":false,"k1_44":null,"k2_21":905471},"attr1":"\"\"Z\"ZY9éX0|{","attr2":{"k0_3":{"k0_51":[true,"@9X/Y\u001f9\r|,#[|Y\t:\n\t{\u007f\"ZY\u007f*€\u001f",null],"k1_77":140118,"k2_61":[345652.65312347485],"k3_7":true},"k1_44":{"k0_71":{"k0_71":null,"k1_50":true},"k1_87":true,"k2_81":-53064056700928,"k3_55":[181412.9703513909]}}}
+#  got  {"attr0":{"k0_98":false,"k1_44":null,"k2_21":905471},"attr1":"\"\"Z\"ZY9éX0|{","attr2":{"k0_3":{"k0_51":[true,"@9X/Y\u001f9\r|,#[|Y\t:\n\t{\u007f\"ZY\u007f*€\u001f",null],"k1_77":140118,"k2_61":[345652.6531234748],"k3_7":true},"k1_44":{"k0_71":{"k0_71":null,"k1_50":true},"k1_87":true,"k2_81":-53064056700928,"k3_55":[181412.9703513909]}}}
+# seed 284: mismatch
+#  want {"attr0":null,"attr1":-127827.41325036604,"attr2":-916347,"attr3":false,"attr4":1633692630908928,"attr5":false,"attr6":87826,"attr7":-465961.86810639338}
+#  got  {"attr0":null,"attr1":-127827.41325036604,"attr2":-916347,"attr3":false,"attr4":1633692630908928,"attr5":false,"attr6":87826,"attr7":-465961.8681063933}
+# seed 286: mismatch
+#  want {"attr0":{},"attr1":-178790.60309907273,"attr2":null,"attr3":null,"attr4":{"k0_30":false,"k1_17":{"k0_55":"{:1€","k1_8":[null,"0\u007f;\",}%€]X\t+.",715583114969088,-356941]}},"attr5":206428.34272816009}
+#  got  {"attr0":{},"attr1":-178790.60309907273,"attr2":null,"attr3":null,"attr4":{"k0_30":false,"k1_17":{"k0_55":"{:1€","k1_8":[null,"0\u007f;\",}%€]X\t+.",715583114969088,-356941]}},"attr5":206428.34272816006}
+# seed 288: mismatch
+#  want {"attr0":-135111,"attr1":{"k0_69":956270532100096},"attr2":488303.76976573939}
+#  got  {"attr0":-135111,"attr1":{"k0_69":956270532100096},"attr2":488303.7697657393}
+# seed 296: mismatch
+#  want {"attr0":-264683,"attr1":null,"attr2":{"k0_72":-241411.50012201074,"k1_47":true,"k2_81":8475.121644704734,"k3_17":1276810610343936},"attr3":false,"attr4":[[],-262274.19899951195,[false,176208,-160797.71095656417,-301748.32979502197]],"attr5":[false,923839141773312,{"k0_57":108051.47108345534,"k1_40":null,"k2_6":135022.90397755}],"attr6":false,"attr7":-715744}
+#  got  {"attr0":-264683,"attr1":null,"attr2":{"k0_72":-241411.50012201074,"k1_47":true,"k2_81":8475.121644704734,"k3_17":1276810610343936},"attr3":false,"attr4":[[],-262274.19899951195,[false,176208,-160797.71095656417,-301748.3297950219]],"attr5":[false,923839141773312,{"k0_57":108051.47108345534,"k1_40":null,"k2_6":135022.90397755}],"attr6":false,"attr7":-715744}
+# tests/libpps/test_pps_roundtrip.c:138: bad == 0 failed (42 vs 0)
+not ok 1 - T-PPS-RT-001 300 random trees: PPS text, decoded, re-encoded as JSON equals direct JSON
+# tests/libpps/test_pps_roundtrip.c:172: bad == 0 failed (39 vs 0)
+not ok 2 - T-PPS-RT-002 JSON text from the encoder decodes with the JSON parser and re-encodes identically
+1..2
+# tests 2 pass 0 fail 2 skip 0
+exit=1

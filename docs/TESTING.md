@@ -265,6 +265,7 @@ Nine libFuzzer targets in `tests/fuzz/`. The first four rows are the targets of 
 | T-FZ-007 | `fuzz_mqtt` (`T=mqtt`) | bytes as a stream of MQTT packets | decoder bounds, the re-encode and prefix checks |
 | T-FZ-008 | `fuzz_bridge_config`, `fuzz_bridge_json` | bridge configuration text and events specs; the `json` payload mode | parsers and path matchers |
 | T-FZ-009 | `fuzz_bridge_stream` | arbitrary bytes from the broker after a valid CONNACK, inbound writes enabled | the whole bridge against the in-memory tree |
+| T-FZ-021 | `fuzz_pps` (`T=pps`) | a parser selector byte and PPS or JSON text | libstelepps: parse, walk with every getter, re-encode as JSON and PPS, decode again; the second encoding must equal the first (results in [LIBPPS.md](LIBPPS.md)) |
 
 IDs T-FZ-005 to T-FZ-009 were added by Stele (the plan listed four targets and the MQTT decoder "if time allows"). T-FZ-011 to T-FZ-019 are the host tests that run each target's seeds and regression inputs under `make test` and `make asan` (`tests/host/test_fz_*.c`); T-FZ-020 is the deterministic regression test of the first finding (D-101).
 

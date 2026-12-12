@@ -185,6 +185,7 @@ FZ_LEN_mqtt := 2048
 FZ_LEN_bridge_config := 4096
 FZ_LEN_bridge_json := 512
 FZ_LEN_bridge_stream := 4096
+FZ_LEN_pps := 2048
 FZ_DICT = $(wildcard tests/fuzz/dict/$(T).dict)
 
 ifeq ($(FUZZ_OK),yes)
@@ -192,9 +193,9 @@ fuzz: $(FUZZ_BINS)
 
 FUZZ_HDRS := $(wildcard include/stele/*.h tools/stele-bridge/*.h tools/stele-replay/*.h tests/support/*.h tests/bridge/*.h tests/fuzz/*.h)
 
-$(BUILD)/fuzz/%: tests/fuzz/%.c $(CORE_SRC) $(BRG_LIB) $(RPL_LIB) $(SUPPORT) $(FUZZ_HDRS) Makefile
+$(BUILD)/fuzz/%: tests/fuzz/%.c $(CORE_SRC) $(PPS_SRC) $(BRG_LIB) $(RPL_LIB) $(SUPPORT) $(FUZZ_HDRS) Makefile
 	@mkdir -p $(dir $@)
-	$(FUZZ_CC) $(FUZZ_FLAGS) $(INC) $< $(CORE_SRC) $(BRG_LIB) $(RPL_LIB) $(SUPPORT) -o $@
+	$(FUZZ_CC) $(FUZZ_FLAGS) $(INC) $< $(CORE_SRC) $(PPS_SRC) $(BRG_LIB) $(RPL_LIB) $(SUPPORT) -o $@
 
 fuzz-run: $(BUILD)/fuzz/fuzz_$(T)
 	@mkdir -p $(FUZZ_WORK)/corpus/$(T) $(FUZZ_WORK)/artifacts/$(T) $(FUZZ_WORK)/logs

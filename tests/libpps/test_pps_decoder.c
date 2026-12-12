@@ -414,21 +414,26 @@ static void dec_015(void)
 {
     char in[] = "@o\nn:n:1\ns::hi\nl:json:[1,{\"a\":null}]\nz:b:false\n";
     pps_decoder_t d;
-    char *out = NULL;
-    size_t sz = 0;
+    char out[256];
+    size_t sz;
     FILE *fp;
     T_BEGIN("T-PPS-DEC-015", "dump_tree prints one line per node");
     pps_decoder_initialize(&d, in);
-    fp = open_memstream(&out, &sz);
+    /* tmpfile, not open_memstream: the QNX 8.0 headers do not declare the latter. */
+    fp = tmpfile();
+    CHECK(fp != NULL);
     if (!fp) {
+        pps_decoder_cleanup(&d);
         T_END();
         return;
     }
     pps_decoder_dump_tree(&d, fp);
+    rewind(fp);
+    sz = fread(out, 1, sizeof out - 1, fp);
+    out[sz] = '\0';
     fclose(fp);
     CHECK_STR(out, "o (object)\n  n (number) 1\n  s (string) \"hi\"\n  l (array)\n    - (number) 1\n"
                    "    - (object)\n      a (null)\n  z (bool) false\n");
-    free(out);
     pps_decoder_cleanup(&d);
     T_END();
 }
