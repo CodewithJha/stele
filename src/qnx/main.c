@@ -21,14 +21,20 @@
 
 #define EXIT_FATAL 2        /* bad options, lock held, unreadable state: the start script does not retry */
 #define RING_N 8192u
+/* Pool thread stack. Each pool thread counts its whole stack mapping (about 256 KiB by default)
+ * in the process manager's MAP_PRIVATE figure, so the stack size sets the memory per thread.
+ * STACK_KB_MIN keeps well above the handlers' use (see docs/DECISIONS.md D-109). */
+#define DEFAULT_STACK_KB 128u
+#define STACK_KB_MIN 64u
+#define STACK_KB_MAX 1024u
 
 steled_t G;
 
 static void usage(void)
 {
     fputs("usage: steled [-m mount] [-p dir] [-S always|group:<ms>|none] [-U uid:gid]\n"
-          "              [-L key=value,...] [-t threads] [-P prio] [-e spec] [-n label]\n"
-          "              [-R] [-D] [-v]\n",
+          "              [-L key=value,...] [-t threads] [-d] [-k stack_kib] [-P prio]\n"
+          "              [-e spec] [-n label] [-R] [-D] [-v]\n",
           stderr);
 }
 
@@ -123,9 +129,10 @@ static int parse_args(int argc, char **argv)
     c->gid = 450;
     c->drop = 1;
     c->threads = 16;
+    c->stack_kb = DEFAULT_STACK_KB;
     c->persist_prio = 10;
     stele_limits_default(&c->lim);
-    while ((ch = getopt(argc, argv, "m:p:S:U:L:t:P:e:n:RDv")) != -1) {
+    while ((ch = getopt(argc, argv, "m:p:S:U:L:t:dk:P:e:n:RDv")) != -1) {
         switch (ch) {
         case 'm': c->mount = optarg; break;
         case 'p': c->dir = optarg; break;
@@ -167,6 +174,18 @@ static int parse_args(int argc, char **argv)
             }
             break;
         case 't': c->threads = atoi(optarg); break;
+        case 'd': c->dynamic_pool = 1; break;
+        case 'k': {
+            uint64_t kb;
+
+            if (parse_u64(optarg, &kb) || (kb != 0 && (kb < STACK_KB_MIN || kb > STACK_KB_MAX))) {
+                fprintf(stderr, "steled: -k needs 0 (system default) or %u to %u KiB\n", STACK_KB_MIN,
+                        STACK_KB_MAX);
+                return -1;
+            }
+            c->stack_kb = (unsigned)kb;
+            break;
+        }
         case 'P': c->persist_prio = atoi(optarg); break;
         case 'e': c->evspec = optarg; break;
         case 'n': c->label = optarg; break;
@@ -397,6 +416,7 @@ int main(int argc, char **argv)
     stele_ev_hello_t hello;
     thread_pool_attr_t tpa;
     thread_pool_t *pool;
+    pthread_attr_t pool_at;
     pthread_mutexattr_t ma;
     char host[64] = "steled", sync[32], mountbuf[256];
     int rc;
@@ -528,8 +548,9 @@ int main(int argc, char **argv)
     sr_lock();
     stele_ev_hello(G.ev, &hello);
     sr_unlock();
-    sr_log(1, "serving %s (uid %u, sync %s, recovery %s)", c->mount, (unsigned)getuid(), sync,
-           info.result == STELE_RC_OK ? "clean" : "repaired");
+    sr_log(1, "serving %s (uid %u, sync %s, recovery %s, pool %s %d, stack %u KiB)", c->mount, (unsigned)getuid(), sync,
+           info.result == STELE_RC_OK ? "clean" : "repaired", c->dynamic_pool ? "dynamic up to" : "fixed", c->threads,
+           c->stack_kb);
 
     memset(&tpa, 0, sizeof tpa);
     tpa.handle = G.dpp;
@@ -538,8 +559,15 @@ int main(int argc, char **argv)
     tpa.handler_func = dispatch_handler;
     tpa.context_alloc = dispatch_context_alloc;
     tpa.context_free = dispatch_context_free;
-    tpa.lo_water = 2;
-    tpa.hi_water = 4;
+    if (c->stack_kb) {
+        pthread_attr_init(&pool_at);
+        pthread_attr_setstacksize(&pool_at, (size_t)c->stack_kb << 10);
+        tpa.attr = &pool_at;
+    }
+    /* Fixed pool: all threads exist from the start and none exits, so the memory of the process
+     * does not move with the load. -d restores the pool that grows from 2 to the maximum. */
+    tpa.lo_water = c->dynamic_pool ? 2 : (unsigned short)c->threads;
+    tpa.hi_water = c->dynamic_pool ? 4 : (unsigned short)c->threads;
     tpa.increment = 1;
     tpa.maximum = (unsigned short)c->threads;
     pool = thread_pool_create(&tpa, POOL_FLAG_EXIT_SELF);

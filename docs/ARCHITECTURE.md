@@ -444,7 +444,9 @@ All options are planned.
 | `-S <mode>` | `group:50` | `always`, `group:<ms>` (10 to 1000) or `none` (no persistence, no journal) |
 | `-U <uid>:<gid>` | `450:450` | user to switch to after attaching |
 | `-L <key>=<value>,...` | see §10 | limits |
-| `-t <n>` | 16 | maximum pool threads |
+| `-t <n>` | 16 | pool threads (2 to 64). The pool is fixed at this size (D-109) |
+| `-d` | off | dynamic pool: start with 2 waiting threads, keep 2 to 4 waiting, grow up to `-t` (the behaviour before D-109) |
+| `-k <KiB>` | 128 | stack of each pool thread, 64 to 1024, or 0 for the system default (D-109) |
 | `-P <prio>` | 10 | persist thread priority |
 | `-e <spec>` | off | event stream: `udp:<host>:<port>` or `serial:<device>:<baud>`, optional `,novalues` |
 | `-n <label>` | host name | source label in events and the default MQTT prefix |

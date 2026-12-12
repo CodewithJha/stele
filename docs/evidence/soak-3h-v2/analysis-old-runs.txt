@@ -1,0 +1,42 @@
+# python3 tests/soak/memory-analysis.py (run on the committed CSVs of the earlier runs)
+# Fit: rss_kb = base + k * threads. Notes: the host CSVs have only two thread counts (21, and 1 in the final sample), so their k is not a real per-thread figure. The last file is the 10-minute ASan build of the host driver (LeakSanitizer reported nothing); its memory is dominated by ASan itself, so the fit is not meaningful and is listed only for completeness.
+
+docs/evidence/soak/guest-soak.csv
+  samples 362 over 3.00 h, threads 7 to 19 (13 distinct values)
+  raw memory: min 12516, max 15652 KiB, spread 24.93 % of the median
+  fit rss = base + k*threads: k = 266.91 KiB per thread, base = 10741.1 KiB, R^2 = 0.9783
+  residual (memory minus thread term): median 10711.6 KiB, spread 866.2 KiB (8.09 % of median)
+  residual drift, last quarter vs first quarter: +58.5 KiB (0.55 %)
+  residual linear slope: +21.52 KiB/hour
+
+docs/evidence/soak-1h/guest-soak.csv
+  samples 122 over 1.00 h, threads 7 to 19 (4 distinct values)
+  raw memory: min 12516, max 15460 KiB, spread 23.40 % of the median
+  fit rss = base + k*threads: k = 245.68 KiB per thread, base = 10853.4 KiB, R^2 = 0.9756
+  residual (memory minus thread term): median 10860.2 KiB, spread 344.8 KiB (3.18 % of median)
+  residual drift, last quarter vs first quarter: +64.0 KiB (0.59 %)
+  residual linear slope: +67.67 KiB/hour
+
+docs/evidence/soak/host-soak.csv
+  samples 362 over 3.00 h, threads 1 to 21 (2 distinct values)
+  raw memory: min 2276, max 2500 KiB, spread 9.05 % of the median
+  fit rss = base + k*threads: k = 5.61 KiB per thread, base = 2362.4 KiB, R^2 = 0.1266
+  residual (memory minus thread term): median 2358.2 KiB, spread 224.0 KiB (9.50 % of median)
+  residual drift, last quarter vs first quarter: -10.0 KiB (0.42 %)
+  residual linear slope: +0.24 KiB/hour
+
+docs/evidence/soak-1h/host-soak.csv
+  samples 122 over 1.00 h, threads 1 to 21 (2 distinct values)
+  raw memory: min 2260, max 2468 KiB, spread 8.46 % of the median
+  fit rss = base + k*threads: k = 2.32 KiB per thread, base = 2405.7 KiB, R^2 = 0.0374
+  residual (memory minus thread term): median 2411.3 KiB, spread 208.0 KiB (8.63 % of median)
+  residual drift, last quarter vs first quarter: +30.0 KiB (1.26 %)
+  residual linear slope: +34.33 KiB/hour
+
+docs/evidence/soak-1h/asan-leak-soak.csv
+  samples 57 over 0.17 h, threads 1 to 21 (2 distinct values)
+  raw memory: min 13156, max 515512 KiB, spread 155.76 % of the median
+  fit rss = base + k*threads: k = -6104.82 KiB per thread, base = 438620.8 KiB, R^2 = 0.0113
+  residual (memory minus thread term): median 441077.2 KiB, spread 502356.0 KiB (113.89 % of median)
+  residual drift, last quarter vs first quarter: +404364.0 KiB (170.55 %)
+  residual linear slope: +3076042.03 KiB/hour

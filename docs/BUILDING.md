@@ -216,7 +216,7 @@ Output of `cat`, as run ([evidence/day2/first-run.log](evidence/day2/first-run.l
 temp_c:n:21.5
 ```
 
-Stop with `slay -s TERM steled` (orderly: snapshot written, journal emptied). Options: `-m` mount, `-p` state directory, `-S always|group:<ms>|none`, `-U uid:gid`, `-L key=value,...` limits, `-t` threads, `-P` priority, `-e` event sink, `-n` label, `-R` quarantine bad persistence files, `-D` foreground, `-v` verbose. Exit status 2 means a fatal configuration error (for example the lock is held); `qnx/stele-start.sh` does not retry it.
+Stop with `slay -s TERM steled` (orderly: snapshot written, journal emptied). Options: `-m` mount, `-p` state directory, `-S always|group:<ms>|none`, `-U uid:gid`, `-L key=value,...` limits, `-t` pool threads (the pool is fixed at this size), `-d` dynamic pool that grows from 2 to `-t` threads (the older behaviour), `-k` stack of each pool thread in KiB (default 128, 64 to 1024, 0 = system default), `-P` priority, `-e` event sink, `-n` label, `-R` quarantine bad persistence files, `-D` foreground, `-v` verbose. Exit status 2 means a fatal configuration error (for example the lock is held); `qnx/stele-start.sh` does not retry it.
 
 `procmgr_daemon()` returns a positive value (8) on success on SDP 8.0, so only a negative return is an error (D-63).
 

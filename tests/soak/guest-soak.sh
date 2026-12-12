@@ -17,12 +17,14 @@ case $PID in
 esac
 echo "$PID" > "$OUT/steled.pid"
 pidin -p steled -f a | wc -l > "$OUT/steled.threads.start"
+pidin -p steled mem | grep -F steled | head -n 24 > "$OUT/steled.mem.start" 2>&1
 /tmp/soak --backend fs --mount /pps --persist /var/stele --pid "$PID" --duration "$DURATION" \
     --sample "$SAMPLE" --rate "$RATE" --wlog /dev/shmem/soak-writes.log --wlog-cap-mb "$WLOG_CAP_MB" \
     --csv "$OUT/soak.csv" --summary "$OUT/soak-summary.txt" --anomalies "$OUT/soak-anomalies.log" \
     > "$OUT/soak.out" 2>&1
 echo $? > "$OUT/soak.exit"
 NOW=$(pidin -p steled -f a | tail -n 1 | tr -d ' ')
+pidin -p steled mem | grep -F steled | head -n 24 > "$OUT/steled.mem.end" 2>&1
 echo "steled pid at start $PID, at end $NOW" > "$OUT/steled.pid.end"
 tail -n 100 /data/var/tmp/steled.log > "$OUT/steled.log.tail" 2>&1
 sloginfo 2>/dev/null | grep -i 'stele' | tail -n 100 > "$OUT/slog-steled.txt"

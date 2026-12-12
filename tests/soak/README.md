@@ -12,6 +12,7 @@ The soak harness for T-SOAK-001 ([docs/TESTING.md](../../docs/TESTING.md) §10).
 | `guest-soak.sh` | Runs inside the guest: finds `steled`, runs the driver, collects the end-of-run files. |
 | `run-soak.sh` | Start it detached: builds, boots a guest image from scratch, runs guest and host soak in parallel, writes `SOAK-RESULT.md`, removes its temporary files and stops QEMU. |
 | `mkresult.py` | Generates `SOAK-RESULT.md` from the CSVs and summaries. |
+| `memory-analysis.py` | Fits `rss_kb = base + k * threads` to a soak CSV and reports k and the drift and slope of the residual (`mkresult.py` uses it). Example: `tests/soak/memory-analysis.py docs/evidence/soak/guest-soak.csv`. |
 
 ```sh
 make host                       # build/host/bin/soak

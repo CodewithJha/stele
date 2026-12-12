@@ -2,6 +2,7 @@
 # T-SOAK-001 driver: boots a QNX 8.0 guest image, runs the guest soak and the host soak at the
 # same time, collects the CSVs and writes SOAK-RESULT.md from them. Meant to be started detached:
 #   setsid nohup tests/soak/run-soak.sh > docs/evidence/soak/run.log 2>&1 < /dev/null &
+# (OUT=docs/evidence/soak-3h-v2 writes to another directory; the log then goes there too.)
 # Env (defaults): SOAK_HOURS=3  SOAK_SECONDS (overrides SOAK_HOURS)  SAMPLE=30  OUT=docs/evidence/soak
 #   GUEST_RATE=40 HOST_RATE=60 (persistent writes per second)  SSH_PORT=2231  RUN_GUEST=1 RUN_HOST=1
 #   SDP=$HOME/qnx800  KEY=$HOME/.ssh/stele_vm_key  HOST_SYNC=always  HOST_COMPACT_EVERY=600
@@ -46,7 +47,7 @@ trap 'log "terminated"; exit 143' TERM INT
 
 fetch_guest() {
     for f in soak.csv soak-summary.txt soak-anomalies.log soak.out soak.exit state steled.pid steled.pid.end \
-             steled.log.tail slog-steled.txt var-stele.txt error; do
+             steled.log.tail slog-steled.txt var-stele.txt steled.mem.start steled.mem.end steled.threads.start error; do
         ssh_g "cat /data/var/tmp/soakout/$f" > "$OUT/guest-$f.new" 2>/dev/null && mv "$OUT/guest-$f.new" "$OUT/guest-$f" || rm -f "$OUT/guest-$f.new"
     done
 }
@@ -56,6 +57,8 @@ echo "$START" > "$OUT/started.txt"
 log "start, $SECS s per variant, guest=$RUN_GUEST host=$RUN_HOST, out $OUT"
 rm -f "$OUT"/guest-* "$OUT"/host-* "$OUT/SOAK-RESULT.md"
 
+# make comes with the SDP when the system has none
+command -v make > /dev/null 2>&1 || PATH="$SDP/host/linux/x86_64/usr/bin:$PATH"
 make host > "$OUT/build.log" 2>&1 || { log "make host failed"; }
 if [ "$RUN_GUEST" = 1 ]; then
     # shellcheck disable=SC1091

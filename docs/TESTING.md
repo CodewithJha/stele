@@ -352,8 +352,10 @@ Target status (2026-12-07, Day 4): T-RPL-001 to T-RPL-005 run against a real `/p
 
 **Status.** Not run as planned. Two shorter runs exist, both without the bridge and demo apps, both on QNX 8.0 under QEMU software emulation (guest) and on Linux (host core in-process):
 
-- 3 hours, [docs/evidence/soak/](evidence/soak/SOAK-RESULT.md): 0 write errors, 0 events lost, but the memory spread after the first hour was 21.37 % (guest) and 5.01 % (host) against the 5 % limit. Not a pass; the cause is not explained.
+- 3 hours, [docs/evidence/soak/](evidence/soak/SOAK-RESULT.md): 0 write errors, 0 events lost, but the memory spread after the first hour was 21.37 % (guest) and 5.01 % (host) against the 5 % limit. Not a pass. The cause is explained in D-109: the figure follows the thread count of the resource manager pool (about 267 KiB per thread); after removing the thread term the drift is 0.55 %. The old run stays as it is.
 - 1 hour, [docs/evidence/soak-1h/](evidence/soak-1h/SOAK-RESULT.md): guest 981,747 acknowledged writes, 0 write errors, 0 events lost, live state check PASS. Under the settled memory rule (warm-up, usual thread count, limit 5 %) spread 0.00 % and drift 0.00 %. The peak was a thread burst, 13,348 KiB at 9 threads, reported and not judged. The 1 hour run cannot evaluate the "after the first hour" rule.
+
+- 3 hours, version 2, [docs/evidence/soak-3h-v2/](evidence/soak-3h-v2/): **pending, started 2026-12-12T03:09:02Z, no result yet.** The 21.37 % was a measurement effect of the resource manager thread pool (D-109, [analysis-old-runs.txt](evidence/soak-3h-v2/analysis-old-runs.txt)), so this run uses `steled` with the fixed pool and 128 KiB stacks. When it finishes, `SOAK-RESULT.md` in that directory is the result; this entry has to be updated from it, and until then no figure from this run is claimed.
 
 Neither run is the 8 hour plan, and neither is a soak on hardware.
 

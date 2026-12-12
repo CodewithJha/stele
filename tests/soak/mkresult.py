@@ -3,11 +3,17 @@
 Usage: mkresult.py OUTDIR SECONDS SAMPLE   (Markdown goes to stdout)
 Every number is read from the files; nothing is estimated."""
 import csv
+import importlib.util
 import os
 import sys
 
 out, secs, sample = sys.argv[1], int(sys.argv[2]), int(sys.argv[3])
 JOURNAL_LIMIT = 5 << 20  # 4 MiB trigger plus a 1 MiB margin (docs/DECISIONS.md D-107)
+
+
+_spec = importlib.util.spec_from_file_location("memory_analysis", os.path.join(os.path.dirname(os.path.abspath(__file__)), "memory-analysis.py"))
+memory_analysis = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(memory_analysis)
 
 
 def read(path):
@@ -121,6 +127,18 @@ def section(name, prefix, has_steled_pid):
         L.append("| Settled memory drift, first to last quarter (limit 5 %%) | %.2f %% |" % (100 * st2["drift"]))
         if st2["per_thread"] is not None:
             L.append("| Peak in the run | %d KiB at %d threads (%.0f KiB per extra thread over the median) |" % (st2["peak"], st2["peak_threads"], st2["per_thread"]))
+    ma = memory_analysis.analyse(os.path.join(out, prefix + "-soak.csv"))
+    if "error" not in ma:
+        if ma["k_kib_per_thread"] is None:
+            L.append("| Thread term of the memory (tests/soak/memory-analysis.py) | not fitted: the thread count stayed at %d |" % ma["threads_min"])
+        else:
+            L.append("| Thread term of the memory (tests/soak/memory-analysis.py) | %.1f KiB per thread (fit rss = base + k * threads, R^2 %.4f, threads %d to %d) |" % (ma["k_kib_per_thread"], ma["r2_thread_fit"], ma["threads_min"], ma["threads_max"]))
+        L.append("| Thread-corrected residual: median / spread | %.0f KiB / %.0f KiB (%.2f %%) |" % (ma["resid_median"], ma["resid_spread_kib"], ma["resid_spread_pct"]))
+        L.append("| Thread-corrected residual drift, first to last quarter (limit 5 %%) | %+.0f KiB (%.2f %%) |" % (ma["resid_drift_kib"], ma["resid_drift_pct"]))
+        if ma["resid_slope_kib_per_hour"] is not None:
+            L.append("| Thread-corrected residual slope | %+.2f KiB per hour |" % ma["resid_slope_kib_per_hour"])
+        if ma["resid_drift_pct"] > 5:
+            anomalies.append("thread-corrected memory drift %.2f %% above 5 %%" % ma["resid_drift_pct"])
     if s:
         L.append("| Final verification, live state | %s (%s objects, %s attributes) |" % (s["verify_live"], s["verify_live_objects"], s["verify_live_attrs"]))
         if "verify_restart" in s:
@@ -162,7 +180,7 @@ print("Started %s, finished %s (UTC)." % ((read(os.path.join(out, "started.txt")
 print()
 print("What ran: the soak driver (tests/soak/soak.c, see tests/soak/README.md) at %d s per variant. The guest variant drives steled on QNX 8.0 x86_64 under QEMU (software emulation, 2 CPUs) through /pps. The host variant drives the portable core in the driver's own process on Linux (there is no separate steled process on the host)." % secs)
 print()
-print("Memory rule: the old check (spread of every sample after the first hour, against the value at one hour) is still printed as a figure. The verdict uses the settled rule: after a warm-up of min(1 h, a third of the run), keep the samples at the most common thread count; their spread (max - min) / median and their drift (median of the last quarter against the first quarter) must each stay within 5 %. A thread burst is reported as the peak and not judged, because the guest figure counts thread stacks that are given back when the threads exit. A real leak would show as drift, which this rule does judge.")
+print("Memory rule: the old check (spread of every sample after the first hour, against the value at one hour) is still printed as a figure. The verdict uses the settled rule: after a warm-up of min(1 h, a third of the run), keep the samples at the most common thread count; their spread (max - min) / median and their drift (median of the last quarter against the first quarter) must each stay within 5 %. A thread burst is reported as the peak and not judged, because the guest figure counts thread stacks that are given back when the threads exit. A real leak would show as drift, which this rule does judge. Each section also reports the thread-corrected residual of tests/soak/memory-analysis.py (a least-squares fit of memory = base + k * threads, then the drift and the slope of what is left); its drift is judged against the same 5 %.")
 verdicts = []
 allan = []
 for name, prefix, g in (("QNX guest (steled)", "guest", True), ("Host (core in-process)", "host", False)):

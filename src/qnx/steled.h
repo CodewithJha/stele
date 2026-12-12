@@ -66,6 +66,8 @@ typedef struct steled_cfg {
     int drop;                     /* -U given or defaulted */
     stele_limits_t lim;
     int threads;
+    int dynamic_pool;             /* -d: grow and shrink the pool (lo 2, hi 4) instead of a fixed size */
+    unsigned stack_kb;            /* -k: stack of each pool thread in KiB, 0 = system default */
     int persist_prio;
     const char *evspec;
     const char *label;
