@@ -131,7 +131,7 @@ To try the demo from the container, publish the Inspector port and let it listen
 docker run --rm -p 8088:8088 -e STELE_DEMO_HOST=0.0.0.0 stele-host demo/run-demo.sh
 ```
 
-The image was not built locally (no Docker on the machine used for this change). The same steps were run in a plain shell, and the CI workflow has a `docker` job that builds the image and runs the tests in it.
+The build and tests run as an unprivileged user (`stele`): as root, Mosquitto switches to its own user and T-BRG-032 fails. The image was not built locally (no Docker on the machine used for this change). The same steps were run in a plain shell, and the CI workflow has a `docker` job that builds the image and runs the tests in it. The first CI run of that job failed in T-BRG-032 when the container ran as root; this is the fix.
 
 ### 4b. One-command demo
 

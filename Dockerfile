@@ -12,8 +12,11 @@ RUN apt-get update \
         build-essential clang make python3 mosquitto mosquitto-clients ca-certificates \
  && rm -rf /var/lib/apt/lists/*
 
+# Not root: as root Mosquitto drops to its own user and cannot use the test's temporary directory
+RUN useradd --create-home stele && mkdir /stele && chown stele:stele /stele
+USER stele
 WORKDIR /stele
-COPY . .
+COPY --chown=stele:stele . .
 
 RUN make -j"$(nproc)" host sim
 
