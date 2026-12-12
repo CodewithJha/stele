@@ -28,6 +28,18 @@ jobs:
       - name: Build and run the host tests
         run: make -j"$(nproc)" host sim test
 
+  docker:
+    name: Host Dockerfile
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the image
+        run: docker build -t stele-host .
+      - name: Run the tests in the image
+        run: docker run --rm stele-host
+      - name: Run the demo script in the image
+        run: docker run --rm stele-host demo/run-demo.sh --no-serve
+
   asan:
     name: ASan and UBSan tests
     runs-on: ubuntu-latest

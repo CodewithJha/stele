@@ -304,6 +304,18 @@ cd stele
 make host sim test        # builds the core and tools, runs the host test suites
 ```
 
+**One-command demo.** `demo/run-demo.sh` builds the host tools, runs the simulator, a replay dry run and the bridge dry run, then serves the Inspector. Open <http://127.0.0.1:8088> when it says so.
+
+```sh
+demo/run-demo.sh
+```
+
+**Container.** A host-only `Dockerfile` builds the tools and runs `make test` ([docs/BUILDING.md](docs/BUILDING.md) section 4a).
+
+```sh
+docker build -t stele-host . && docker run --rm stele-host
+```
+
 **QNX 8.0 build.** This repository does not contain or redistribute any part of the QNX SDP. You need your own copy; QNX offers SDP 8.0 for non-commercial use through QNX Software Center ([docs/BUILDING.md](docs/BUILDING.md)).
 
 ```sh

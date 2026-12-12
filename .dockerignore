@@ -1,0 +1,7 @@
+build/
+_site/
+.git/
+codelab/build-html/
+__pycache__/
+*.pyc
+docs/evidence/

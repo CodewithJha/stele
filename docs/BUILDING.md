@@ -115,6 +115,36 @@ Compiler flags for every C file: `-std=c11 -Wall -Wextra -Werror -O2`, plus `-g`
 
 Build outputs go to `build/`, which `.gitignore` lists (together with `__pycache__/` and `*.pyc`).
 
+### 4a. Host build in a container
+
+The repository root has a `Dockerfile` for the host-only part (no QNX, no QEMU). It starts from `debian:12-slim`, installs gcc, clang, make, Python 3 and Mosquitto, builds the host tools (`make host sim`) and runs `make test` as its default command.
+
+```sh
+docker build -t stele-host .                 # builds the tools into the image
+docker run --rm stele-host                   # runs make test
+docker run --rm stele-host make CC=clang test
+```
+
+To try the demo from the container, publish the Inspector port and let it listen on all interfaces, then open <http://127.0.0.1:8088>:
+
+```sh
+docker run --rm -p 8088:8088 -e STELE_DEMO_HOST=0.0.0.0 stele-host demo/run-demo.sh
+```
+
+The image was not built locally (no Docker on the machine used for this change). The same steps were run in a plain shell, and the CI workflow has a `docker` job that builds the image and runs the tests in it.
+
+### 4b. One-command demo
+
+`demo/run-demo.sh` builds the host tools, runs the simulator, a replay dry run and a bridge dry run, then serves the Inspector with the simulator recording on a loop. It needs only a C compiler, GNU make and Python 3.
+
+```sh
+demo/run-demo.sh                  # prints "Open the Inspector at: http://127.0.0.1:8088"; Ctrl-C stops it
+demo/run-demo.sh --no-serve       # run the steps and exit
+STELE_DEMO_PORT=9000 demo/run-demo.sh
+```
+
+It uses a temporary directory for its work files and removes it on exit. It does not use QNX and sends nothing over the network (the bridge runs with `-n`).
+
 ## 5. Cross-building for QNX 8.0
 
 Run on 2026-12-07 with SDP 8.0 (`qcc` 12.2.0).
