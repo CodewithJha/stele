@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Stele: PPS for QNX 8.0</title>
-<meta name="description" content="QNX 8.0 removed PPS. Stele is an open-source /pps resource manager that brings it back for existing apps, with a journal that survives kill -9.">
+<meta name="description" content="QNX 8.0 removed PPS. Stele is an open-source /pps resource manager that serves the documented /pps file interface again, so simple PPS clients can try it, with a journal that survives kill -9.">
 <meta name="theme-color" content="#141414" media="(prefers-color-scheme: dark)">
 <meta name="theme-color" content="#f7f5f3" media="(prefers-color-scheme: light)">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="canonical" href="https://codewithjha.github.io/stele/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Stele: PPS for QNX 8.0">
-<meta property="og:description" content="QNX 8.0 removed PPS. Stele brings it back for existing apps.">
+<meta property="og:description" content="QNX 8.0 removed PPS. Stele serves the documented /pps file interface again, so simple PPS clients can try it.">
 <meta property="og:url" content="https://codewithjha.github.io/stele/">
 <meta property="og:image" content="https://codewithjha.github.io/stele/assets/og.jpg">
 <meta name="twitter:card" content="summary_large_image">
@@ -56,7 +56,7 @@
 <section class="hero wrap" id="top" aria-labelledby="h1">
   <div class="hero-copy">
     <p class="eyebrow rise" style="--i:0">Persistent publish/subscribe for QNX 8.0</p>
-    <h1 id="h1" class="rise" style="--i:1">QNX 8.0 removed PPS. <span class="hl">Stele brings it back</span> for existing apps.</h1>
+    <h1 id="h1" class="rise" style="--i:1">QNX 8.0 removed PPS. <span class="hl">Stele serves /pps again</span> for simple PPS clients.</h1>
     <p class="lead rise" style="--i:2">Stele is an open-source resource manager that mounts <code>/pps</code> on QNX 8.0 and keeps the 7.x file interface: plain <code>open</code>, <code>read</code> and <code>write</code>. Kill the server, restart it, and the saved state is still there.</p>
     <div class="cta rise" style="--i:3">
       <a class="pill pill-solid" href="#demo">Watch the demo <span aria-hidden="true">&rarr;</span></a>
@@ -92,7 +92,7 @@
 @status
 speed_kmh:n:63
 <span class="chg">odometer_km:n:14</span></pre>
-        <p class="note">The 7.1-style demo apps run unchanged. No real 7.1 product has been tried yet.</p>
+        <p class="note">Our own 7.1-style demo apps run without source changes. No real 7.1 application has been tried yet.</p>
       </article>
       <article class="card">
         <h3>Survives a crash</h3>
@@ -113,7 +113,7 @@ speed_kmh:n:63
   <div class="sec-body">
     <div class="video" id="video" data-id="7eAHTL3Y5M4">
       <a class="video-poster" href="https://www.youtube.com/watch?v=7eAHTL3Y5M4" aria-label="Play the Stele demo video, 2 minutes 54 seconds">
-        <img src="assets/video-poster.webp" width="1280" height="720" loading="lazy" alt="Title card: PPS for QNX 8.0. Kill it. It comes back. Stele brings /pps back for existing apps.">
+        <img src="assets/video-poster.webp" width="1280" height="720" loading="lazy" alt="Title card: PPS for QNX 8.0. Kill it. It comes back. Stele serves /pps again.">
         <span class="play" aria-hidden="true"><svg viewBox="0 0 24 24" width="28" height="28"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></span>
       </a>
     </div>
@@ -177,12 +177,12 @@ speed_kmh:n:63
         </tr>
         <tr>
           <th scope="row">Public-code scan<small>static, host</small></th>
-          <td><span class="fig">3 code bases</span> <span class="unit">342 heuristic matches, 0 features not supported</span><p>Qt Base 5.6.3, Qt Multimedia 5.6.3 and the GarageGames qtconnectivity QNX backend, all from before QNX 8.0. Of the 9 distinct PPS features found, 4 are supported and 5 partial. This is an inventory of source, not a test that those apps run.</p></td>
+          <td><span class="fig">3 code bases</span> <span class="unit">342 matches, 35 of them heuristic, 0 features not supported</span><p>Qt Base 5.6.3, Qt Multimedia 5.6.3 and the GarageGames qtconnectivity QNX backend, all from before QNX 8.0. Of the 9 distinct PPS features found, 4 are supported and 5 partial. This is an inventory of source, not a test that those apps run.</p></td>
           <td><a href="https://github.com/CodewithJha/stele/blob/master/docs/evidence/scan/summary.md">scan/summary.md</a></td>
         </tr>
         <tr>
           <th scope="row">libstelepps<small>the <code>sys/pps.h</code> library</small></th>
-          <td><span class="fig">37 of 40</span> <span class="unit">pass on the guest, 40 of 40 on the host</span><p>The 3 guest failures trace to the guest's <code>strtod</code> rounding the last digit of some 17-digit numbers, not to library logic. Source-compatible only; not compared with the real 7.1 library. A 300 s fuzz run: 3,581,028 executions, 0 crashes.</p></td>
+          <td><span class="fig">37 of 40</span> <span class="unit">pass on the guest, 40 of 40 on the host</span><p>The 3 guest failures trace to number parsing on the guest (the last digit of some 17-digit numbers is off, and DBL_MAX parses to infinity), not to library logic; we do not know if the QNX C library or the emulation causes it. Source-compatible only; not compared with the real 7.1 library. A 300 s fuzz run: 3,581,028 executions, 0 crashes.</p></td>
           <td><a href="https://github.com/CodewithJha/stele/blob/master/docs/evidence/libpps/guest-tests.log">guest-tests.log</a><a href="https://github.com/CodewithJha/stele/blob/master/docs/LIBPPS.md">LIBPPS.md</a></td>
         </tr>
       </tbody>
@@ -193,7 +193,7 @@ speed_kmh:n:63
       <ul>
         <li>No hardware run and no real power cut.</li>
         <li>No comparison with a real QNX 7.1 PPS; the <code>?opens</code> rules follow the public documentation.</li>
-        <li>The priority demo did not meet its pass mark under emulation, so no benefit is claimed.</li>
+        <li>The priority demo gave a mixed result under emulation (pass mark met in 2 of 3 rounds with <code>-icount</code>, not met under plain TCG), so no benefit is claimed.</li>
       </ul>
     </aside>
   </div>

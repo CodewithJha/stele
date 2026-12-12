@@ -1,6 +1,6 @@
 # libstelepps: a clean-room libpps-compatible library
 
-Status: **in progress** (PPS-COMPAT row C-60). Host tests pass and the library cross-builds with `qcc`. The unit tests ran once on a QNX 8.0 x86_64 guest (2026-12-12): 37 of 40 tests pass, and the 3 that fail trace to the guest's `strtod` (see Results). It has not been compared with the real 7.1 `libpps`.
+Status: **in progress** (PPS-COMPAT row C-60). Host tests pass and the library cross-builds with `qcc`. The unit tests ran once on a QNX 8.0 x86_64 guest (2026-12-12): 37 of 40 tests pass, and the 3 that fail trace to number parsing on the guest (see Results). It has not been compared with the real 7.1 `libpps`.
 
 ## What it is
 

@@ -22,7 +22,7 @@ checks = [
     ("soak-3h-v2/SOAK-RESULT.md", "| Writes acknowledged | 3876400 |", "3,876,400"),
     ("soak-3h-v2/SOAK-RESULT.md", "| Settled memory drift, first to last quarter (limit 5 %) | 0.50 % |", "0.50"),
     ("qpp/qpp-mirror-guest.tap", "# 8 passed, 0 failed", "8 of 8"),
-    ("scan/summary.md", "| **Sum of target rows** | | | | **17** | **342 (35)** | **7** | **10** | **0** | **0** |", "342 heuristic"),
+    ("scan/summary.md", "| **Sum of target rows** | | | | **17** | **342 (35)** | **7** | **10** | **0** | **0** |", "342 matches, 35 of them heuristic"),
     ("scan/summary.md", "**9 distinct scanner features**: 4 supported,\n5 partial and 0 not supported", "4 are supported and 5 partial"),
     ("libpps/guest-tests.log", "# tests 15 pass 14 fail 1 skip 0", "37 of 40"),
     ("libpps/guest-tests.log", "# tests 2 pass 0 fail 2 skip 0", "37 of 40"),
