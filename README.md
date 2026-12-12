@@ -8,9 +8,9 @@
 
 **A persistent publish/subscribe service for QNX 8.0 that speaks the `/pps` file interface, so in-vehicle apps built on QNX 7.x PPS can keep running.**
 
-[![Watch the video](docs/assets/devpost/01-thumbnail.png)](https://youtu.be/7eAHTL3Y5M4)
+<!-- VIDEO_URL -->[![Watch the video](docs/assets/devpost/01-thumbnail.png)](https://youtu.be/7eAHTL3Y5M4)
 
-[Watch the video](https://youtu.be/7eAHTL3Y5M4) | [Try it in your browser](https://codewithjha.github.io/stele/try/) | [Codelab](codelab/stele-pps-on-qnx8/stele-pps-on-qnx8.md)
+<!-- VIDEO_URL -->[Watch the video](https://youtu.be/7eAHTL3Y5M4) | [Try it in your browser](https://codewithjha.github.io/stele/try/) | [Codelab](codelab/stele-pps-on-qnx8/stele-pps-on-qnx8.md)
 
 [![CI](https://github.com/CodewithJha/stele/actions/workflows/ci.yml/badge.svg)](https://github.com/CodewithJha/stele/actions/workflows/ci.yml)
 [![CodeQL](https://github.com/CodewithJha/stele/actions/workflows/codeql.yml/badge.svg)](https://github.com/CodewithJha/stele/actions/workflows/codeql.yml)
@@ -21,6 +21,26 @@
 [![Language](https://img.shields.io/badge/core-C11-c9b38a?style=flat-square&labelColor=1d2125)](src/)
 
 </div>
+
+## For judges: all links
+
+| What | Link |
+|---|---|
+| Demo video | <!-- VIDEO_URL -->[https://youtu.be/7eAHTL3Y5M4](https://youtu.be/7eAHTL3Y5M4) |
+| Site, in-browser demo, codelab | [Pages site](https://codewithjha.github.io/stele/) / [Try it](https://codewithjha.github.io/stele/try/) / [Codelab](https://codewithjha.github.io/stele/codelab/) |
+| Codelab pull request | [qnx/codelabs#129](https://github.com/qnx/codelabs/pull/129) |
+| Release | [v0.9.0](https://github.com/CodewithJha/stele/releases/tag/v0.9.0) |
+| Devpost | [stele-4h0m5t](https://devpost.com/software/stele-4h0m5t) |
+| Evidence | [Evidence index](docs/evidence/README.md) / [Claims recheck](docs/evidence/recheck/CLAIMS.md) |
+| Conformance, 87 of 87 on QNX 8.0 | [conformance-enc-nb.tap](docs/evidence/target/conformance-enc-nb.tap) |
+| 3 hour soak | [SOAK-RESULT.md](docs/evidence/soak-3h-v2/SOAK-RESULT.md) |
+| Fuzzing | [fuzz/SUMMARY.md](docs/evidence/fuzz/SUMMARY.md) |
+| QPP mirror | [docs/evidence/qpp/](docs/evidence/qpp/) |
+| libstelepps | [docs/LIBPPS.md](docs/LIBPPS.md) / [docs/evidence/libpps/](docs/evidence/libpps/) |
+| Trace | [docs/evidence/trace/](docs/evidence/trace/) |
+| CI runs | [CI](https://github.com/CodewithJha/stele/actions/workflows/ci.yml) / [CodeQL](https://github.com/CodewithJha/stele/actions/workflows/codeql.yml) |
+| One-command demo | [Docker and native, section "Try it in 5 minutes"](#try-it-in-5-minutes) / [demo/run-demo.sh](demo/run-demo.sh) |
+| Project | [CONTRIBUTING.md](CONTRIBUTING.md) / [LICENSE](LICENSE) |
 
 | Track | Built with | Headline result |
 |---|---|---|
