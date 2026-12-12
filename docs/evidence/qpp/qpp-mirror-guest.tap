@@ -1,0 +1,24 @@
+# QPP-I1 to QPP-I7 against a real QPP service
+# date: 2026-12-12T03:45Z
+# target: QNX SDP 8.0 guest (QEMU x86_64, TCG, no KVM), own image from qnx/build-image.sh
+# QPP: commit b5ca892f37464bea4ff88db3fdbbb2cc651da6a8, version 1.1.0, built from source with the SDP 8.0 toolchain (not part of this repository)
+# command: QPP=/tmp/qpp BRIDGE=/tmp/stele-bridge STELED=/tmp/steled sh tests/conformance/qpp.sh
+TAP version 13
+ok 1 - QPP-I1 100 attributes written through steled show up in the QPP value files with the chosen datatypes
+ok 2 - QPP-I1 later changes reach the value files
+ok 3 - QPP-I2 QPP stopped and started: the mirror waits, then writes the full current state again
+ok 4 - QPP-I3 steled restarted: the mirror reopens its streams, resyncs and keeps mirroring
+ok 5 - QPP-I4 an attribute and an object deleted in PPS are unlinked in QPP (unlink and rmdir work, nothing left stale)
+ok 6 - QPP-I5 a later value that does not fit the datatype is skipped and counted, the old value stays
+ok 7 - QPP-I6 names QPP refuses (a dot in an attribute or object name) are skipped and counted, other values continue
+# string size probe (PPS object o6, attribute big):
+#   500 bytes: QPP holds 500 bytes, rejected counter 2, last_error QPP does not accept the name /pps-qpp-test/demo/p.q/z
+#   1500 bytes: QPP holds 1500 bytes, rejected counter 2, last_error QPP does not accept the name /pps-qpp-test/demo/p.q/z
+#   2500 bytes: QPP holds 2500 bytes, rejected counter 2, last_error QPP does not accept the name /pps-qpp-test/demo/p.q/z
+#   4000 bytes: QPP holds 4000 bytes, rejected counter 2, last_error QPP does not accept the name /pps-qpp-test/demo/p.q/z
+#   8000 bytes: PPS write refused: cat: xwrite: Invalid argument
+#   16000 bytes: PPS write refused: cat: xwrite: Invalid argument
+#   60000 bytes: PPS write refused: cat: xwrite: Invalid argument
+ok 8 - QPP-I7 the mirror is still working after the size probe
+1..8
+# 8 passed, 0 failed

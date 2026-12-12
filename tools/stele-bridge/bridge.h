@@ -7,6 +7,7 @@
 #include "config.h"
 #include "net.h"
 #include "pps_io.h"
+#include "qpp_io.h"
 
 /* stele-bridge logic (docs/BRIDGES.md). Single threaded and driven by
  * sb_bridge_step(): the caller decides when to call it (poll() loop in
@@ -58,6 +59,7 @@ typedef struct sb_bridge_opts {
     const sb_config_t *cfg;             /* after sb_cfg_finish() */
     sb_pps_t pps;
     sb_net_t net;
+    sb_qpp_io_t qpp;                    /* ops NULL: no QPP mirror even if [qpp] is enabled */
     sb_event_fn on_event;
     void *event_user;
     sb_log_fn log;
@@ -86,6 +88,8 @@ void sb_bridge_step(sb_bridge_t *b);
 void sb_bridge_stop(sb_bridge_t *b);
 
 void sb_bridge_stats(const sb_bridge_t *b, sb_bridge_stats_t *s);
+/* Counters of the QPP mirror; s->state is "off" when there is none. */
+void sb_bridge_qpp_stats(const sb_bridge_t *b, sb_qpp_stats_t *s);
 
 /* For the poll() loop: how long to sleep at most, the socket descriptor (or
  * -1) and whether it has output pending, and the PPS descriptors. */

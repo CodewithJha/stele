@@ -12,7 +12,7 @@
 [![License](https://img.shields.io/badge/license-Apache--2.0-c9b38a?style=flat-square&labelColor=1d2125)](LICENSE)
 [![QNX](https://img.shields.io/badge/QNX-8.0%20(QEMU%20x86__64)-c9b38a?style=flat-square&labelColor=1d2125)](docs/BUILDING.md)
 [![Language](https://img.shields.io/badge/core-C11-c9b38a?style=flat-square&labelColor=1d2125)](src/)
-[![Host tests](https://img.shields.io/badge/host%20tests-221%20pass%2C%203%20skipped-c9b38a?style=flat-square&labelColor=1d2125)](docs/evidence/codelab/host-make-test-2026-12-11.log)
+[![Host tests](https://img.shields.io/badge/host%20tests-231%20pass%2C%203%20skipped-c9b38a?style=flat-square&labelColor=1d2125)](docs/evidence/qpp/host-make-test.log)
 [![Guest conformance](https://img.shields.io/badge/QNX%20guest%20conformance-85%20of%2085-c9b38a?style=flat-square&labelColor=1d2125)](docs/evidence/target/conformance-opens.tap)
 
 </div>
@@ -33,7 +33,7 @@ QNX open-sourced its [POSIX Publish Subscribe project (QPP)](https://github.com/
 
 - **QPP is QNX's direction for new signal work.** It serves typed value, control and metadata files, can generate them from a COVESA VSS signal catalog, and comes with a signal framework (connectors for CAN or SOME/IP, adaptors for IVI or the cluster) and playback tooling. A team starting a new design should look at it first.
 - **Stele is for code that already exists.** It keeps the PPS model: objects with `name:encoding:value` attributes, merge on write, `?wait` and `?delta` reads, `.all` and `.notify`, and a persistent store that survives `kill -9`. A program that only calls `open`, `read` and `write` on `/pps` needs no code change. The 7.1-style demo apps in [demo/hvac](demo/hvac) run unchanged on 8.0; no real 7.1 product has been tried yet (see [Status and limits](#status-and-limits)). Moving that program to QPP means changing its data model, not just its paths.
-- **They can run side by side.** Stele and QPP are separate mount points. A one-way mirror from `/pps` into QPP value files is designed ([docs/design/qpp-mirror.md](docs/design/qpp-mirror.md), [docs/BRIDGES.md](docs/BRIDGES.md) section 4) and is **not built yet**. The MQTT bridge is built.
+- **They can run side by side.** Stele and QPP are separate mount points. A one-way mirror from `/pps` into QPP value files is built in `stele-bridge` (off by default, `[qpp] enabled = yes`) and ran against a real QPP 1.1.0 built from source on the QNX 8.0 guest ([docs/design/qpp-mirror.md](docs/design/qpp-mirror.md), [docs/BRIDGES.md](docs/BRIDGES.md) section 4, [evidence](docs/evidence/qpp/)). It was run under QEMU only, not on hardware.
 
 The QNX 8.0 discontinuation notice (below) is why the gap exists. Nothing here says one project is better than the other.
 
@@ -100,7 +100,7 @@ An object is a file under `/pps`. Reading it returns an `@name` header and one `
 | `steled` | The resource manager at `/pps`: objects, merge, `?wait`, `?delta`, `.all`, `.notify`, filters, `?opens`, persistence, limits, non-root operation | [src/qnx/](src/qnx/), core in [src/](src/) |
 | Journal and snapshot | CRC32 per record, atomic snapshot replace, torn-write recovery, compaction | [src/journal.c](src/journal.c), [docs/PERSISTENCE.md](docs/PERSISTENCE.md) |
 | Stele Inspector | Web dashboard for developers and reviewers (not for drivers): objects, event stream, subscribers, journal health, bridges, replay | [tools/stele-inspect/](tools/stele-inspect/) |
-| `stele-bridge` | Mirrors objects to MQTT 3.1.1 with its own small client | [tools/stele-bridge/](tools/stele-bridge/), [docs/BRIDGES.md](docs/BRIDGES.md) |
+| `stele-bridge` | Mirrors objects to MQTT 3.1.1 with its own small client, and optionally one way into QPP value files | [tools/stele-bridge/](tools/stele-bridge/), [docs/BRIDGES.md](docs/BRIDGES.md) |
 | `stele-replay` | Records a delta stream and plays it back into `/pps` with the original timing | [tools/stele-replay/](tools/stele-replay/) |
 | `stele-sim` | Host simulator that drives the real core and journal with scripted HVAC, media and flood scenarios | [tools/stele-sim/](tools/stele-sim/) |
 | Demo apps | 7.1-style HVAC, media and flood/gauge programs that only use `open`, `read` and `write` | [demo/](demo/) |
@@ -224,12 +224,13 @@ Every result below is read from a file in the repository. Nothing here compares 
 
 | Suite | Where it runs | Result | Evidence |
 |---|---|---|---|
-| Host unit, persistence, power-cut model, bridge, replay, simulator, inspector tests (`make test`) | Linux | 224 run, 221 pass, 0 fail, 3 skipped (2 need a QNX target, 1 needs Mosquitto) | [host-make-test-2026-12-11.log](docs/evidence/codelab/host-make-test-2026-12-11.log); earlier counts in [docs/evidence/phaseh/](docs/evidence/phaseh/) |
+| Host unit, persistence, power-cut model, bridge, replay, simulator, inspector tests (`make test`) | Linux | 234 run, 231 pass, 0 fail, 3 skipped (2 need a QNX target, 1 needs Mosquitto) | [host-make-test.log](docs/evidence/qpp/host-make-test.log) (re-run after the QPP mirror was added); earlier counts in [docs/evidence/phaseh/](docs/evidence/phaseh/) |
 | Conformance runner (`tests/conformance/run.sh`) | QNX 8.0 guest, QEMU | 85 of 85 TAP lines pass, 0 skipped | [conformance-opens.tap](docs/evidence/target/conformance-opens.tap) |
 | Limits (T-LIM) | guest | 10 of 10 | [lim-final.tap](docs/evidence/target/lim-final.tap) |
 | Replay against a real `/pps` (T-RPL) | guest | 6 of 6 | [rpl-final.tap](docs/evidence/target/rpl-final.tap) |
 | MQTT bridge, test broker written for this project | guest | 10 of 10 | [brg-final.tap](docs/evidence/bridge/brg-final.tap) |
 | MQTT bridge against Mosquitto 2.0.21 | guest / host | 10 of 10 / 19 of 19 | [target](docs/evidence/bridge/brg-mosquitto-target.tap), [host](docs/evidence/bridge/brg-mosquitto-host.tap) |
+| QPP mirror against a real QPP 1.1.0 (QPP-I1 to I7) | guest | 8 of 8 | [qpp-mirror-guest.tap](docs/evidence/qpp/qpp-mirror-guest.tap) |
 | Image boot check, open and secure policy | guest | 6 of 6 / 7 of 7 | [nopolicy](docs/evidence/image/boot-check-nopolicy.tap), [secure](docs/evidence/image/boot-check-secure.tap) |
 | Security tests with a compiled `secpol` policy | guest | 7 of 7 | [sec-secure.tap](docs/evidence/secpol/sec-secure.tap) |
 | Orderly restart and `kill -9` | guest | 9 of 9 | [persist-2026-12-07.tap](docs/evidence/target/persist-2026-12-07.tap) |
@@ -323,7 +324,7 @@ qnx/run-qemu.sh build/image 2222 &                        # keep the guest runni
 5. Mirror the state to MQTT, then move one consumer off PPS with an inbound MQTT write.
 6. Check your own code's `/pps` paths and options against the compatibility matrix.
 
-The host steps were re-run on 2026-12-11 and match the codelab text (test count in [host-make-test-2026-12-11.log](docs/evidence/codelab/host-make-test-2026-12-11.log)). The QNX guest steps are shown with output recorded on 2026-12-07 ([logs](docs/evidence/codelab/)); they were not re-run for this edit. The QPP step is not built. The MQTT steps use a small test broker; the bridge has separately passed its tests against Mosquitto 2.0.21.
+The host steps were re-run on 2026-12-11 and match the codelab text (test count in [host-make-test-2026-12-11.log](docs/evidence/codelab/host-make-test-2026-12-11.log)). The QNX guest steps are shown with output recorded on 2026-12-07 ([logs](docs/evidence/codelab/)); they were not re-run for this edit. The QPP step was run on the guest against a real QPP (output in [docs/evidence/qpp/](docs/evidence/qpp/)). The MQTT steps use a small test broker; the bridge has separately passed its tests against Mosquitto 2.0.21.
 
 ## The Inspector
 
@@ -364,7 +365,7 @@ broker = 10.0.2.2:1883
 qos = 1
 ```
 
-Recorded output, with topics such as `stele/qemu1/state/demo/hvac/status/temp_c` and payload `21.5`: [step 7](docs/evidence/codelab/step7-mqtt.log). Not supported: TLS, MQTT 5 and QoS 2. The client can send a user name and password, but that was not tested against a broker. The QPP mirror is not built.
+Recorded output, with topics such as `stele/qemu1/state/demo/hvac/status/temp_c` and payload `21.5`: [step 7](docs/evidence/codelab/step7-mqtt.log). Not supported: TLS, MQTT 5 and QoS 2. The client can send a user name and password, but that was not tested against a broker. The QPP mirror is a second, optional output of the same bridge: set `[qpp] enabled = yes`, `mount = /dev/qpp` and `root = /dev/qpp/stele`; it runs with MQTT off too. Recorded demo: [qpp-mirror-demo.out](docs/evidence/qpp/qpp-mirror-demo.out) (`demo/qpp-mirror-demo.sh`).
 
 ## Record and replay
 
@@ -395,7 +396,8 @@ What is not done, or only partly done:
 - **No comparison with a real 7.1 PPS.** `?opens`, `_opens` and `%@name.r,w` follow the public documentation, with interpretation where it is silent ([opens-notes.md](docs/evidence/pps-docs/opens-notes.md)). No real 7.1 application has been run against Stele.
 - **No real power cut.** Power-loss behaviour is checked with a host model and by killing the QEMU process on the guest, not by cutting power. The counts were lower than planned (D-74).
 - **Soak is partial.** 3 hours, not the planned 8, without the bridge and demo apps, and the memory check failed (see [above](#the-3-hour-soak)). A later 1 hour run on the QEMU guest passed the settled memory rule (0.00 % spread and drift); it is 1 hour under emulation, not a multi-day soak on hardware.
-- **Not built:** the QPP mirror, the Inspector's serial transport.
+- **QPP mirror:** built and run on the QEMU guest against a real QPP 1.1.0 (8 of 8 guest tests, 9 host tests with a fake QPP). Not done: a hardware run, QPP static (catalog) mode, QPP control files, a two-way mirror, QPP's own string size limit (4000 bytes were held; larger values never reached QPP).
+- **Not built:** the Inspector's serial transport.
 - **Priority demo:** run on the guest, pass criteria not met, no benefit shown under emulation; no KVM or hardware run ([above](#priority-demo-t-prio-001-not-shown)).
 - **Not run on QNX:** `critical` publishers (C-31, a stretch feature, rejected with `ENOTSUP`); some rows of the compatibility matrix have no passing target test, and the matrix marks which.
 - **Bridge:** no TLS, no MQTT 5, no QoS 2.
@@ -407,7 +409,7 @@ Decisions and known gaps: [docs/DECISIONS.md](docs/DECISIONS.md). The earlier de
 
 ## Roadmap
 
-Open work, in the order it would be tackled: a longer soak that includes the bridge and demos and an explanation of the memory spread; a run on real hardware with a real power cut; the priority demo on KVM or hardware; comparison of `?opens` and other gaps against a real 7.1 PPS where one is available; the QPP mirror. The dated plan is in [docs/ROADMAP.md](docs/ROADMAP.md).
+Open work, in the order it would be tackled: a longer soak that includes the bridge and demos and an explanation of the memory spread; a run on real hardware with a real power cut; the priority demo on KVM or hardware; comparison of `?opens` and other gaps against a real 7.1 PPS where one is available; the QPP mirror on hardware and with a QPP catalog. The dated plan is in [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## Contributing
 

@@ -66,6 +66,7 @@ typedef struct sb_config {
 
     int qpp_enabled;
     char qpp_root[SB_CFG_PATH_MAX];
+    char qpp_mount[SB_CFG_PATH_MAX];    /* where QPP is mounted; the mirror never creates it */
 
     /* which keys were given, for derived defaults and duplicate detection */
     unsigned long seen;

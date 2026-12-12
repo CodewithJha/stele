@@ -9,6 +9,7 @@
 
 #include "json.h"
 #include "mqtt.h"
+#include "qpp.h"
 #include "stele/attr.h"
 #include "stele/limits.h"
 #include "stele/util.h"
@@ -59,6 +60,7 @@ struct sb_bridge {
     sb_log_fn log;
     void *log_user;
     int dry;
+    sb_qpp_t *qpp;                      /* second consumer of the delta streams, qpp.c */
     int idle;                           /* MQTT disabled: nothing to do */
     char password[1100];
     size_t pwlen;
@@ -1736,6 +1738,8 @@ void sb_bridge_step(sb_bridge_t *b)
                 progress |= net_step(b);
             progress |= pump_pps(b);
         }
+        if (b->qpp)
+            progress |= sb_qpp_step(b->qpp, b->now);
         if (!progress)
             break;
     }
@@ -1761,6 +1765,8 @@ void sb_bridge_stop(sb_bridge_t *b)
     }
     stele_sbuf_free(&b->out);
     stele_sbuf_free(&b->in);
+    sb_qpp_free(b->qpp);
+    b->qpp = NULL;
     b->out_off = 0;
     b->ninfl = 0;
     b->mq = MQ_OFF;
@@ -1787,12 +1793,23 @@ void sb_bridge_stats(const sb_bridge_t *b, sb_bridge_stats_t *s)
     s->inbound_enabled = b->inbound_enabled;
 }
 
+void sb_bridge_qpp_stats(const sb_bridge_t *b, sb_qpp_stats_t *s)
+{
+    if (b->qpp) {
+        sb_qpp_stats(b->qpp, s);
+    } else {
+        memset(s, 0, sizeof *s);
+        s->state = "off";
+    }
+}
+
 int sb_bridge_wait_ms(const sb_bridge_t *b)
 {
     uint64_t now = b->net.ops->now_ms(b->net.ctx), best = 1000, t = 0;
+    int qms = b->qpp ? sb_qpp_wait_ms(b->qpp, now) : 1000;
 
     if (b->idle)
-        return 1000;
+        return qms;
     if (b->mq == MQ_BACKOFF)
         t = b->next_connect;
     else if (b->mq == MQ_UP)
@@ -1808,7 +1825,7 @@ int sb_bridge_wait_ms(const sb_bridge_t *b)
     }
     if (b->mq == MQ_UP && b->ninfl && best > 250)
         best = 250;
-    return (int)best;
+    return qms < (int)best ? qms : (int)best;
 }
 
 int sb_bridge_net_fd(const sb_bridge_t *b)
@@ -1827,9 +1844,11 @@ size_t sb_bridge_pps_fds(const sb_bridge_t *b, int *fds, size_t cap)
 {
     size_t n = 0;
 
+    if (b->qpp)
+        n = sb_qpp_pps_fds(b->qpp, fds, cap);
     /* A full window means PPS is not read, so a readable descriptor must not wake poll(). */
     if (b->mq == MQ_UP && b->ninfl >= SB_WINDOW)
-        return 0;
+        return n;
     for (size_t i = 0; i < b->ndirs && n < cap; i++) {
         int fd = b->pps.ops->fd(b->pps.ctx, b->dirs[i].h);
 
@@ -1853,6 +1872,14 @@ sb_bridge_t *sb_bridge_new(const sb_bridge_opts_t *o)
     b->log = o->log;
     b->log_user = o->log_user;
     b->dry = o->dry_run;
+    if (b->cfg.qpp_enabled && !b->dry && o->qpp.ops) {
+        b->qpp = sb_qpp_new(&b->cfg, b->pps, o->qpp, b->on_event, b->event_user, b->log,
+                            b->log_user);
+        if (!b->qpp) {
+            sb_bridge_free(b);
+            return NULL;
+        }
+    }
     if (o->password && o->password_len < sizeof b->password) {
         memcpy(b->password, o->password, o->password_len);
         b->pwlen = o->password_len;
@@ -1886,6 +1913,7 @@ void sb_bridge_free(sb_bridge_t *b)
     if (b->dirs)
         close_all_dirs(b);
     abort_work(b);
+    sb_qpp_free(b->qpp);
     while (b->objs)
         obj_free(b, b->objs);
     stele_sbuf_free(&b->out);

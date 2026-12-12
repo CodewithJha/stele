@@ -25,6 +25,9 @@ typedef struct env {
     fb_t fb;
     sb_config_t cfg;
     sb_bridge_t *br;
+    sb_qpp_io_t qio;                    /* ops NULL: no QPP mirror */
+    int nqbr;
+    sb_event_t last_qbr;
     char err[256];
     /* events */
     int nbr, nmap;
@@ -38,7 +41,10 @@ typedef struct env {
 static inline void env_event(void *u, const sb_event_t *ev)
 {
     env_t *e = u;
-    if (ev->kind == SB_EV_BR) {
+    if (ev->kind == SB_EV_BR && ev->link && strcmp(ev->link, "qpp") == 0) {
+        e->nqbr++;
+        e->last_qbr = *ev;
+    } else if (ev->kind == SB_EV_BR) {
         e->nbr++;
         e->last_br = *ev;
         snprintf(e->last_state, sizeof e->last_state, "%s", ev->state ? ev->state : "");
@@ -110,6 +116,7 @@ static inline void env_start(env_t *e, int dry, const char *pw)
     o.cfg = &e->cfg;
     o.pps = sb_pps_mem_iface(e->mem);
     o.net = fb_net(&e->fb);
+    o.qpp = e->qio;
     o.on_event = env_event;
     o.event_user = e;
     o.log = env_log;

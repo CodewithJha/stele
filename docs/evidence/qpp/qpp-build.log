@@ -1,0 +1,17 @@
+# QPP build
+# date: 2026-12-12T03:45Z
+# target: QNX SDP 8.0 guest (QEMU x86_64, TCG, no KVM), own image from qnx/build-image.sh
+# QPP: commit b5ca892f37464bea4ff88db3fdbbb2cc651da6a8, version 1.1.0, built from source with the SDP 8.0 toolchain (not part of this repository)
+# command: source ~/qnx800/qnxsdp-env.sh; make -j3   (in the QPP clone)
+# exit 0; first and last lines of the build log:
+make  -Clib -fMakefile  
+make[1]: Entering directory '/workspace/qnx-hack/qpp-src/lib'
+make  -Clibplayback -fMakefile  
+make[2]: Entering directory '/workspace/qnx-hack/qpp-src/lib/libplayback'
+make  -Clinux -fMakefile  
+...
+make[4]: Leaving directory '/workspace/qnx-hack/qpp-src/signal-framework/signal-service/nto/x86_64'
+make[3]: Leaving directory '/workspace/qnx-hack/qpp-src/signal-framework/signal-service/nto'
+make[2]: Leaving directory '/workspace/qnx-hack/qpp-src/signal-framework/signal-service'
+make[1]: Leaving directory '/workspace/qnx-hack/qpp-src/signal-framework'
+EXIT 0

@@ -91,7 +91,7 @@ Progress note (2026-12-07, done early on the host): the `stele-bridge` MQTT work
 | Hours | IST | Work | Output |
 |---|---|---|---|
 | 0 to 3 | 09:00 to 12:00 | `stele-bridge` MQTT: packet codec with unit tests (T-BRG-011), CONNECT, PUBLISH with retain, QoS 1 window, keep alive, backoff, resync, inbound allowlist | MQTT state visible in `mosquitto_sub` |
-| 3 to 4 | 12:00 to 13:00 | QPP mirror, strictly timeboxed: clone and build QPP from its own repository; if it runs, implement the mirror; if not, record why and drop it | QPP decision recorded |
+| 3 to 4 | 12:00 to 13:00 | QPP mirror, strictly timeboxed: clone and build QPP from its own repository; if it runs, implement the mirror; if not, record why and drop it | QPP decision recorded (done 2026-12-12: QPP built and run, mirror implemented; see D-110) |
 | 4 to 6 | 13:00 to 15:00 | Demo apps: HVAC trio, media player, flood and gauge | apps run unchanged against `steled` |
 | 6 to 10 | 15:00 to 19:00 | `stele-inspect`: server, Board and drawer, Stream, Persistence, Subscribers, following [DESIGN.md](DESIGN.md) | live Board in the browser |
 | 10 to 12 | 19:00 to 21:00 | `stele-replay` record, replay and journal conversion; Bridges screen | replay round trip works |
@@ -137,7 +137,7 @@ Video storyboard (target 2:40, hard limit 3:00):
 | 0:40 to 1:10 | `echo` and `cat ...?wait,delta` in two terminals; the unchanged HVAC app runs |
 | 1:10 to 1:40 | Inspector Board live; flood publisher at low priority while the high-priority gauge keeps updating, with Stele's own counters visible |
 | 1:40 to 2:10 | `kill -9 steled` mid-write, restart, state intact; then the torture counts ("N power-cut cycles, 0 corrupt objects") |
-| 2:10 to 2:35 | The same objects in `mosquitto_sub` (and QPP if the stretch landed): "migrate on your schedule" |
+| 2:10 to 2:35 | The same objects in `mosquitto_sub` (and QPP, which landed; see docs/evidence/qpp/): "migrate on your schedule" |
 | 2:35 to 2:50 | Repository map: `src/resmgr.c`, `qnx/secpol/stele.secpol`, `qnx/image.build`, evidence folder, codelab link, licence |
 
 ## 4. Gates
@@ -172,7 +172,7 @@ If time runs short, features are cut in this order (first line is cut first). Cu
 
 | Order | Cut | What remains |
 |---|---|---|
-| 1 | QPP mirror | MQTT bridge |
+| 1 | QPP mirror (built, D-110; cut only if a later change breaks it) | MQTT bridge |
 | 2 | Inspector Replay screen | `stele-replay` command-line tool |
 | 3 | Inspector light theme, serial transport, export | dark theme over UDP |
 | 4 | `aarch64le` build check | x86_64 target of record |
@@ -192,7 +192,7 @@ Planned directions, in rough priority order. None is promised.
 
 - Per-directory locking to reduce contention between unrelated publishers.
 - MQTT over TLS and broker authentication by certificate; MQTT 5 user properties for encoding and sequence.
-- Two-way QPP mirror and a VSS catalogue generator from a PPS tree.
+- Two-way QPP mirror, QPP static (catalog) mode and a VSS catalogue generator from a PPS tree. (The one-way QPP mirror is built, D-110.)
 - Per-object sync policy (`?sync=always`).
 - `critical` publishers and `*@name`, and possibly `?server` objects, if users ask for them.
 - A clean-room, source-level helper library for building and parsing PPS text, for programs that used the QNX encoder/decoder API (not binary compatible).

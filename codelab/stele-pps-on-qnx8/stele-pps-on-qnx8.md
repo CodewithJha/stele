@@ -47,7 +47,7 @@ Positive
 : All output shown is copied from real logs in [docs/evidence/codelab/](https://github.com/CodewithJha/stele/tree/master/docs/evidence/codelab). HOST output was reproduced again on 2026-12-12 (the simulator, replay, bridge dry run and inspector commands). TARGET output was not re-run for this edit.
 
 Negative
-: The QPP mirror is not built. Step `Mirror into QPP` explains what exists. The MQTT steps use a small test broker, not Mosquitto.
+: The QPP mirror was run on the guest against a real QPP; step `Mirror into QPP` shows it. The MQTT steps use a small test broker, not Mosquitto.
 
 ## System Set Up
 Duration: 6:00
@@ -468,19 +468,74 @@ stele-bridge: br state=connected published=0 acked=0 inflight=0 inbound=1 reject
 Negative
 : The bridge refuses an inbound path inside an exported directory, so this run needed two configs (D-87). Since D-92 one config can export `object = /pps/demo/hvac/status` and allow `/pps/demo/hvac/control` inbound ([BRIDGES.md](https://github.com/CodewithJha/stele/blob/master/docs/BRIDGES.md) section 5). Test T-BRG-034 covers that on the guest; this codelab step was not re-run with it.
 
-## Mirror into QPP (not built)
-Duration: 2:00
+## Mirror into QPP
+Duration: 5:00
 
-This step has no commands and no output, because the QPP mirror is **designed but not built**. No code for it exists in the repository.
+The bridge can mirror the same state one way into QPP value files. This was built and run on the QNX 8.0 QEMU guest against a real QPP 1.1.0 that was built from its own repository (commit `b5ca892`). QPP is not part of Stele and is not copied into it.
 
-What exists is the design in [docs/design/qpp-mirror.md](https://github.com/CodewithJha/stele/blob/master/docs/design/qpp-mirror.md). In short:
+The bridge config. MQTT is off, and `mount` is where QPP is mounted. The demo uses its own mount names so it does not touch other services:
 
-- The mirror is one-way: Stele attribute to QPP value file. Nothing is read back.
-- It would live in `stele-bridge`, as a second consumer of the same `.all?delta` stream the MQTT export uses. `steled` would not change.
-- Some QPP details (the open-time query syntax for the datatype, whether `unlink()` removes a value file) are assumed in the design and were not checked against a real QPP service.
+```ini
+[bridge]
+mount = /pps-qpp-demo
+label = qppdemo
+
+[export]
+path = /pps-qpp-demo/demo/**
+
+[mqtt]
+enabled = no
+
+[qpp]
+enabled = yes
+mount = /dev/qpp-demo
+root = /dev/qpp-demo/stele
+```
+
+Build QPP and run the demo script ([demo/qpp-mirror-demo.sh](https://github.com/CodewithJha/stele/blob/master/demo/qpp-mirror-demo.sh)):
+
+```bash
+# On the host: build QPP from its own repository (not part of Stele), copy it to the guest
+source ~/qnx800/qnxsdp-env.sh
+git clone https://github.com/qnx/qnx-posix-publish-subscribe qpp-src   # the run used commit b5ca892
+make -C qpp-src -j3                                                   # builds qpp-src/qpp/nto/x86_64/o/qpp
+scp -P 2222 qpp-src/qpp/nto/x86_64/o/qpp root@127.0.0.1:/tmp/qpp
+scp -P 2222 demo/qpp-mirror-demo.sh root@127.0.0.1:/tmp/
+# On the guest: the script starts its own QPP, steled and bridge, then stops them
+QPP=/tmp/qpp STELED=/tmp/steled BRIDGE=/tmp/stele-bridge sh /tmp/qpp-mirror-demo.sh
+```
+
+Real output ([qpp-mirror-demo.out](https://github.com/CodewithJha/stele/blob/master/docs/evidence/qpp/qpp-mirror-demo.out), trimmed here to the key lines). PPS `:n:` becomes a `double`, `:b:` a `boolean`, and `::` a `string`. QPP reads a double back with six decimals:
+
+```text
+== QPP tree under /dev/qpp-demo/stele/demo
+/dev/qpp-demo/stele/demo:
+hvac
+lobby
+
+/dev/qpp-demo/stele/demo/hvac:
+name
+on
+temp_c
+hvac/temp_c = 21.500000   (datatype double)
+hvac/on = true   (datatype boolean)
+hvac/name = kitchen   (datatype string)
+lobby/temp_c = 19.250000   (datatype double)
+
+== change a value, then delete an object in PPS
+hvac/temp_c = 23.000000
+/dev/qpp-demo/stele/demo:
+hvac
+
+== QPP service stopped and started again: the mirror writes the state again
+mirror back after about 6 s
+hvac/temp_c = 23.000000
+```
+
+The guest test suite for this step has 8 TAP tests and all pass against the real QPP ([qpp-mirror-guest.tap](https://github.com/CodewithJha/stele/blob/master/docs/evidence/qpp/qpp-mirror-guest.tap)). The raw checks of QPP's file interface are in [qpp-api-probe.log](https://github.com/CodewithJha/stele/blob/master/docs/evidence/qpp/qpp-api-probe.log).
 
 Negative
-: Do not expect `/dev/qpp` entries from this codelab. If the mirror is built later, this step will get a real check and a real log.
+: Limits: QEMU only, not hardware. QPP refuses names with a `.` or `?` (such attributes are skipped and counted). Datatype `boolean` is spelled that way, not `bool`. QPP's own limit on string size was not found: 4000 bytes were held in full, and larger values never got past PPS. The QPP static (catalog) mode and control files were not used.
 
 ## Audit your own code (HOST)
 Duration: 4:00
@@ -516,7 +571,7 @@ What ran, and what did not:
 
 - Stage 1, run unchanged: the three HVAC apps worked against `steled` on a QNX 8.0 QEMU guest.
 - Stage 2, bridge: ran on the guest against a test broker written for this project, in both directions. It was not run against Mosquitto in this codelab.
-- Stage 3, QPP: not built.
+- Stage 3, QPP: the one-way mirror ran on the guest against a real QPP 1.1.0 (step `Mirror into QPP`). QPP code was not ported; no app was rewritten for QPP.
 - These runs used software emulation. They say nothing about speed.
 
 Clean up the host files:

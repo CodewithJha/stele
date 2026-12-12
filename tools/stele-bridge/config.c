@@ -19,7 +19,8 @@ enum {
     K_MOUNT = 1ul << 0, K_LABEL = 1ul << 1, K_EVENTS = 1ul << 2, K_ENABLED = 1ul << 3,
     K_BROKER = 1ul << 4, K_CLIENT = 1ul << 5, K_PREFIX = 1ul << 6, K_QOS = 1ul << 7,
     K_RETAIN = 1ul << 8, K_PAYLOAD = 1ul << 9, K_OBJTOP = 1ul << 10, K_KEEPALIVE = 1ul << 11,
-    K_USER = 1ul << 12, K_PWFILE = 1ul << 13, K_QENABLED = 1ul << 14, K_QROOT = 1ul << 15
+    K_USER = 1ul << 12, K_PWFILE = 1ul << 13, K_QENABLED = 1ul << 14, K_QROOT = 1ul << 15,
+    K_QMOUNT = 1ul << 16
 };
 
 static void seterr(char *err, size_t cap, int line, const char *fmt, ...)
@@ -63,6 +64,7 @@ void sb_cfg_init(sb_config_t *c)
     c->retain = 1;
     c->keepalive = 30;
     snprintf(c->qpp_root, sizeof c->qpp_root, "/dev/qpp/stele");
+    snprintf(c->qpp_mount, sizeof c->qpp_mount, "/dev/qpp");
 }
 
 /* ---- small validators ---------------------------------------------------- */
@@ -503,10 +505,8 @@ static int set_key(sb_config_t *c, const char *sec, const char *key, char *val, 
         ok = (val[0] == '\0' || val[0] == '/') && copy_str(c->password_file, sizeof c->password_file, val) == 0;
     } else if (KEY("qpp", "enabled", K_QENABLED)) {
         ok = parse_yesno(val, &c->qpp_enabled) == 0;
-        if (ok && c->qpp_enabled) {
-            seterr(err, cap, line, "the QPP mirror is not implemented in this build; set enabled = no");
-            return -1;
-        }
+    } else if (KEY("qpp", "mount", K_QMOUNT)) {
+        ok = val[0] == '/' && copy_str(c->qpp_mount, sizeof c->qpp_mount, val) == 0;
     } else if (KEY("qpp", "root", K_QROOT)) {
         ok = val[0] == '/' && copy_str(c->qpp_root, sizeof c->qpp_root, val) == 0;
     } else {
@@ -684,6 +684,23 @@ int sb_cfg_finish(sb_config_t *c, int dry_run, char *err, size_t errcap)
     if (c->mqtt_enabled && !dry_run && !c->broker[0]) {
         seterr(err, errcap, 0, "[mqtt] broker is required when MQTT is enabled");
         return -1;
+    }
+    if (c->qpp_enabled) {
+        size_t ml = strlen(c->qpp_mount), rl = strlen(c->qpp_root);
+
+        while (rl > 1 && c->qpp_root[rl - 1] == '/')
+            c->qpp_root[--rl] = '\0';
+        while (ml > 1 && c->qpp_mount[ml - 1] == '/')
+            c->qpp_mount[--ml] = '\0';
+        if (strncmp(c->qpp_root, c->qpp_mount, ml) != 0 ||
+            (c->qpp_root[ml] != '\0' && c->qpp_root[ml] != '/')) {
+            seterr(err, errcap, 0, "[qpp] root must be the QPP mount or a path below it");
+            return -1;
+        }
+        if (strpbrk(c->qpp_root + ml, ".?") != NULL) {
+            seterr(err, errcap, 0, "[qpp] root must not contain '.' or '?' below the mount (QPP refuses them)");
+            return -1;
+        }
     }
     return 0;
 }

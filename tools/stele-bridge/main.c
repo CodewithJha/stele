@@ -49,9 +49,9 @@ static void event_fn(void *user, const sb_event_t *ev)
     sb_event_emit(user, ev);
     if (ev->kind == SB_EV_BR && g_verbose >= 1) {
         snprintf(line, sizeof line,
-                 "br state=%s published=%llu acked=%llu inflight=%llu inbound=%llu rejected=%llu "
+                 "br link=%s state=%s published=%llu acked=%llu inflight=%llu inbound=%llu rejected=%llu "
                  "reconnects=%llu purges=%llu%s%s",
-                 ev->state, (unsigned long long)ev->published, (unsigned long long)ev->acked,
+                 ev->link, ev->state, (unsigned long long)ev->published, (unsigned long long)ev->acked,
                  (unsigned long long)ev->inflight, (unsigned long long)ev->inbound,
                  (unsigned long long)ev->rejected, (unsigned long long)ev->reconnects,
                  (unsigned long long)ev->purges, ev->last_error ? " error=" : "",
@@ -158,8 +158,8 @@ int main(int argc, char **argv)
         fprintf(stderr, "stele-bridge: %s\n", err);
         return 1;
     }
-    if (!cfg.mqtt_enabled && !dry) {
-        fprintf(stderr, "stele-bridge: nothing to do: [mqtt] is disabled\n");
+    if (!cfg.mqtt_enabled && !cfg.qpp_enabled && !dry) {
+        fprintf(stderr, "stele-bridge: nothing to do: [mqtt] and [qpp] are both disabled\n");
         return 1;
     }
 
@@ -193,6 +193,7 @@ int main(int argc, char **argv)
     o.cfg = &cfg;
     o.pps = sb_pps_posix();
     o.net = sb_net_tcp();
+    o.qpp = sb_qpp_posix();
     o.on_event = event_fn;
     o.event_user = g_ev;
     o.log = log_fn;

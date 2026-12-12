@@ -23,7 +23,7 @@ There are three migration stages:
 2. Bridge the same state to MQTT (Stele's `stele-bridge`).
 3. Rewrite the app for MQTT or QPP.
 
-What is built today: the portable core, `steled` (the QNX resource manager), the bridge, the replay tool, the HVAC demo apps, the simulator and the inspector. The HOST steps use the simulator in place of `steled`; the TARGET steps use the real `steled` on QNX 8.0 under QEMU. QPP (stage 3, QPP branch) is not built.
+What is built today: the portable core, `steled` (the QNX resource manager), the bridge, the replay tool, the HVAC demo apps, the simulator and the inspector. The HOST steps use the simulator in place of `steled`; the TARGET steps use the real `steled` on QNX 8.0 under QEMU. The one-way QPP mirror (step 9) is built and ran on the guest against a real QPP; rewriting an app for QPP is not done here.
 
 ## Step 1: Boot a QNX 8.0 QEMU target
 
@@ -395,9 +395,66 @@ mode::auto                        mode::auto
 
 ## Step 9: Optional, mirror into QPP
 
-### Not run
+### TARGET
 
-The QPP mirror is a stretch item and is **not implemented**, so this step was not run and has no output. If it is built later, the check is `cat '/dev/qpp/stele/demo/hvac/status/temp_c?text'`. It stays in the outline for the reader who wants it, or it can be removed.
+The mirror was built and run on the QNX 8.0 QEMU guest against a real QPP 1.1.0, built from its own repository (commit `b5ca892`) and copied in at run time. Bridge config, with MQTT off:
+
+```ini
+[bridge]
+mount = /pps-qpp-demo
+label = qppdemo
+
+[export]
+path = /pps-qpp-demo/demo/**
+
+[mqtt]
+enabled = no
+
+[qpp]
+enabled = yes
+mount = /dev/qpp-demo
+root = /dev/qpp-demo/stele
+```
+
+```bash
+# On the host: build QPP from its own repository (not part of Stele), copy it to the guest
+source ~/qnx800/qnxsdp-env.sh
+git clone https://github.com/qnx/qnx-posix-publish-subscribe qpp-src   # the run used commit b5ca892
+make -C qpp-src -j3                                                   # builds qpp-src/qpp/nto/x86_64/o/qpp
+scp -P 2222 qpp-src/qpp/nto/x86_64/o/qpp root@127.0.0.1:/tmp/qpp
+scp -P 2222 demo/qpp-mirror-demo.sh root@127.0.0.1:/tmp/
+# On the guest: the script starts its own QPP, steled and bridge, then stops them
+QPP=/tmp/qpp STELED=/tmp/steled BRIDGE=/tmp/stele-bridge sh /tmp/qpp-mirror-demo.sh
+```
+
+Real output ([qpp-mirror-demo.out](../docs/evidence/qpp/qpp-mirror-demo.out), trimmed to the key lines):
+
+```text
+== QPP tree under /dev/qpp-demo/stele/demo
+/dev/qpp-demo/stele/demo:
+hvac
+lobby
+
+/dev/qpp-demo/stele/demo/hvac:
+name
+on
+temp_c
+hvac/temp_c = 21.500000   (datatype double)
+hvac/on = true   (datatype boolean)
+hvac/name = kitchen   (datatype string)
+lobby/temp_c = 19.250000   (datatype double)
+
+== change a value, then delete an object in PPS
+hvac/temp_c = 23.000000
+/dev/qpp-demo/stele/demo:
+hvac
+
+== QPP service stopped and started again: the mirror writes the state again
+mirror back after about 6 s
+hvac/temp_c = 23.000000
+```
+
+The guest tests pass 8 of 8 ([qpp-mirror-guest.tap](../docs/evidence/qpp/qpp-mirror-guest.tap)). Limits: QEMU only; names with `.` or `?` are refused by QPP; the datatype is spelled `boolean`; QPP's string size limit was not found (4000 bytes held).
 
 ## Step 10: Audit your own code
 
@@ -433,6 +490,6 @@ Look up each option (`wait`, `delta`, `deltadir`, `f=`) in the PPS-COMPAT matrix
 
 - Stage 1 (run unchanged) ran on a QNX 8.0 QEMU guest: the three HVAC apps worked against `steled` (step 5).
 - Stage 2 (bridge) ran on the guest against a test broker written for this project, in both directions (steps 7 and 8). It has not run against Mosquitto.
-- Stage 3 (QPP) is not built.
+- Stage 3 (QPP): the one-way mirror ran on the guest against a real QPP 1.1.0 (step 9). No app was rewritten for QPP.
 - These runs used QEMU with software emulation. They say nothing about speed.
 - Clean up host files: `rm -rf /tmp/hvac* /tmp/crash-events.jsonl /tmp/stele-state /tmp/fakepps /tmp/myapp.c`.

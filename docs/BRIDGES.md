@@ -1,6 +1,6 @@
 # Stele bridges
 
-Status: MQTT bridge **implemented on the host** (2026-12-07): packet codec, bridge logic, command line, tested against an in-process fake broker and a loopback TCP peer. On a QNX 8.0 guest T-BRG-001 to 008, 033 and 034 pass against a test broker written for this project (10 of 10, [brg-final.tap](evidence/bridge/brg-final.tap)); Phase I1: the same tests also pass against **Mosquitto 2.0.21** (10 of 10 on the guest, [brg-mosquitto-target.tap](evidence/bridge/brg-mosquitto-target.tap); 19 of 19 for T-BRG-032 on the host). Not verified: other brokers, TLS, MQTT 5, user name and password. Phase H: `-e` sends the `br` and `map` events (D-91) and one directory can hold exported and inbound objects through `object =` (D-92). QPP mirror (§4) **not implemented** (stretch). Where the code differs from this text, see [DECISIONS](DECISIONS.md) D-19 to D-34.
+Status: MQTT bridge **implemented on the host** (2026-12-07): packet codec, bridge logic, command line, tested against an in-process fake broker and a loopback TCP peer. On a QNX 8.0 guest T-BRG-001 to 008, 033 and 034 pass against a test broker written for this project (10 of 10, [brg-final.tap](evidence/bridge/brg-final.tap)); Phase I1: the same tests also pass against **Mosquitto 2.0.21** (10 of 10 on the guest, [brg-mosquitto-target.tap](evidence/bridge/brg-mosquitto-target.tap); 19 of 19 for T-BRG-032 on the host). Not verified: other brokers, TLS, MQTT 5, user name and password. Phase H: `-e` sends the `br` and `map` events (D-91) and one directory can hold exported and inbound objects through `object =` (D-92). QPP mirror (§4): **built and run against a real QPP 1.1.0** on a QNX 8.0 guest (host tests with a fake QPP: 9 of 9; guest QPP-I1 to I7: 8 of 8, [qpp-mirror-guest.tap](evidence/qpp/qpp-mirror-guest.tap)); QEMU only, no hardware. Details and sources: [design/qpp-mirror.md](design/qpp-mirror.md). Where the code differs from this text, see [DECISIONS](DECISIONS.md) D-19 to D-34.
 
 `stele-bridge` is the migration half of Stele. Existing 7.1-style programs keep writing to `/pps`. The bridge copies the same state to MQTT, and optionally to QNX's POSIX Publish/Subscribe service (QPP), so new code can consume it the new way. Old and new code can then coexist while a team moves one program at a time.
 
@@ -202,7 +202,7 @@ The demo broker configuration allows anonymous access on purpose, for a host-onl
 
 ### 4.1 What QPP is
 
-QPP, the QNX POSIX Publish Subscribe project, is QNX's open-source file-based pub/sub service: <https://github.com/qnx/qnx-posix-publish-subscribe>. It is a resource manager (default mount `/dev/qpp`, changeable with `--mount`/`-m`) that holds typed value files, optional control and metadata files, and supports runtime creation of directories and topics through standard POSIX calls.
+QPP, the QNX POSIX Publish Subscribe project, is QNX's open-source file-based pub/sub service: <https://github.com/qnx/qnx-posix-publish-subscribe>. It is a resource manager (default mount `/dev/qpp`, changeable with `--mount`/`-m`) that holds typed value files, optional control and metadata files, and supports runtime creation of directories and topics through standard POSIX calls. The checked facts (source paths in the QPP repository at commit `b5ca892f`, and results on the guest) are in [design/qpp-mirror.md](design/qpp-mirror.md) section 1.
 
 The repository's `LICENSE.md` is Apache-2.0, while the README header carries an "All rights reserved" notice. Because of that ambiguity, and because Stele must not redistribute anything it does not need to, **Stele never vendors, copies or redistributes QPP source code or binaries**. Users who want the mirror clone and build QPP themselves, as its README describes (`make` after sourcing `qnxsdp-env.sh`, or Meson inside a QNX QuickStart Target Image). Stele only talks to a running QPP service through its public file interface.
 
@@ -212,11 +212,11 @@ The repository's `LICENSE.md` is Apache-2.0, while the README header carries an 
 |---|---|
 | directory `/pps/demo/hvac/` | directory `/dev/qpp/stele/demo/hvac/` created with `mkdir` |
 | object `/pps/demo/hvac/status` | directory `/dev/qpp/stele/demo/hvac/status/` |
-| attribute `temp_c` | value file `/dev/qpp/stele/demo/hvac/status/temp_c`, created with `open(".../temp_c?datatype=double,text", O_CREAT \| O_WRONLY, 0644)` |
-| attribute value change | one `write()` of the value text to the value file opened with `?text` |
-| attribute deleted, object deleted | `unlink()` of the value file or directory, if QPP supports it (to be verified); otherwise the value is left and the `stale` counter increments |
+| attribute `temp_c` | value file `/dev/qpp/stele/demo/hvac/status/temp_c`, created with `open(".../temp_c?datatype=double,text", O_CREAT \| O_WRONLY, 0644)` (verified on a real QPP) |
+| attribute value change | one `write()` of the value text plus a NUL to the value file opened with `?datatype=<type>,text` |
+| attribute deleted, object deleted | `unlink()` of the value file; for an object, its value files and then `rmdir()` of the directory. QPP supports both (checked on the guest, QPP-I4). If one fails, the entry is left and the `stale` counter increments |
 
-The root (`/dev/qpp/stele`) is configurable. It is a directory under the default QPP mount, so Stele does not need a separate QPP instance.
+The root (`/dev/qpp/stele`) is configurable and must lie under `[qpp] mount`. Stele does not need a separate QPP instance. The mirror never creates the mount. QPP rejects any path with a `.` or `?`, so such attribute or object names are skipped and counted as `rejected`.
 
 ### 4.3 Types
 
@@ -225,14 +225,14 @@ QPP fixes a value file's datatype at creation, while PPS encodings are untyped h
 | PPS encoding | First value | QPP datatype | Later values that do not fit |
 |---|---|---|---|
 | `:n:` | parses as a decimal number | `double` | counted as `type_conflicts`, not written |
-| `:b:` | `true` or `false` | `bool` | counted, not written |
+| `:b:` | `true` or `false` | `boolean` (QPP's name; `bool` is refused) | counted, not written |
 | `::` and every other encoding (`:c:`, `:b64:`, `:json:`, custom) | anything | `string` | always fit |
 
 A type conflict is reported in the `br` event and on the inspector's Bridges screen ("type conflicts"). The mirror is one-way (PPS to QPP) in the hackathon scope. A two-way mirror is post-hackathon work.
 
-### 4.4 Fallback
+### 4.4 Status and fallback
 
-If QPP will not build or run on the target within the one-hour timebox on Day 3, the mirror is dropped and the bridge ships MQTT-only. The config key `[qpp] enabled` then defaults to `no`, and the inspector shows the QPP card as "stretch · off" with a "How to enable" link to this section.
+QPP built with the SDP 8.0 toolchain and ran on the guest, so the fallback was not needed. The mirror stays off by default (`[qpp] enabled = no`), and the inspector shows the QPP card as "stretch · off" until the bridge sends `link:"qpp"` events. With MQTT disabled and QPP enabled, the bridge runs as a QPP-only mirror. If QPP is absent at start or goes away, the mirror waits and resyncs; MQTT is unaffected. Not done: hardware, QPP static (catalog) mode, QPP control files, a two-way mirror.
 
 ## 5. Configuration file
 
@@ -276,6 +276,7 @@ allow = /pps/demo/hvac/control enc=n
 
 [qpp]
 enabled      = no
+mount        = /dev/qpp
 root         = /dev/qpp/stele
 ```
 
@@ -299,7 +300,8 @@ root         = /dev/qpp/stele
 | `mqtt` | `password_file` | empty | file containing the password; must be mode `0600` and owned by the bridge user, or the bridge refuses to start |
 | `inbound` | `allow` (repeatable) | none | `<object path or subtree> [enc=<encoding>]` |
 | `qpp` | `enabled` | `no` | QPP mirror on or off |
-| `qpp` | `root` | `/dev/qpp/stele` | QPP directory to mirror into |
+| `qpp` | `mount` | `/dev/qpp` | QPP mount point (QPP's `-m`); never created by the bridge |
+| `qpp` | `root` | `/dev/qpp/stele` | QPP directory to mirror into; must be under `mount`, no `.` or `?` |
 
 ## 6. Failure behaviour
 
@@ -312,7 +314,9 @@ root         = /dev/qpp/stele
 | Inbound write rejected by `steled` (`EACCES`, `ENOENT`, `EINVAL`, limit errors) | message dropped and counted | `br` counter `rejected`, `last_error` |
 | Malformed MQTT packet from the broker | connection closed, backoff | `br` `last_error` = `protocol` |
 | QPP type conflict | value skipped and counted | `br` counter `type_conflicts` |
-| QPP service not running | mirror disabled until it appears; checked every 5 s | QPP card `waiting for /dev/qpp` |
+| QPP service not running | mirror waits (state `waiting`) until it appears; checked every 5 s; a QPP that comes back empty is refilled by a full resync | QPP card `waiting for /dev/qpp` |
+| QPP refuses a name or a write | value skipped and counted | `br` counters `rejected`, `last_error` |
+| QPP unlink or rmdir fails | entry left in place | `br` counter `stale` |
 | Config file invalid | exit with a message naming the line | start-up log |
 
 ## 7. Security
@@ -349,7 +353,7 @@ These feed the Bridges screen described in [DESIGN.md](DESIGN.md) §5.6, which s
 
 | ID | Question | Plan |
 |---|---|---|
-| B-1 | Does QPP allow `unlink()` of runtime-created value files and directories? | Test on Day 3 if QPP builds |
-| B-2 | What is the QPP limit on string value size? | Read its documentation; cap mirrored strings accordingly |
+| B-1 | Does QPP allow `unlink()` of runtime-created value files and directories? | Answered: yes for value files (`rm`), and `rmdir` for empty directories (QPP-I4, [qpp-api-probe.log](evidence/qpp/qpp-api-probe.log)) |
+| B-2 | What is the QPP limit on string value size? | Open. 4000 bytes were held in full (QPP-I7); larger strings are refused by PPS before QPP sees them. No cap is applied by the mirror |
 | B-3 | Should the bridge support MQTT 5 user properties for encoding and sequence instead of JSON payloads? | Post-hackathon |
 | B-4 | Should inbound support creating objects? | No for now; revisit with an explicit allowlist flag |

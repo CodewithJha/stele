@@ -160,7 +160,8 @@ static void test_invalid(void)
     CHECK(bad("[mqtt]\nbroker = :1883\n", "line 2"));
     CHECK(bad("[bridge]\nevents = tcp:h:1\n", "line 2: events"));
     CHECK(bad("[bridge]\nlabel = a b\n", "line 2"));
-    CHECK(bad("[qpp]\nenabled = yes\n", "line 2: the QPP mirror is not implemented"));
+    CHECK(bad("[qpp]\nmount = dev/qpp\n", "line 2"));
+    CHECK(bad("[qpp]\nmount = /dev/qpp\nmount = /x\n", "line 3: duplicate"));
     CHECK(bad("[export]\npath = /etc/x\n", "line 2: export path"));
     CHECK(bad("[export]\npath = /pps/a/../b\n", "line 2"));
     CHECK(bad("[export]\npath = /pps/a/\n", "line 2"));
@@ -387,9 +388,35 @@ static void test_events(void)
     T_END();
 }
 
+static void test_qpp(void)
+{
+    T_BEGIN("T-BRG-012", "config: [qpp] enabled, mount and root checks");
+    CHECK_EQ(parse("[mqtt]\nenabled = no\n[qpp]\nenabled = yes\n"), 0);
+    CHECK_EQ(sb_cfg_finish(&cfg, 0, err, sizeof err), 0);    /* QPP alone is enough to run */
+    CHECK_EQ(cfg.qpp_enabled, 1);
+    CHECK_STR(cfg.qpp_mount, "/dev/qpp");
+    CHECK_EQ(parse("[mqtt]\nenabled = no\n[qpp]\nenabled = yes\nmount = /dev/q/\nroot = /dev/q/s/\n"), 0);
+    CHECK_EQ(sb_cfg_finish(&cfg, 0, err, sizeof err), 0);
+    CHECK_STR(cfg.qpp_mount, "/dev/q");
+    CHECK_STR(cfg.qpp_root, "/dev/q/s");
+    CHECK_EQ(parse("[mqtt]\nenabled = no\n[qpp]\nenabled = yes\nroot = /tmp/x\n"), 0);
+    CHECK_EQ(sb_cfg_finish(&cfg, 0, err, sizeof err), -1);
+    CHECK(strstr(err, "root must be the QPP mount") != NULL);
+    CHECK_EQ(parse("[mqtt]\nenabled = no\n[qpp]\nenabled = yes\nroot = /dev/qppx\n"), 0);
+    CHECK_EQ(sb_cfg_finish(&cfg, 0, err, sizeof err), -1);
+    CHECK_EQ(parse("[mqtt]\nenabled = no\n[qpp]\nenabled = yes\nroot = /dev/qpp/a.b\n"), 0);
+    CHECK_EQ(sb_cfg_finish(&cfg, 0, err, sizeof err), -1);
+    CHECK(strstr(err, "'.' or '?'") != NULL);
+    /* a root outside the mount is not checked while the mirror is off */
+    CHECK_EQ(parse("[mqtt]\nbroker = h:1\n[qpp]\nroot = /tmp/x\n"), 0);
+    CHECK_EQ(sb_cfg_finish(&cfg, 0, err, sizeof err), 0);
+    T_END();
+}
+
 int main(void)
 {
     TAP_START("brg_config");
+    test_qpp();
     test_valid();
     test_invalid();
     test_overlap();

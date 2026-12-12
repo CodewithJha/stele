@@ -62,7 +62,9 @@ static int px_ready(void *ctx, void *h)
     struct pollfd p = {.fd = fd_of(h), .events = POLLIN};
 
     (void)ctx;
-    return poll(&p, 1, 0) > 0 && (p.revents & (POLLIN | POLLERR | POLLHUP));
+    /* Any event counts: after steled dies QNX reports revents 0x1000 (checked on the guest, not POLLIN, POLLERR or POLLHUP),
+     * and only a read() shows the descriptor is dead. */
+    return poll(&p, 1, 0) > 0 && p.revents != 0;
 }
 
 static int px_fd(void *ctx, void *h)
