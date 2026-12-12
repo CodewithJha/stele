@@ -28,7 +28,7 @@ The QNX 8.0 SDK on the build machine has no QPP documentation, header or binary.
 
 ### 1.2 What was checked on the real service
 
-The script `docs/evidence/qpp/qpp-api-probe.sh` ran these calls against QPP 1.1.0 on the guest. Output: [qpp-api-probe.log](evidence/qpp/qpp-api-probe.log). Results: `mkdir` of nested levels works; a `double,text` file reads back `21.500000`; `?metadata=datatype` prints `double`; writing `abc` to a double file fails; opening a double file as `string` fails with EINVAL; `boolean` works and `bool` fails; a name with a dot fails with EINVAL (file and directory); `rmdir` of a non-empty directory fails; `rm` of a value file works; `rm` of a directory fails; `rmdir` of the emptied directories works.
+The script `docs/evidence/qpp/qpp-api-probe.sh` ran these calls against QPP 1.1.0 on the guest. Output: [qpp-api-probe.log](../evidence/qpp/qpp-api-probe.log). Results: `mkdir` of nested levels works; a `double,text` file reads back `21.500000`; `?metadata=datatype` prints `double`; writing `abc` to a double file fails; opening a double file as `string` fails with EINVAL; `boolean` works and `bool` fails; a name with a dot fails with EINVAL (file and directory); `rmdir` of a non-empty directory fails; `rm` of a value file works; `rm` of a directory fails; `rmdir` of the emptied directories works.
 
 ### 1.3 Not found
 
@@ -116,7 +116,7 @@ IDs QPP-U1 to U4 are host unit tests in `tests/bridge/test_brg_qpp.c` (9 TAP tes
 | QPP-I6 | Names QPP refuses are counted as `rejected`, other values continue | yes |
 | QPP-I7 | Mirror still works after a string size probe (500 to 4000 bytes held in full) | yes |
 
-Results: host `make test` total 234 run, 231 passed, 0 failed, 3 skipped (2 persistence tests and the Mosquitto test, which need a real broker or special files); guest QPP-I1 to I7 are 8 TAP tests, 8 passed, 0 failed ([qpp-mirror-guest.tap](evidence/qpp/qpp-mirror-guest.tap)). The demo `demo/qpp-mirror-demo.sh` and its recorded output: [qpp-mirror-demo.out](evidence/qpp/qpp-mirror-demo.out). Two failures in earlier guest runs (a directory removed under a live mirror, and a restarted `steled` that was not noticed because QNX reports poll events 0x1000 on a dead descriptor) were fixed in the bridge before this run; the demo then found the fast QPP restart gap, fixed with the root check in 3.3.
+Results: host `make test` total 234 run, 231 passed, 0 failed, 3 skipped (2 persistence tests and the Mosquitto test, which need a real broker or special files); guest QPP-I1 to I7 are 8 TAP tests, 8 passed, 0 failed ([qpp-mirror-guest.tap](../evidence/qpp/qpp-mirror-guest.tap)). The demo `demo/qpp-mirror-demo.sh` and its recorded output: [qpp-mirror-demo.out](../evidence/qpp/qpp-mirror-demo.out). Two failures in earlier guest runs (a directory removed under a live mirror, and a restarted `steled` that was not noticed because QNX reports poll events 0x1000 on a dead descriptor) were fixed in the bridge before this run; the demo then found the fast QPP restart gap, fixed with the root check in 3.3.
 
 ## 5. Status
 

@@ -1,0 +1,8 @@
+checked 781 links in 51 files, 82 distinct external URLs
+EXTERNAL 000 http://127.0.0.1:18088 (first seen codelab/stele-codelab.md:240) curl: (7) Failed to connect to 127.0.0.1 port 18088 after 0 ms: Could not connect to server
+EXTERNAL 000 http://127.0.0.1:8088 (first seen README.md:307) curl: (7) Failed to connect to 127.0.0.1 port 8088 after 0 ms: Could not connect to server
+EXTERNAL 404 https://st.savee-cdn.com/_next/static/css/0fb97bfae83ceea6.css (first seen docs/DESIGN.md:1039) 
+EXTERNAL 404 https://www.cosmos.so/_next/static/chunks/2t-cx-nm47q5k.css (first seen docs/DESIGN.md:1040) 
+EXTERNAL 403 https://www.qnx.com/developers/docs/7.1/com.qnx.doc.pps.developer/ (first seen CONTRIBUTING.md:11) 
+external: 77 of 82 returned 2xx or 3xx
+local links: OK

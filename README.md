@@ -230,7 +230,7 @@ Every result below is read from a file in the repository. Nothing here compares 
 
 | Suite | Where it runs | Result | Evidence |
 |---|---|---|---|
-| Host unit, persistence, power-cut model, bridge, replay, simulator, inspector and scanner tests (`make test`) | Linux | 247 run, 244 pass, 0 fail, 3 skipped (2 need a QNX target, 1 needs Mosquitto) | [host-make-test.log](docs/evidence/scan/host-make-test.log); earlier counts in [docs/evidence/phaseh/](docs/evidence/phaseh/) |
+| Host unit, persistence, power-cut model, bridge, replay, simulator, inspector and scanner tests (`make test`) | Linux | 291 run, 288 pass, 0 fail, 3 skipped (2 need a QNX target, 1 needs Mosquitto) | [host-make-test.log](docs/evidence/recheck/host-make-test.log); earlier counts in [docs/evidence/phaseh/](docs/evidence/phaseh/) |
 | Conformance runner (`tests/conformance/run.sh`) | QNX 8.0 guest, QEMU | 87 of 87 TAP lines pass, 0 skipped | [conformance-enc-nb.tap](docs/evidence/target/conformance-enc-nb.tap) |
 | Limits (T-LIM) | guest | 10 of 10 | [lim-final.tap](docs/evidence/target/lim-final.tap) |
 | Replay against a real `/pps` (T-RPL) | guest | 6 of 6 | [rpl-final.tap](docs/evidence/target/rpl-final.tap) |
