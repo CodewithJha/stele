@@ -92,7 +92,7 @@ Progress note (2026-12-07, done early on the host): the `stele-bridge` MQTT work
 |---|---|---|---|
 | 0 to 3 | 09:00 to 12:00 | `stele-bridge` MQTT: packet codec with unit tests (T-BRG-011), CONNECT, PUBLISH with retain, QoS 1 window, keep alive, backoff, resync, inbound allowlist | MQTT state visible in `mosquitto_sub` |
 | 3 to 4 | 12:00 to 13:00 | QPP mirror, strictly timeboxed: clone and build QPP from its own repository; if it runs, implement the mirror; if not, record why and drop it | QPP decision recorded (done 2026-12-12: QPP built and run, mirror implemented; see D-110) |
-| 4 to 6 | 13:00 to 15:00 | Demo apps: HVAC trio, media player, flood and gauge | apps run unchanged against `steled` |
+| 4 to 6 | 13:00 to 15:00 | Demo apps: HVAC trio, media player, flood and gauge | our own demo apps run against `steled` |
 | 6 to 10 | 15:00 to 19:00 | `stele-inspect`: server, Board and drawer, Stream, Persistence, Subscribers, following [DESIGN.md](DESIGN.md) | live Board in the browser |
 | 10 to 12 | 19:00 to 21:00 | `stele-replay` record, replay and journal conversion; Bridges screen | replay round trip works |
 

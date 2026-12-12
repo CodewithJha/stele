@@ -39,7 +39,7 @@ The claat `id` in the metadata block must equal the file name without `.md`.
 - [x] Step 2: `ls /pps` on a stock image, and the unmodified app failing (`step2-fail.log`)
 - [x] Step 3: `make qnx` and `scp` (`step3-build.log`)
 - [x] Step 4: start `steled` non-root, `ls /pps`, `pidin` (`step4-steled.log`)
-- [x] Step 5: HVAC trio running unchanged (`step5-hvac.log`)
+- [x] Step 5: HVAC demo trio (our own apps) running (`step5-hvac.log`)
 - [x] Step 6: `SIGKILL`, restart, value still present (`step6-crash.log`)
 - [x] Step 7: bridge to a broker (test broker, not Mosquitto) (`step7-mqtt.log`)
 - [x] Step 8: inbound write (`step8-inbound.log`)

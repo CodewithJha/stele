@@ -14,7 +14,7 @@ The codelab is also an entry for the hackathon's Best Codelab/Tutorial bonus. It
 | Target | QNX SDP 8.0, QEMU x86_64 image built with `mkqnximage` |
 | Host | x86-64 Linux (Ubuntu 22.04 or 24.04 are the officially supported SDP 8.0 Linux hosts) |
 | Cost | free: QNX Everywhere non-commercial licence, QEMU, Mosquitto, Stele (Apache-2.0) |
-| Outcome | the same HVAC app runs unchanged on QNX 8.0, survives a server crash, and has one consumer moved to MQTT |
+| Outcome | the HVAC demo app (our own, 7.1 style) runs on QNX 8.0, survives a server crash, and has one consumer moved to MQTT |
 
 ## 2. Audience
 

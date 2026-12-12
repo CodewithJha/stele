@@ -193,7 +193,7 @@ All numbers are targets for Stele's own behaviour, measured by Stele's own tests
 | Conformance tests passing on QEMU x86_64 | 100 % of implemented tests; failures listed as deviations |
 | Power-cut and `kill -9` cycles with 0 corrupt objects | NFR-01 to NFR-03 met, numbers published as counts |
 | Fuzz hours with 0 crashes | at least 4 (NFR-05) |
-| Demo apps running unchanged | HVAC, media and flood/gauge |
+| Our own demo apps running against `steled` | HVAC, media and flood/gauge |
 | MQTT bridge round trip shown in the video | yes |
 | Clean-clone dry run | completed Dec 13 with no undocumented step |
 | Video | under 3:00, shows QNX 8.0 in QEMU |
