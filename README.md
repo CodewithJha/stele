@@ -8,7 +8,7 @@
 
 **A persistent publish/subscribe service for QNX 8.0 that speaks the `/pps` file interface, so PPS-style applications that use only `open`, `read` and `write` on `/pps` can be tried against it. So far only our own demo apps have been run.**
 
-<!-- VIDEO_URL -->[![Watch the video](docs/assets/devpost/01-thumbnail.png)](https://youtu.be/QfmCoS4Ltx4)
+<!-- VIDEO_URL -->[![Watch the video](docs/assets/video-thumbnail-v2.png)](https://youtu.be/QfmCoS4Ltx4)
 
 <!-- VIDEO_URL -->[Watch the video](https://youtu.be/QfmCoS4Ltx4) | [Try it in your browser](https://codewithjha.github.io/stele/try/) | [Codelab](codelab/stele-pps-on-qnx8/stele-pps-on-qnx8.md)
 
