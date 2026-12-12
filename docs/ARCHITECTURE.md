@@ -304,7 +304,7 @@ Readiness is per OCB, not per object. Two subscribers on the same object have in
 | Thread | Count | Priority | Work |
 |---|---|---|---|
 | Dispatch pool | low water 2, increment 1, high water 4, maximum 16 (`-t`) | inherits the sending client's priority for each message | all resource-manager messages |
-| Persist | 1 | fixed, `-P` (default 10) | `group` mode fsync every 50 ms, compaction |
+| Persist | 1 | fixed, `-P` (default 10) | blocks in `MsgReceivePulse()`; a 10 ms periodic `CLOCK_MONOTONIC` timer (`timer_create()`, `SIGEV_PULSE`) wakes it for the `group` mode fsync (every `group:<ms>`, see §7.4), compaction and the 1 s event tick |
 | Event emitter | 1 | fixed, 9 | drain the event ring to UDP or serial |
 | Signal | 1 | fixed, 10 | `sigwaitinfo()` for `SIGTERM`, `SIGINT`, `SIGQUIT`, `SIGHUP` |
 
@@ -333,6 +333,14 @@ QNX mutexes use priority inheritance by default (to be verified against SDP 8.0)
 - **Pool exhaustion.** If every pool thread is busy, a new message waits in the kernel. How SDP 8.0 boosts a busy server in that case is to be verified against SDP 8.0. The flood demo uses one single-threaded flood process, so it can occupy at most one pool thread at a time.
 
 The priority demo (`demo/flood/`, test `T-PRIO-001`) is described in [TESTING.md](TESTING.md) §7. It reports only Stele's own counters.
+
+### 7.4 Pulse timer and group commit
+
+The persist thread owns a private channel and a periodic timer whose event is a pulse to that channel (`SIGEV_PULSE_INIT` with `SIGEV_PULSE_PRIO_INHERIT`, so the pulse is delivered at the persist thread's priority, `-P`). Every 10 ms it takes `tree_lock` and calls `stele_journal_tick()`. In `-S group:<ms>` mode that call does one `fsync()` of the journal when records were written since the last one and at least *ms* have passed; one fsync covers every record written in the interval, from every client. The interval is therefore *ms* rounded up to the next 10 ms tick. Not grouped: `-S always`, where the writer thread itself fsyncs before the reply (leader-based group commit, [PERSISTENCE.md](PERSISTENCE.md) §8, unchanged and not timer driven), and `-S none`, which has no journal. A `group` write is acknowledged once its record is in the journal file, before the fsync. If the timer cannot be created, `steled` logs it and falls back to a 10 ms `nanosleep()` loop with the same behaviour. Test: T-GRP-001 to T-GRP-003 in `tests/conformance/dead.sh`.
+
+### 7.5 Clients that die
+
+No extra notification mechanism is used (no `procmgr_event_notify()`, no `_NTO_CHF_DISCONNECT` handling). When a client process dies, the kernel unblocks it from a held `?wait` read (`io_unblock`, which clears the OCB's waiter) and the process manager closes its descriptors, which reaches `io_close_ocb` once per descriptor. That handler removes the OCB from the list, drops `ionotify()` arming, closes the core OCB (which frees its delta queue and `?wait` state), leaves its `.notify` group and frees the group of a `.notify` descriptor. Checked on the guest with `kill -9` (T-DEAD-001 to T-DEAD-006, `tests/conformance/dead.sh`): the `sync` event lists every open descriptor with its state and queued bytes, and it lists none after the clients are killed. This was already the behaviour; the commit adds the test, not a code change.
 
 ## 8. Privileges and security policy
 

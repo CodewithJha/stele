@@ -1,0 +1,33 @@
+# stele dead-client and group-commit checks on QNX 8.0.0 x86pc, Sat Dec 12 08:36:18 UTC 2026
+# 60 acknowledged writes; fsync events: 20; records made durable: 120
+ok 1 - T-GRP-001 60 group-mode writes are made durable by the timer, in fewer fsyncs than writes
+ok 2 - T-GRP-002 the persist thread runs on the pulse timer (no fallback message)
+# fsync events before 20, after 22
+ok 3 - T-GRP-003 one isolated write is synced within 500 ms with no other traffic
+# steled before any client: private_kb=13220 threads=19; open descriptors in its sync event: "ocbs":[]}
+# round 1, 16 clients alive: sync event lists 8 waiting and 8 pending; private_kb=18340
+# round 1, sync event: {"v":1,"src":"noname","seq":4584,"t":1797064585.786,"k":"sync","ocbs":[[65,"waiting",0],[66,"pending",140980],[67,"waiting",0],[68,"pending",140980],[69,"waiting",0],[70,"pending",140980],[71,"waiting",0],[72,"pending",140980],[73,"waiting",0],[74,"pending",140980],[75,"waiting",0],[76,"pending",140
+# round 1, clients killed: sync event lists "ocbs":[]}; private_kb=17700
+# round 2, 16 clients alive: sync event lists 8 waiting and 8 pending; private_kb=18084
+# round 2, sync event: {"v":1,"src":"noname","seq":8909,"t":1797064592.786,"k":"sync","ocbs":[[281,"waiting",0],[282,"pending",140980],[283,"waiting",0],[284,"pending",140980],[285,"waiting",0],[286,"pending",140980],[287,"waiting",0],[288,"pending",140980],[289,"waiting",0],[290,"pending",140980],[291,"waiting",0],[292,"
+# round 2, clients killed: sync event lists "ocbs":[]}; private_kb=17700
+# round 3, 16 clients alive: sync event lists 8 waiting and 8 pending; private_kb=18596
+# round 3, sync event: {"v":1,"src":"noname","seq":13231,"t":1797064599.786,"k":"sync","ocbs":[[497,"waiting",0],[498,"pending",140980],[499,"waiting",0],[500,"pending",140980],[501,"waiting",0],[502,"pending",140980],[503,"waiting",0],[504,"pending",140980],[505,"waiting",0],[506,"pending",140980],[507,"waiting",0],[508,
+# round 3, clients killed: sync event lists "ocbs":[]}; private_kb=18212
+# round 4, 16 clients alive: sync event lists 8 waiting and 8 pending; private_kb=18596
+# round 4, sync event: {"v":1,"src":"noname","seq":17557,"t":1797064608.786,"k":"sync","ocbs":[[713,"waiting",0],[714,"pending",140980],[715,"waiting",0],[716,"pending",140980],[717,"waiting",0],[718,"pending",140980],[719,"waiting",0],[720,"pending",140980],[721,"waiting",0],[722,"pending",140980],[723,"waiting",0],[724,
+# round 4, clients killed: sync event lists "ocbs":[]}; private_kb=17828
+# round 5, 16 clients alive: sync event lists 8 waiting and 8 pending; private_kb=18596
+# round 5, sync event: {"v":1,"src":"noname","seq":21878,"t":1797064616.786,"k":"sync","ocbs":[[929,"waiting",0],[930,"pending",140980],[931,"waiting",0],[932,"pending",140980],[933,"waiting",0],[934,"pending",140980],[935,"waiting",0],[936,"pending",140980],[937,"waiting",0],[938,"pending",140980],[939,"waiting",0],[940,
+# round 5, clients killed: sync event lists "ocbs":[]}; private_kb=17572
+ok 4 - T-DEAD-001 before the kill steled listed 8 held ?wait reads and 8 delta subscribers with queued data
+ok 5 - T-DEAD-002 after kill -9 of 16 clients steled lists no open descriptors (first and last round)
+# opens by killed pids: 80, with a close event: 80
+ok 6 - T-DEAD-003 every descriptor of a killed client got a close event in steled
+# private_kb after each round: 17700 17700 18212 17828 17572
+ok 7 - T-DEAD-004 steled memory is not higher after 5 rounds of killed clients than after the first (limit +256 KiB; a leak would add about 1100 KiB per round)
+# new reader: rc=7 err=OK ms=508 
+ok 8 - T-DEAD-005 steled still serves a new ?wait reader (released by a write) after the others were killed
+ok 9 - T-DEAD-006 steled is still running and logged no error
+1..9
+# tests 9, pass 9, fail 0

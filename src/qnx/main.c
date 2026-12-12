@@ -276,14 +276,76 @@ static int start_thread(void *(*fn)(void *), int prio)
     return rc;
 }
 
+/* The persist thread sleeps in MsgReceivePulse() on a private channel. A periodic CLOCK_MONOTONIC
+ * timer delivers one pulse every PERSIST_TICK_MS; the pulse carries the priority of this thread
+ * (SIGEV_PULSE_PRIO_INHERIT, the timer is created here), so a group fsync is scheduled at -P and
+ * not at a priority of the timer's choosing. stele_journal_tick() decides whether the group
+ * interval of -S group:<ms> has passed and, if so, does the one fsync for every record written
+ * since the last one. */
+#define PERSIST_TICK_MS 10
+#define PERSIST_PULSE (_PULSE_CODE_MINAVAIL + 1)
+
+static int persist_timer_setup(int *chid_out, timer_t *tid_out)
+{
+    struct sigevent sev;
+    struct itimerspec its;
+    int chid, coid;
+
+    chid = ChannelCreate(_NTO_CHF_PRIVATE);
+    if (chid < 0)
+        return errno;
+    coid = ConnectAttach(0, 0, chid, _NTO_SIDE_CHANNEL, 0);
+    if (coid < 0) {
+        int e = errno;
+
+        ChannelDestroy(chid);
+        return e;
+    }
+    SIGEV_PULSE_INIT(&sev, coid, SIGEV_PULSE_PRIO_INHERIT, PERSIST_PULSE, 0);
+    if (timer_create(CLOCK_MONOTONIC, &sev, tid_out) != 0) {
+        int e = errno;
+
+        ConnectDetach(coid);
+        ChannelDestroy(chid);
+        return e;
+    }
+    memset(&its, 0, sizeof its);
+    its.it_value.tv_nsec = PERSIST_TICK_MS * 1000000L;
+    its.it_interval.tv_nsec = PERSIST_TICK_MS * 1000000L;
+    if (timer_settime(*tid_out, 0, &its, NULL) != 0) {
+        int e = errno;
+
+        timer_delete(*tid_out);
+        ConnectDetach(coid);
+        ChannelDestroy(chid);
+        return e;
+    }
+    *chid_out = chid;
+    return 0;
+}
+
 static void *persist_thread(void *arg)
 {
     unsigned n = 0;
-    struct timespec ts = {0, 10 * 1000000L};
+    int chid = -1, rc;
+    timer_t tid;
+    struct _pulse pulse;
 
     (void)arg;
+    rc = persist_timer_setup(&chid, &tid);
+    if (rc)
+        sr_log(0, "persist pulse timer: %s; falling back to nanosleep", strerror(rc));
     for (;;) {
-        nanosleep(&ts, NULL);
+        if (rc == 0) {
+            if (MsgReceivePulse(chid, &pulse, sizeof pulse, NULL) < 0)
+                continue;
+            if (pulse.code != PERSIST_PULSE)
+                continue;
+        } else {
+            struct timespec ts = {0, PERSIST_TICK_MS * 1000000L};
+
+            nanosleep(&ts, NULL);
+        }
         sr_lock();
         if (G.stopping) {
             sr_unlock();

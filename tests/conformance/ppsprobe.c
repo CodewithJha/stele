@@ -13,6 +13,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <sys/ioctl.h>
+#include <sys/procfs.h>
 #include <sys/iofunc.h>
 #include <sys/neutrino.h>
 #include <sys/select.h>
@@ -807,6 +808,47 @@ static int cmd_mkdir(int argc, char **argv)
     return 0;
 }
 
+/* hold PATH [READ] : open PATH, print "HOLD <pid>", then block. With READ the descriptor is read
+ * once first (so a ?wait read is held in steled), without it the descriptor just stays open and
+ * unread (a delta subscriber whose queue fills). The test kills this process with SIGKILL. */
+static int cmd_hold(int argc, char **argv)
+{
+    int fd = open(argv[0], O_RDONLY);
+    char b[65536];
+
+    if (fd < 0) {
+        fprintf(stderr, "hold: %s\n", strerror(errno));
+        return 1;
+    }
+    printf("HOLD %d\n", (int)getpid());
+    fflush(stdout);
+    if (argc > 1)
+        while (read(fd, b, sizeof b) >= 0)
+            ;
+    for (;;)
+        pause();
+}
+
+/* procinfo PID : the process manager's view of a process, as "fdcons=N private_kb=K threads=T" */
+static int cmd_procinfo(int argc, char **argv)
+{
+    char path[64];
+    procfs_info info;
+    int fd;
+
+    (void)argc;
+    snprintf(path, sizeof path, "/proc/%s/as", argv[0]);
+    fd = open(path, O_RDONLY);
+    if (fd < 0 || devctl(fd, DCMD_PROC_INFO, &info, sizeof info, NULL) != 0) {
+        fprintf(stderr, "procinfo %s: %s\n", argv[0], strerror(errno));
+        return 1;
+    }
+    printf("fdcons=%d private_kb=%llu threads=%d\n", (int)info.num_fdcons,
+           (unsigned long long)(info.private_mem / 1024), (int)info.num_threads);
+    close(fd);
+    return 0;
+}
+
 int main(int argc, char **argv)
 {
     static const struct {
@@ -821,6 +863,7 @@ int main(int argc, char **argv)
         {"writeloop", cmd_writeloop, 3}, {"torn", cmd_torn, 2},   {"waitreader", cmd_waitreader, 3},
         {"script", cmd_script, 0}, {"mkmany", cmd_mkmany, 2}, {"openmany", cmd_openmany, 2}, {"bigval", cmd_bigval, 3},
         {"attrs", cmd_attrs, 2}, {"mkdir", cmd_mkdir, 1}, {"stat", cmd_stat, 1},       {"msgsize", cmd_msgsize, 3}, {"delrw", cmd_delrw, 1},       {"nread", cmd_nread, 1},
+        {"hold", cmd_hold, 1}, {"procinfo", cmd_procinfo, 1},
     };
 
     setvbuf(stdout, NULL, _IOFBF, 1 << 16);
