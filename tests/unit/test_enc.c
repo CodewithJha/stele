@@ -182,6 +182,11 @@ static void unit_015(void)
     CHECK_STR(rd(g), "-@nb\n");
     CHECK_STR(rd(g), "");
 
+    stele_ocb_close(p);
+    stele_ocb_close(w);
+    stele_ocb_close(q);
+    stele_ocb_close(d);
+    stele_ocb_close(g);
     stele_tree_free(t);
     T_END();
 }
