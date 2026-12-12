@@ -11,8 +11,7 @@
 #include <string.h>
 #include <semaphore.h>
 #include <sys/procmgr.h>
-#include <sys/slog.h>
-#include <sys/slogcodes.h>
+#include <sys/slog2.h>
 #include <sys/stat.h>
 #include <time.h>
 #include <unistd.h>
@@ -38,16 +37,45 @@ static void usage(void)
           stderr);
 }
 
+static slog2_buffer_t slog_buf;
+
+/* Levels: 0 error, 1 info (also the default), 2 debug (-v), 3 and up fine debug (-vv). */
+static uint8_t sev_for(int level)
+{
+    switch (level) {
+    case 0: return SLOG2_ERROR;
+    case 1: return SLOG2_INFO;
+    case 2: return SLOG2_DEBUG1;
+    default: return SLOG2_DEBUG2;
+    }
+}
+
+static void slog_open(void)
+{
+    slog2_buffer_set_config_t bc;
+
+    memset(&bc, 0, sizeof bc);
+    bc.num_buffers = 1;
+    bc.buffer_set_name = "steled";
+    bc.verbosity_level = sev_for(G.cfg.verbose + 1);
+    bc.buffer_config[0].buffer_name = "steled";
+    bc.buffer_config[0].num_pages = 8;
+    if (slog2_register(&bc, &slog_buf, SLOG2_QUIET) != 0)
+        slog_buf = NULL;
+}
+
 void sr_log(int level, const char *fmt, ...)
 {
     va_list ap;
 
     if (level > G.cfg.verbose + 1)
         return;
-    va_start(ap, fmt);
-    vslogf(_SLOG_SETCODE(_SLOGC_TEST, 0), level == 0 ? _SLOG_ERROR : _SLOG_INFO, fmt, ap);
-    va_end(ap);
-    if (G.cfg.foreground) {
+    if (slog_buf) {
+        va_start(ap, fmt);
+        vslog2f(slog_buf, 0, sev_for(level), fmt, ap);
+        va_end(ap);
+    }
+    if (G.cfg.foreground || !slog_buf) {
         va_start(ap, fmt);
         fputs("steled: ", stderr);
         vfprintf(stderr, fmt, ap);
@@ -496,6 +524,7 @@ int main(int argc, char **argv)
         fprintf(stderr, "steled: procmgr_daemon: %s\n", strerror(errno));
         return 1;
     }
+    slog_open();
 
     sigemptyset(&sigs);
     sigaddset(&sigs, SIGTERM);

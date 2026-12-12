@@ -203,7 +203,12 @@ The hackathon rules ask entrants to point reviewers at the files, functions and 
 | `ionotify()` / `poll()` / `select()` support | `src/qnx/notify.c` (`sr_io_notify`, `sr_notify_trigger`) | tests `T-ION-001` to `T-ION-005` |
 | Priority-ordered wake-up of waiting readers | `src/qnx/resmgr.c` (`sr_read` stores the client priority from `ctp->info.priority`; the core's wake list is ordered by it) | `T-WAIT-007` (21, 15, 10) |
 | Priority inheritance through message passing and mutexes | `src/qnx/main.c` (`tree_lock` is a `PTHREAD_PRIO_INHERIT` mutex), `demo/flood/` | `demo/flood/` ran once with counts only ([day2/demo-run.log](../evidence/day2/demo-run.log)); the priority demo T-PRIO is not run |
-| Abilities and non-root operation | `src/qnx/main.c` (`drop_privileges`: `procmgr_ability()` with `PROCMGR_AID_PATHSPACE` and `PROCMGR_AID_PUBLIC_CHANNEL`, then `setuid`) | [day2/pidin-nonroot.log](../evidence/day2/pidin-nonroot.log). The secpol policy file is planned, not written |
+| Abilities and non-root operation | `src/qnx/main.c` (`drop_privileges`: `procmgr_ability()` with `PROCMGR_AID_PATHSPACE` and `PROCMGR_AID_PUBLIC_CHANNEL`, then `setuid`) | [day2/pidin-nonroot.log](../evidence/day2/pidin-nonroot.log). |
+| Pulses and timers (`timer_create` with `SIGEV_PULSE`, `MsgReceivePulse`) | `src/qnx/main.c` (`persist_timer_setup`, `persist_thread`) | [dead-clients/dead-guest.tap](../evidence/dead-clients/dead-guest.tap) |
+| System logging (`slog2_register`, `slog2f`) | `src/qnx/main.c` (`slog_open`, `sr_log`, `sev_for`) | [slog2/slog2info-steled.txt](../evidence/slog2/slog2info-steled.txt) |
+| `tracelogger` / `traceprinter` | `qnx/trace-wait.sh` | [trace/README.md](../evidence/trace/README.md) |
+| QPP mirror | `tools/stele-bridge/qpp.c` (`sb_qpp_map_path`) | [qpp/qpp-mirror-guest.tap](../evidence/qpp/qpp-mirror-guest.tap) |
+| Security policy (`secpol`) | `qnx/secpol/stele.secpol` | [secpol/sec-secure.tap](../evidence/secpol/sec-secure.tap) |
 | Boot and start-up customisation | `qnx/stele-start.sh`, `qnx/run-qemu.sh`, `qnx/build-image.sh` (image with `steled` built in, Day 4) | [target/persist-2026-12-07.tap](../evidence/target/persist-2026-12-07.tap) (restart after `kill -9`) |
 | Microkernel fault isolation | `tests/conformance/persist.sh` | 9 of 9 manual checks; the 500-cycle `tests/powercut/` runs are planned |
 

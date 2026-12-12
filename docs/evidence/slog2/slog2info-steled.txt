@@ -1,0 +1,15 @@
+sh: kill: 835608: No such process
+     pid tid name                         prio STATE          Blocked                     
+
+# uname
+QNX noname 8.0.0 2026/10/30-09:10:05EDT x86pc x86_64
+# boot instance command line
+     pid Arguments
+# slog2info | grep steled
+Dec 12 08:46:59.395                  steled.290837               steled*     0  serving /pps (uid 450, sync group:50, recovery clean, pool fixed 16, stack 128 KiB)
+Dec 12 08:47:22.698                  steled.835608               steled*     0  serving /pps2 (uid 0, sync group:50, recovery clean, pool fixed 16, stack 128 KiB)
+Dec 12 08:48:28.689                  steled.921623               steled*     0  /tmp/sv2: locked by another steled
+Dec 12 08:48:28.718                  steled.290837               steled      0  signal 15: stopping
+Dec 12 08:48:28.719                  steled.835608               steled      0  signal 15: stopping
+Dec 12 08:48:28.776                  steled.290837               steled      0  stopped
+Dec 12 08:48:28.776                  steled.835608               steled      0  stopped

@@ -235,7 +235,7 @@ QNX_AR     ?= nto$(if $(filter aarch64le,$(QNX_ARCH)),aarch64,x86_64)-ar
 QNX_DIR    := $(BUILD)/qnx-$(QNX_ARCH)
 QNX_CFLAGS := -V$(QNX_VAR) -std=c11 -Wall -Wextra -Werror -O2 -g $(INC) -MMD -MP
 QNX_GFLAGS := -V$(QNX_VAR) -std=gnu11 -Wall -Wextra -Werror -O2 -g $(INC) -Isrc/qnx -MMD -MP
-QNX_LIBS   := -lsocket -lm
+QNX_LIBS   := -lsocket -lslog2 -lm
 QNX_RM_SRC := $(wildcard src/qnx/*.c)
 PROBE_SRC  := $(wildcard tests/conformance/*.c)
 DEMO_SRC   := $(wildcard demo/*/*.c)

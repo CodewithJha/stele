@@ -1,0 +1,4 @@
+# slog2info -b steled
+Dec 12 08:47:22.698                  steled.835608               steled*     0  serving /pps2 (uid 0, sync group:50, recovery clean, pool fixed 16, stack 128 KiB)
+Dec 12 08:48:28.719                  steled.835608               steled      0  signal 15: stopping
+Dec 12 08:48:28.776                  steled.835608               steled      0  stopped
