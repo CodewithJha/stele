@@ -1,0 +1,5 @@
+2026-12-12T03:09:02Z run-soak: start, 10800 s per variant, guest=1 host=1, out /workspace/qnx-hack/stele/docs/evidence/soak-3h-v2
+2026-12-12T03:09:22Z run-soak: guest soak started
+2026-12-12T03:09:22Z run-soak: host soak started (pid 486453)
+2026-12-12T06:09:38Z run-soak: done; result in /workspace/qnx-hack/stele/docs/evidence/soak-3h-v2/SOAK-RESULT.md
+2026-12-12T06:09:40Z run-soak: temporary files removed, qemu stopped

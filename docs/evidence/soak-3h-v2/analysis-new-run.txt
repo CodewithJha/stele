@@ -1,0 +1,15 @@
+docs/evidence/soak-3h-v2/guest-soak.csv
+  samples 362 over 3.00 h, threads 19 to 19 (1 distinct values)
+  raw memory: min 13668, max 13668 KiB, spread 0.00 % of the median
+  fit rss = base + k*threads: not possible, the thread count never changes; residual = raw memory
+  residual (memory minus thread term): median 13668.0 KiB, spread 0.0 KiB (0.00 % of median)
+  residual drift, last quarter vs first quarter: +0.0 KiB (0.00 %)
+  residual linear slope: +0.00 KiB/hour
+
+docs/evidence/soak-3h-v2/host-soak.csv
+  samples 362 over 3.00 h, threads 1 to 21 (2 distinct values)
+  raw memory: min 2136, max 2404 KiB, spread 11.20 % of the median
+  fit rss = base + k*threads: k = 2.30 KiB per thread, base = 2341.7 KiB, R^2 = 0.0216
+  residual (memory minus thread term): median 2343.8 KiB, spread 268.0 KiB (11.43 % of median)
+  residual drift, last quarter vs first quarter: +20.0 KiB (0.86 %)
+  residual linear slope: +9.73 KiB/hour

@@ -31,3 +31,15 @@ Each acknowledged write, create and delete is appended to a write log after the 
 ## CSV columns
 
 `elapsed_s, rss_kb, fds, threads, journal_bytes, snapshot_bytes, persist_dir_bytes, compactions, acked_writes, write_errors, read_errors, events_lost, sub_reads, object_reads, wlog_bytes`. For the guest, `rss_kb` is the process manager's MAP_PRIVATE byte count for `steled` (divided by 1024), `fds` its connection count, `threads` its thread count (`DCMD_PROC_INFO` on `/proc/<pid>/as`). For the host they are the driver's own `VmRSS`, descriptors and threads (there is no separate server process). `compactions` is the change of the snapshot generation (guest) or the core's counter (host).
+
+## Recorded three-hour run
+
+The D-109 fixed-pool, 128 KiB-stack run is in [docs/evidence/soak-3h-v2/](../../docs/evidence/soak-3h-v2/SOAK-RESULT.md). It ran for 10,800 s, not the full eight-hour plan, on a QEMU guest and the Linux host without the bridge or demo apps. Both variants exited 0, recorded no anomalies and had 0 write errors and 0 events lost. Guest MAP_PRIVATE memory was 13,668 KiB at start and end, with settled spread and drift of 0.00 %. Host resident memory was 2,136 KiB at start and 2,344 KiB at end; settled spread was 0.67 % and drift 0.50 %. The guest figure is MAP_PRIVATE, not `pidin` RSS.
+
+Reproduce the saved [memory analysis](../../docs/evidence/soak-3h-v2/analysis-new-run.txt) with:
+
+```sh
+python3 tests/soak/memory-analysis.py \
+  docs/evidence/soak-3h-v2/guest-soak.csv \
+  docs/evidence/soak-3h-v2/host-soak.csv
+```

@@ -235,21 +235,23 @@ Every result below is read from a file in the repository. Nothing here compares 
 | Security tests with a compiled `secpol` policy | guest | 7 of 7 | [sec-secure.tap](docs/evidence/secpol/sec-secure.tap) |
 | Orderly restart and `kill -9` | guest | 9 of 9 | [persist-2026-12-07.tap](docs/evidence/target/persist-2026-12-07.tap) |
 | Fuzzing, 9 libFuzzer targets, ASan and UBSan | Linux | 351,705,058 executions, 1 finding in a smoke run (fixed), 0 in the timed runs | [fuzz/SUMMARY.md](docs/evidence/fuzz/SUMMARY.md) |
-| 3 hour soak, guest and host | guest, Linux | 0 write errors, 0 events lost; memory check failed, see below | [soak/SOAK-RESULT.md](docs/evidence/soak/SOAK-RESULT.md) |
+| 3 hour soak, fixed pool and 128 KiB stacks, guest and host | guest, Linux | guest: 3,034,492 acknowledged writes, 0 write errors, 0 events lost, settled memory spread and drift 0.00 %; host: 3,876,400 writes, 0 write errors, 0 events lost, settled spread 0.67 % and drift 0.50 % | [soak-3h-v2/SOAK-RESULT.md](docs/evidence/soak-3h-v2/SOAK-RESULT.md) |
+| Earlier 3 hour soak, dynamic pool | guest, Linux | 0 write errors, 0 events lost; memory spread 21.37 % guest and 5.01 % host, explained by thread-count movement (D-109) | [soak/SOAK-RESULT.md](docs/evidence/soak/SOAK-RESULT.md) |
 | 1 hour soak, guest and host (settled memory rule) | guest, Linux | guest: 981,747 acknowledged writes, 0 write errors, 0 events lost, settled memory spread 0.00 % and drift 0.00 %, live check PASS | [soak-1h/SOAK-RESULT.md](docs/evidence/soak-1h/SOAK-RESULT.md) |
 
 The kill-and-restart torture runs on the guest are in [docs/evidence/target/](docs/evidence/target/); their counts, and how they fall short of the plan, are in [docs/STATUS-HISTORY.md](docs/notes/STATUS-HISTORY.md) and [docs/DECISIONS.md](docs/DECISIONS.md) (D-74).
 
 ### The 3 hour soak
 
-A driver wrote to, read from and churned objects for 10,800 s against `steled` on the QNX guest (QEMU, software emulation) and, separately, against the core in-process on Linux. Totals from [SOAK-RESULT.md](docs/evidence/soak/SOAK-RESULT.md): the guest run had 1,442,943 acknowledged writes and the host run 2,000,968. Both had 0 write errors, 0 read errors and 0 events lost, and both passed the final state check (54 objects). The guest `steled` kept the same process ID for the whole run.
+**Latest run, with the D-109 fixed pool and 128 KiB stacks.** A driver wrote to, read from and churned objects for 10,800 s against `steled` on the QNX guest (QEMU software emulation, 2 CPUs) and, separately, against the core in-process on Linux. Totals from [SOAK-RESULT.md](docs/evidence/soak-3h-v2/SOAK-RESULT.md): the guest acknowledged 3,034,492 writes and the host 3,876,400. Both had 0 write errors, 0 read and subscriber errors and 0 events lost, recorded no anomalies and exited 0. Both passed live verification (54 objects, 299 attributes); the host also passed verification after an orderly stop and recovery. The guest `steled` kept the same process ID for the whole run.
 
-> [!WARNING]
-> The soak verdict is **not a clean pass**. The plan allowed at most 5 % memory spread after the first hour. The guest measured 21.37 % and the host 5.01 %. The charts show the recorded numbers as they are. The cause is not known yet. It is tracked in an open issue, [Investigate the soak memory spread](https://github.com/CodewithJha/stele/issues?q=is%3Aissue+Investigate+the+soak+memory+spread), and the data to work from is committed. Until it is explained, treat Stele's long-run memory behaviour as unproven. The guest figure is the process manager's MAP_PRIVATE count, not a `pidin` RSS. The full plan was 8 hours with the bridge and demo apps; this run was 3 hours without them.
+The guest stayed at 19 threads and 13,668 KiB MAP_PRIVATE memory from start to end. All 242 settled samples were at 19 threads; their spread and first-to-last-quarter drift were both 0.00 %, and the residual slope was 0.00 KiB per hour. The second compaction was recorded at 3,360 s, with memory at 13,668 KiB before and after it: the old 64 KiB step at 7 threads did not reappear. The host's resident memory start / end / maximum was 2,136 / 2,344 / 2,404 KiB. Its settled spread was 0.67 % and drift 0.50 %; the thread-corrected residual drift was +20 KiB (0.86 %) and slope +9.73 KiB per hour. See [analysis-new-run.txt](docs/evidence/soak-3h-v2/analysis-new-run.txt).
 
-**1 hour re-run, same driver, settled memory rule.** A second run of 3,600 s on the QNX 8.0 guest (QEMU software emulation, 2 CPUs) had 981,747 acknowledged writes, 0 write errors, 0 read errors and 0 events lost, and the live state check passed (54 objects, 299 attributes). The guest `steled` kept the same process ID. Under the settled rule (after a 1,200 s warm-up, samples at the usual thread count of 7; limit 5 %) the memory spread was 0.00 % and the drift 0.00 %, both at 12,580 KiB. The peak in the run was 13,348 KiB at 9 threads: a thread burst, about 384 KiB per extra thread, reported as the peak and not judged by that rule. The figure is the MAP_PRIVATE count, not a `pidin` RSS. Details and the host run: [soak-1h/SOAK-RESULT.md](docs/evidence/soak-1h/SOAK-RESULT.md).
+**Earlier runs.** The first 3 hour run, with the dynamic pool, had 1,442,943 guest writes and 2,000,968 host writes, with 0 write errors and 0 events lost. Its memory check was not a pass: spread after the first hour was 21.37 % on the guest and 5.01 % on the host. The [old-run analysis](docs/evidence/soak-3h-v2/analysis-old-runs.txt) found that guest MAP_PRIVATE memory primarily followed the resource-manager thread count (266.91 KiB per thread, R^2 0.9783), with residual drift +58.5 KiB (0.55 %). The fixed-pool run above removes that thread-count movement; these three-hour results show no guest memory drift, but do not establish longer-term behaviour. The old data and charts are retained in [docs/evidence/soak/](docs/evidence/soak/SOAK-RESULT.md).
 
-This is **1 hour under emulation**, not a multi-day soak on hardware. The rule differs from the 3 hour run's (spread after the first hour), which a 1 hour run cannot evaluate. So this run does not erase the 3 hour result, and the issue above stays open until a longer run is checked the same way.
+A separate [1 hour run](docs/evidence/soak-1h/SOAK-RESULT.md) had 981,747 guest writes, 0 write errors, 0 read errors and 0 events lost. Under its settled rule, spread and drift were both 0.00 % at 12,580 KiB; its peak was 13,348 KiB at 9 threads. That shorter run cannot evaluate the three-hour run's after-the-first-hour check.
+
+**Limits:** the latest run is 3 hours, not the full 8 hour plan, and omits the bridge and demo apps. It ran under QEMU, not on hardware. Guest memory is the process manager's MAP_PRIVATE count, not `pidin` RSS.
 
 <p align="center"><img src="docs/assets/charts/soak1h-memory-threads-guest.svg" alt="Guest memory and thread count over 1 hour" width="860"></p>
 
@@ -397,7 +399,7 @@ What is not done, or only partly done:
 
 - **No comparison with a real 7.1 PPS.** `?opens`, `_opens` and `%@name.r,w` follow the public documentation, with interpretation where it is silent ([opens-notes.md](docs/evidence/pps-docs/opens-notes.md)). No real 7.1 application has been run against Stele.
 - **No real power cut.** Power-loss behaviour is checked with a host model and by killing the QEMU process on the guest, not by cutting power. The counts were lower than planned (D-74).
-- **Soak is partial.** 3 hours, not the planned 8, without the bridge and demo apps, and the memory check failed (see [above](#the-3-hour-soak)). A later 1 hour run on the QEMU guest passed the settled memory rule (0.00 % spread and drift); it is 1 hour under emulation, not a multi-day soak on hardware.
+- **Soak is partial.** The latest run is 3 hours, not the planned 8, without the bridge and demo apps. With the fixed pool, guest settled memory spread and drift were both 0.00 %; host spread was 0.67 % and drift 0.50 % (see [above](#the-3-hour-soak)). It ran under QEMU, not on hardware, and guest memory is MAP_PRIVATE, not `pidin` RSS.
 - **QPP mirror:** built and run on the QEMU guest against a real QPP 1.1.0 (8 of 8 guest tests, 9 host tests with a fake QPP). Not done: a hardware run, QPP static (catalog) mode, QPP control files, a two-way mirror, QPP's own string size limit (4000 bytes were held; larger values never reached QPP).
 - **Not built:** the Inspector's serial transport.
 - **Priority demo:** run on the guest, pass criteria not met, no benefit shown under emulation; no KVM or hardware run ([above](#priority-demo-t-prio-001-not-shown)).
@@ -411,7 +413,7 @@ Decisions and known gaps: [docs/DECISIONS.md](docs/DECISIONS.md). The earlier de
 
 ## Roadmap
 
-Open work, in the order it would be tackled: a longer soak that includes the bridge and demos and an explanation of the memory spread; a run on real hardware with a real power cut; the priority demo on KVM or hardware; comparison of `?opens` and other gaps against a real 7.1 PPS where one is available; the QPP mirror on hardware and with a QPP catalog. The dated plan is in [docs/ROADMAP.md](docs/ROADMAP.md).
+Open work, in the order it would be tackled: the full 8 hour soak with the bridge and demos; a run on real hardware with a real power cut; the priority demo on KVM or hardware; comparison of `?opens` and other gaps against a real 7.1 PPS where one is available; the QPP mirror on hardware and with a QPP catalog. The dated plan is in [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## Contributing
 

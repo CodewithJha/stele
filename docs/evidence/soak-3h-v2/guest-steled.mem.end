@@ -1,0 +1,20 @@
+  290837   1 system/bin/steled             10r RECEIVE                   1620K   10M   128K/2816K
+  290837   2 system/bin/steled              9r SEM                       1620K   10M   256K/2816K
+  290837   3 system/bin/steled             10r SIGWAITINFO               1620K   10M   256K/2816K
+  290837   4 system/bin/steled             10r NANOSLEEP                 1620K   10M   256K/2816K
+  290837   5 system/bin/steled             10r RECEIVE                   1620K   10M   128K/2816K
+  290837   6 system/bin/steled             10r RECEIVE                   1620K   10M   128K/2816K
+  290837   7 system/bin/steled             10r RECEIVE                   1620K   10M   128K/2816K
+  290837   8 system/bin/steled             10r RECEIVE                   1620K   10M   128K/2816K
+  290837   9 system/bin/steled             10r RECEIVE                   1620K   10M   128K/2816K
+  290837  10 system/bin/steled             10r RECEIVE                   1620K   10M   128K/2816K
+  290837  11 system/bin/steled             10r RECEIVE                   1620K   10M   128K/2816K
+  290837  12 system/bin/steled             10r RECEIVE                   1620K   10M   128K/2816K
+  290837  13 system/bin/steled             10r RECEIVE                   1620K   10M   128K/2816K
+  290837  14 system/bin/steled             10r RECEIVE                   1620K   10M   128K/2816K
+  290837  15 system/bin/steled             10r RECEIVE                   1620K   10M   128K/2816K
+  290837  16 system/bin/steled             10r RECEIVE                   1620K   10M   128K/2816K
+  290837  17 system/bin/steled             10r RECEIVE                   1620K   10M   128K/2816K
+  290837  18 system/bin/steled             10r RECEIVE                   1620K   10M   128K/2816K
+  290837  19 system/bin/steled             10r RECEIVE                   1620K   10M   128K/2816K
+             steled                        @3218a9e000                 116K  8192

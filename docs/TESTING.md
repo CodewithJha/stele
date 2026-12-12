@@ -350,14 +350,13 @@ Target status (2026-12-07, Day 4): T-RPL-001 to T-RPL-005 run against a real `/p
 | Observed | `steled` exit status (must stay running), errors in the system log, `steled` resident memory from `pidin` every 5 minutes, journal size and compaction count from `j` and `cp` events, bridge counters |
 | Pass | no `steled` exit; 0 unexpected errors; resident memory flat after the first hour (within 5 %); journal size stays below 4 MiB plus one compaction's worth |
 
-**Status.** Not run as planned. Two shorter runs exist, both without the bridge and demo apps, both on QNX 8.0 under QEMU software emulation (guest) and on Linux (host core in-process):
+**Status.** Not run as planned. Three shorter runs exist, all without the bridge and demo apps, on QNX 8.0 under QEMU software emulation (guest) and on Linux (host core in-process):
 
 - 3 hours, [docs/evidence/soak/](evidence/soak/SOAK-RESULT.md): 0 write errors, 0 events lost, but the memory spread after the first hour was 21.37 % (guest) and 5.01 % (host) against the 5 % limit. Not a pass. The cause is explained in D-109: the figure follows the thread count of the resource manager pool (about 267 KiB per thread); after removing the thread term the drift is 0.55 %. The old run stays as it is.
 - 1 hour, [docs/evidence/soak-1h/](evidence/soak-1h/SOAK-RESULT.md): guest 981,747 acknowledged writes, 0 write errors, 0 events lost, live state check PASS. Under the settled memory rule (warm-up, usual thread count, limit 5 %) spread 0.00 % and drift 0.00 %. The peak was a thread burst, 13,348 KiB at 9 threads, reported and not judged. The 1 hour run cannot evaluate the "after the first hour" rule.
+- 3 hours with the D-109 fixed pool and 128 KiB stacks, [docs/evidence/soak-3h-v2/](evidence/soak-3h-v2/SOAK-RESULT.md): finished 2026-12-12T06:09:38Z. The guest acknowledged 3,034,492 writes and the host 3,876,400; both had 0 write errors, 0 read and subscriber errors and 0 events lost, recorded no anomalies and exited 0. Live verification passed with 54 objects and 299 attributes in both variants; host verification after orderly stop and recovery also passed. Guest memory stayed at 13,668 KiB MAP_PRIVATE and 19 threads in every sample, with settled spread 0.00 %, drift 0.00 % and residual slope 0.00 KiB per hour. Memory remained 13,668 KiB across the second compaction at 3,360 s, so the old 64 KiB step at 7 threads did not reappear. Host resident memory started at 2,136 KiB and ended at 2,344 KiB (maximum 2,404 KiB); settled spread was 0.67 % and drift 0.50 %. Its thread-corrected residual drift was +20 KiB (0.86 %) and slope +9.73 KiB per hour ([analysis-new-run.txt](evidence/soak-3h-v2/analysis-new-run.txt)).
 
-- 3 hours, version 2, [docs/evidence/soak-3h-v2/](evidence/soak-3h-v2/): **pending, started 2026-12-12T03:09:02Z, no result yet.** The 21.37 % was a measurement effect of the resource manager thread pool (D-109, [analysis-old-runs.txt](evidence/soak-3h-v2/analysis-old-runs.txt)), so this run uses `steled` with the fixed pool and 128 KiB stacks. When it finishes, `SOAK-RESULT.md` in that directory is the result; this entry has to be updated from it, and until then no figure from this run is claimed.
-
-Neither run is the 8 hour plan, and neither is a soak on hardware.
+None of these runs is the 8 hour plan or a soak on hardware. The guest memory figure is MAP_PRIVATE, not `pidin` RSS.
 
 ## 11. Reporting rules
 
