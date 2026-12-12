@@ -3,7 +3,9 @@
  * (docs/INSPECTOR-UI.md section 7.2). Host build; on the target the record
  * and replay modes talk to a mounted /pps through plain POSIX calls. */
 
+#include <ctype.h>
 #include <errno.h>
+#include <limits.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -63,7 +65,12 @@ int main(int argc, char **argv)
 
     for (i = 1; i < argc; i++) {
         const char *a = argv[i];
-
+        if ((strcmp(a, "-s") == 0 || strcmp(a, "-m") == 0 || strcmp(a, "-l") == 0 ||
+                 strcmp(a, "-d") == 0 || strcmp(a, "-r") == 0 || strcmp(a, "-o") == 0 ||
+            strcmp(a, "-j") == 0) && i + 1 >= argc) {
+                fprintf(stderr, "stele-replay: %s needs a value\n", a);
+            return 1;
+        }
         if (strcmp(a, "-n") == 0) {
             dry = 1;
         } else if (strcmp(a, "-s") == 0 && i + 1 < argc) {
@@ -75,10 +82,17 @@ int main(int argc, char **argv)
             mount = argv[++i];
         } else if (strcmp(a, "-l") == 0 && i + 1 < argc) {
             char *end;
-            unsigned long v = strtoul(argv[++i], &end, 10);
-
-            if (end == argv[i] || *end) {
-                fprintf(stderr, "stele-replay: -l needs a number\n");
+            const char *num = argv[++i];
+            unsigned long v;
+            
+            if (!isdigit((unsigned char)num[0])) {
+                fprintf(stderr, "stele-replay: -l needs a number of 0 or more\n");
+                return 1;
+            }
+            errno = 0;
+            v = strtoul(num, &end, 10);
+            if (end == num || *end || errno == ERANGE || v > (unsigned long)UINT_MAX) {
+                fprintf(stderr, "stele-replay: -l needs a number of 0 or more\n");
                 return 1;
             }
             loops = (unsigned)v;
