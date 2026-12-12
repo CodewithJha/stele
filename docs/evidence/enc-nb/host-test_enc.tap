@@ -1,0 +1,6 @@
+TAP version 13
+# suite: enc
+ok 1 - T-UNIT-014 encodings :: :c: :b: :n: :b64: :json: and custom ones are stored and returned unchanged, never validated
+ok 2 - T-UNIT-015 plain open: a read with nothing new returns 0 bytes with no error, every time (C-17)
+1..2
+# tests 2 pass 2 fail 0 skip 0

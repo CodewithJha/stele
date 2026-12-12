@@ -94,6 +94,9 @@ The conformance suite runs on the QNX 8.0 guest against a fresh `steled` with a 
 | T-OBJ-011 | attribute order is ignored by the checker (sorted comparison), documenting that order is not guaranteed | C-12 |
 | T-OBJ-012 | names starting with `.` are rejected | C-03 |
 | T-OBJ-013 | (Stele) `open(O_CREAT\|O_EXCL)` creates a missing object and fails with `EEXIST` on an existing one (D-80) | C-11 |
+| T-OBJ-014 | (Stele) encodings are passed through unchanged, invalid `:json:` and `:b64:` values included; a rewrite may change the encoding (D-112) | C-06 |
+| T-UNIT-014 | `tests/unit/test_enc.c`: the same on the core, plus no NUL, the 32 KiB value limit and the 16-character encoding token (host only) | C-06 |
+| T-UNIT-015 | `tests/unit/test_enc.c`: a plain open reads the object once, then 0 bytes with no error, per descriptor (host only) | C-17 |
 | T-WR-001 | `echo >>` adds and replaces attributes, keeps others | C-07 |
 | T-WR-002 | a multi-line `write()` is applied as one unit | C-10 |
 | T-WR-003 | a write with one invalid line changes nothing and fails with `EINVAL` | C-10 |
@@ -114,6 +117,7 @@ The conformance suite runs on the QNX 8.0 guest against a fresh `steled` with a 
 | T-RD-003 | 10 000 reads during concurrent writes never return a torn object | C-14 |
 | T-RD-004 | `lseek()` succeeds and does not change what is read | C-15 |
 | T-RD-005 | after deletion, reads return 0 and writes fail with `ENOENT` | C-11 |
+| T-RD-006 | (Stele) a plain open never blocks: nothing new returns 0 at once, a change by another descriptor is read once (D-112) | C-17 |
 | T-WAIT-001 | `?wait` read blocks until a change (checked with a 2 s timeout that must not fire before the change) | C-18 |
 | T-WAIT-002 | clearing `O_NONBLOCK` with `fcntl()` makes reads block | C-19 |
 | T-WAIT-003 | `ioctl(FIONBIO)` with 0 makes reads block | C-19 |

@@ -113,6 +113,29 @@ t_obj_003() {
     cmp -s "$T/exp" "$T/got" || { WHY=$(cat "$T/got"); return 1; }
 }
 
+# PPS does not interpret encodings (7.1 "Attribute syntax"): values that are not valid base64,
+# JSON, numbers or booleans come back byte for byte, and only the first two colons delimit.
+t_obj_014() {
+    printf '%s\n' \
+        'j1:json:{"a":[1,2,{"b":null}],"u":"http://x:80/"}' \
+        'j2:json:{not json' \
+        'j3:json:' \
+        'b1:b64:aGVsbG8gd29ybGQ=' \
+        'b2:b64:+/+/ab==' \
+        'b3:b64:!!! not base64 !!!' \
+        'n1:n:not a number' \
+        'b4:b:maybe' \
+        'c1:c:tab\t and \n and lone \' \
+        's1::a:b:c: d' > "$T/exp14.body" || return 1
+    { printf '@o14\n'; cat "$T/exp14.body"; } > "$T/exp"
+    cat "$T/exp14.body" > "$MNT/o14" || return 1
+    cat "$MNT/o14" > "$T/got"
+    cmp -s "$T/exp" "$T/got" || { WHY=$(cat "$T/got"); return 1; }
+    printf 'j1:b64:AAEC\n' >> "$MNT/o14" || return 1
+    cat "$MNT/o14" > "$T/got"
+    grep -qx 'j1:b64:AAEC' "$T/got" && ! grep -q '^j1:json:' "$T/got" || { WHY=$(cat "$T/got"); return 1; }
+}
+
 t_obj_004() {
     bad=0
     for name in 'bad@name' 'bad?name' 'a b/c'; do
@@ -365,6 +388,26 @@ t_rd_005() {
     grep -q 'read after delete: rc=5' "$T/e" && grep -qx -- '-@r5' "$T/o" \
         && grep -q 'second read after delete: rc=0' "$T/e" && [ "$(errof "$T/e")" = ENOENT ] \
         || { WHY=$(cat "$T/e" "$T/o"); return 1; }
+}
+
+# A plain open does not block: nothing new reads as 0 bytes at once (a blocking read would run into
+# the 2 s timeout of the probe and show err=ETIMEDOUT), a change by another descriptor reads once as the object.
+t_rd_006() {
+    "$PROBE" script > "$T/o" 2> "$T/e" <<EOF
+open W wc $MNT/rd6
+write W a:n:1\n
+open R r $MNT/rd6
+readtmo R 2000
+readtmo R 2000
+readtmo R 2000
+write W a:n:2\nb::x\n
+readtmo R 2000
+readtmo R 2000
+EOF
+    printf '%s\n' '[R read]' '@rd6' 'a:n:1' '[R empty]' '[R empty]' '[R read]' '@rd6' 'a:n:2' 'b::x' '[R empty]' > "$T/exp"
+    cmp -s "$T/exp" "$T/o" || { WHY=$(cat "$T/o" "$T/e"); return 1; }
+    slow=$(sed -n 's/^R ms=\([0-9]*\)$/\1/p' "$T/e" | awk '$1 >= 1000' | wc -l)
+    [ "$slow" -eq 0 ] || { WHY="a read took 1 s or more: $(cat "$T/e")"; return 1; }
 }
 
 # ---- T-WAIT --------------------------------------------------------------
@@ -1216,6 +1259,7 @@ t T-OBJ-010 "stat reports size and modification time" t_obj_010
 t T-OBJ-011 "attribute order is not relied on (sorted comparison)" t_obj_011
 t T-OBJ-012 "names starting with . are rejected" t_obj_012
 t T-OBJ-013 "O_CREAT|O_EXCL creates a missing object and fails with EEXIST on an existing one" t_obj_013
+t T-OBJ-014 "encodings are passed through unchanged, invalid json and base64 included" t_obj_014
 t T-WR-001 "echo >> adds and replaces attributes, keeps others" t_wr_001
 t T-WR-002 "a multi-line write() is applied as one unit" t_wr_002
 t T-WR-003 "a write with one invalid line changes nothing and fails with EINVAL" t_wr_003
@@ -1231,6 +1275,7 @@ t T-RD-002 "a second read with no change returns 0; cat terminates" t_rd_002
 t T-RD-003 "10000 reads during concurrent writes never return a torn object" t_rd_003
 t T-RD-004 "lseek() succeeds and does not change what is read" t_rd_004
 t T-RD-005 "after deletion reads return 0 and writes fail with ENOENT" t_rd_005
+t T-RD-006 "a plain open reads without blocking: nothing new returns 0 at once" t_rd_006
 t T-WAIT-001 "?wait read blocks until a change" t_wait_001
 t T-WAIT-002 "clearing O_NONBLOCK with fcntl() makes reads block" t_wait_002
 t T-WAIT-003 "ioctl(FIONBIO, 0) makes reads block" t_wait_003
