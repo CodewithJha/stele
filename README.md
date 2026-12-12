@@ -9,10 +9,11 @@
 **A persistent publish/subscribe service for QNX 8.0 that speaks the `/pps` file interface.**
 **A migration path for in-vehicle apps built on QNX 7.x PPS.**
 
+[![CI](https://github.com/CodewithJha/stele/actions/workflows/ci.yml/badge.svg)](https://github.com/CodewithJha/stele/actions/workflows/ci.yml)
+[![CodeQL](https://github.com/CodewithJha/stele/actions/workflows/codeql.yml/badge.svg)](https://github.com/CodewithJha/stele/actions/workflows/codeql.yml)
 [![License](https://img.shields.io/badge/license-Apache--2.0-c9b38a?style=flat-square&labelColor=1d2125)](LICENSE)
 [![QNX](https://img.shields.io/badge/QNX-8.0%20(QEMU%20x86__64)-c9b38a?style=flat-square&labelColor=1d2125)](docs/BUILDING.md)
 [![Language](https://img.shields.io/badge/core-C11-c9b38a?style=flat-square&labelColor=1d2125)](src/)
-[![Host tests](https://img.shields.io/badge/host%20tests-244%20pass%2C%203%20skipped-c9b38a?style=flat-square&labelColor=1d2125)](docs/evidence/scan/host-make-test.log)
 [![Guest conformance](https://img.shields.io/badge/QNX%20guest%20conformance-85%20of%2085-c9b38a?style=flat-square&labelColor=1d2125)](docs/evidence/target/conformance-opens.tap)
 
 </div>
