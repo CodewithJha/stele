@@ -48,10 +48,11 @@ def main():
                and "unknown option" not in r.stderr,
                "T-REP-005 %s as the last argument reports a missing value" % opt,
                [r.stdout, r.stderr])
-    r = run(replay, "-n", "-l", "2", SAMPLE)
-    tap.ok(r.returncode == 0,
-           "T-REP-006 -l 2 still replays the sample",
-           [r.stdout, r.stderr])
+    # -l 2 replays the sample twice in real time (~23s): give it room.
+        r = run(replay, "-n", "-l", "2", SAMPLE, timeout=60)
+            tap.ok(r.returncode == 0 and "applied 136" in r.stdout,
+                              "T-REP-006 -l 2 still replays the sample twice",
+                              [r.stdout, r.stderr])
     try:
         # -l 0 means forever: it must be accepted (keep looping), not refuse.
         run(replay, "-n", "-l", "0", SAMPLE, timeout=2)
