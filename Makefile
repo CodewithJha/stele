@@ -135,8 +135,8 @@ $$($(1)_DIR)/bin/%: tests/%.c $$($(1)_LIBS) $$($(1)_SUP) $$($(1)_DIR)/.cc
 -include $$($(1)_RPL:.o=.d) $$($(1)_SIM:.o=.d) $$($(1)_CORE:.o=.d) $$($(1)_PPS:.o=.d) $$($(1)_SUP:.o=.d) $$($(1)_BRG:.o=.d) $$($(1)_DIR)/obj/brg_main.d $$($(1)_DIR)/obj/rpl_main.d $$($(1)_DIR)/obj/sim_main.d
 endef
 
-$(eval $(call rules,host,-g,))
-$(eval $(call rules,asan,-g -fsanitize=address$(COMMA)undefined -fno-sanitize-recover=undefined -fno-omit-frame-pointer,-fsanitize=address$(COMMA)undefined))
+$(eval $(call rules,host,-g,-lm))
+$(eval $(call rules,asan,-g -fsanitize=address$(COMMA)undefined -fno-sanitize-recover=undefined -fno-omit-frame-pointer,-fsanitize=address$(COMMA)undefined -lm))
 
 .PHONY: all host sim test asan ui-test fuzz fuzz-run fuzz-check fuzz-seeds clean FORCE qnx qnx-clean
 FORCE:
