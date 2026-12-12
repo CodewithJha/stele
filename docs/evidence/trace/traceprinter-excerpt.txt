@@ -1,0 +1,126 @@
+steled pid 290837, reader pid 700441, writer pid 712730
+e:006020 t:0000.488.072us CPU:00 PROCESS         :PROCCREATE         ppid:667671 pid:700441
+e:007357 t:0000.509.769us CPU:01 PROCESS         :PROCCREATE         ppid:700441 pid:700443
+
+=== 1. reader blocks (MsgSend -> REPLY-blocked), steled returns to MsgReceive ===
+e:011835 t:0000.544.962us CPU:01 THREAD          :THRUNNING          pid:290837 tid:19 
+e:011840 t:0000.545.200us CPU:01 KER_CALL        :MSG_REPLYV/15      rcvid:0x00000001 status:0x00000009
+e:011841 t:0000.545.204us CPU:01 COMM            :REPLY_MESSAGE      tid:1 pid:700441
+e:011842 t:0000.545.206us CPU:01 THREAD          :THREADY            pid:700441 tid:1 
+e:011846 t:0000.545.229us CPU:01 THREAD          :THRECEIVE          pid:290837 tid:19 
+e:011847 t:0000.545.232us CPU:01 THREAD          :THRUNNING          pid:700441 tid:1 
+e:011857 t:0000.545.342us CPU:01 KER_CALL        :MSG_SENDV/11       coid:0x00000003 msg[0]:"" (0x00000101)
+e:011858 t:0000.545.356us CPU:01 COMM            :SND_MESSAGE        rcvid:0x00000001 pid:290837
+e:011859 t:0000.545.371us CPU:01 THREAD          :THREPLY            pid:700441 tid:1 
+e:011860 t:0000.545.373us CPU:01 THREAD          :THRUNNING          pid:290837 tid:19 
+e:011861 t:0000.545.385us CPU:01 COMM            :REC_MESSAGE        rcvid:0x00000001 pid:290837
+e:011862 t:0000.545.391us CPU:01 KER_EXIT        :MSG_RECEIVEV/14    rcvid:0x00000001 rmsg[0]:"" (0x00000101)
+e:011864 t:0000.545.598us CPU:01 THREAD          :THREADY            pid:290837 tid:2 
+e:011872 t:0000.546.289us CPU:00 THREAD          :THRUNNING          pid:290837 tid:2 
+e:011877 t:0000.545.699us CPU:01 THREAD          :THRECEIVE          pid:290837 tid:19 
+
+=== 2. writer sends, steled replies to the blocked reader (MsgReply), reader READY ===
+e:020751 t:0001.564.342us CPU:01 KER_CALL        :MSG_SENDV/11       coid:0x00000003 msg[0]:"" (0x00020100)
+e:020752 t:0001.564.344us CPU:01 COMM            :SND_MESSAGE        rcvid:0x00000002 pid:290837
+e:020753 t:0001.564.349us CPU:01 THREAD          :THREPLY            pid:712730 tid:1 
+e:020754 t:0001.564.350us CPU:01 THREAD          :THRUNNING          pid:290837 tid:19 
+e:020755 t:0001.564.364us CPU:01 COMM            :REC_MESSAGE        rcvid:0x00000002 pid:290837
+e:020756 t:0001.564.368us CPU:01 KER_EXIT        :MSG_RECEIVEV/14    rcvid:0x00000002 rmsg[0]:"" (0x00020100)
+e:020780 t:0001.564.697us CPU:01 THREAD          :THREADY            pid:290837 tid:2 
+e:020782 t:0001.564.758us CPU:01 KER_CALL        :MSG_REPLYV/15      rcvid:0x00000002 status:0x00000000
+e:020783 t:0001.564.761us CPU:01 COMM            :REPLY_MESSAGE      tid:1 pid:712730
+e:020784 t:0001.564.762us CPU:01 THREAD          :THREADY            pid:712730 tid:1 
+e:020787 t:0001.564.775us CPU:01 THREAD          :THRECEIVE          pid:290837 tid:19 
+e:020788 t:0001.564.778us CPU:01 THREAD          :THRUNNING          pid:712730 tid:1 
+e:020794 t:0001.564.834us CPU:01 THREAD          :THREPLY            pid:712730 tid:1 
+e:020797 t:0001.564.842us CPU:01 KER_EXIT        :MSG_RECEIVEV/14    rcvid:0x0000001b rmsg[0]:"" (0x00000000)
+e:020798 t:0001.564.854us CPU:01 KER_CALL        :MSG_REPLYV/15      rcvid:0x0000001b status:0x00000000
+e:020799 t:0001.564.856us CPU:01 COMM            :REPLY_MESSAGE      tid:1 pid:712730
+e:020800 t:0001.564.858us CPU:01 THREAD          :THREADY            pid:712730 tid:1 
+e:020804 t:0001.564.866us CPU:01 THREAD          :THRUNNING          pid:712730 tid:1 
+e:020814 t:0001.564.935us CPU:01 THREAD          :THREADY            pid:712730 tid:1 
+e:020822 t:0001.564.981us CPU:01 THREAD          :THRUNNING          pid:712730 tid:1 
+e:020824 t:0001.565.024us CPU:01 THREAD          :THREPLY            pid:712730 tid:1 
+e:020827 t:0001.565.043us CPU:01 KER_EXIT        :MSG_RECEIVEV/14    rcvid:0x0000000e rmsg[0]:"" (0x00280115)
+e:020828 t:0001.565.067us CPU:01 KER_CALL        :MSG_REPLYV/15      rcvid:0x0000000e status:0x00000000
+e:020829 t:0001.565.070us CPU:01 COMM            :REPLY_MESSAGE      tid:1 pid:712730
+e:020830 t:0001.565.072us CPU:01 THREAD          :THREADY            pid:712730 tid:1 
+e:020834 t:0001.565.084us CPU:01 THREAD          :THRUNNING          pid:712730 tid:1 
+e:020851 t:0001.565.143us CPU:01 THREAD          :THREPLY            pid:712730 tid:1 
+e:020854 t:0001.565.148us CPU:01 KER_EXIT        :MSG_RECEIVEV/14    rcvid:0x0000001b rmsg[0]:"" (0x00000000)
+e:020855 t:0001.565.796us CPU:00 KER_EXIT        :MSG_SENDV/11      
+                    status:0
+                   rmsg[0]:"" (0x00580105 0xa0000002 0xa0001062)
+e:020856 t:0001.565.158us CPU:01 KER_CALL        :MSG_REPLYV/15      rcvid:0x0000001b status:0x00000000
+e:020857 t:0001.565.160us CPU:01 COMM            :REPLY_MESSAGE      tid:1 pid:712730
+e:020858 t:0001.565.161us CPU:01 THREAD          :THREADY            pid:712730 tid:1 
+e:020863 t:0001.565.169us CPU:01 THREAD          :THRUNNING          pid:712730 tid:1 
+e:020870 t:0001.565.181us CPU:01 THREAD          :THREPLY            pid:712730 tid:1 
+e:020875 t:0001.565.840us CPU:00 KER_EXIT        :MSG_RECEIVEV/14    rcvid:0x00000003 rmsg[0]:"" (0x00580105)
+e:020877 t:0001.565.229us CPU:01 KER_CALL        :MSG_REPLYV/15      rcvid:0x0000000c status:0x00000000
+e:020878 t:0001.565.231us CPU:01 COMM            :REPLY_MESSAGE      tid:1 pid:712730
+e:020879 t:0001.565.233us CPU:01 THREAD          :THREADY            pid:712730 tid:1 
+e:020884 t:0001.565.243us CPU:01 THREAD          :THRUNNING          pid:712730 tid:1 
+e:020898 t:0001.565.294us CPU:01 KER_CALL        :MSG_SENDVNC/12     coid:0x00000001 msg[0]:"" (0x00280115)
+e:020899 t:0001.565.939us CPU:00 KER_CALL        :MSG_SENDV/11       coid:0x0000000e msg[0]:"" (0x00580105)
+e:020900 t:0001.565.296us CPU:01 COMM            :SND_MESSAGE        rcvid:0x00000002 pid:290837
+e:020902 t:0001.565.301us CPU:01 THREAD          :THREPLY            pid:712730 tid:1 
+e:020903 t:0001.565.302us CPU:01 THREAD          :THRUNNING          pid:290837 tid:19 
+e:020906 t:0001.565.312us CPU:01 COMM            :REC_MESSAGE        rcvid:0x00000002 pid:290837
+e:020907 t:0001.565.315us CPU:01 KER_EXIT        :MSG_RECEIVEV/14    rcvid:0x00000002 rmsg[0]:"" (0x00280115)
+e:020909 t:0001.565.965us CPU:00 KER_EXIT        :MSG_RECEIVEV/14    rcvid:0x00000005 rmsg[0]:"" (0x00580105)
+e:020910 t:0001.565.335us CPU:01 KER_CALL        :MSG_REPLYV/15      rcvid:0x00000002 status:0x00000000
+e:020911 t:0001.565.337us CPU:01 COMM            :REPLY_MESSAGE      tid:1 pid:712730
+e:020912 t:0001.565.981us CPU:00 KER_CALL        :MSG_REPLYV/15      rcvid:0x00000005 status:0x00000000
+e:020913 t:0001.565.339us CPU:01 THREAD          :THREADY            pid:712730 tid:1 
+e:020919 t:0001.565.347us CPU:01 THREAD          :THRECEIVE          pid:290837 tid:19 
+e:020923 t:0001.565.998us CPU:00 THREAD          :THRUNNING          pid:712730 tid:1 
+e:020929 t:0001.566.033us CPU:00 KER_CALL        :MSG_SENDV/11       coid:0x00000003 msg[0]:"" (0x00040116)
+e:020930 t:0001.566.037us CPU:00 COMM            :SND_MESSAGE        rcvid:0x00000002 pid:290837
+e:020931 t:0001.566.042us CPU:00 THREAD          :THREPLY            pid:712730 tid:1 
+e:020932 t:0001.566.044us CPU:00 THREAD          :THRUNNING          pid:290837 tid:19 
+e:020933 t:0001.566.055us CPU:00 COMM            :REC_MESSAGE        rcvid:0x00000002 pid:290837
+e:020934 t:0001.566.058us CPU:00 KER_EXIT        :MSG_RECEIVEV/14    rcvid:0x00000002 rmsg[0]:"" (0x00040116)
+e:020935 t:0001.566.090us CPU:00 KER_CALL        :MSG_REPLYV/15      rcvid:0x00000002 status:0x00000000
+e:020936 t:0001.566.093us CPU:00 COMM            :REPLY_MESSAGE      tid:1 pid:712730
+e:020937 t:0001.566.095us CPU:00 THREAD          :THREADY            pid:712730 tid:1 
+e:020940 t:0001.566.104us CPU:00 THREAD          :THRECEIVE          pid:290837 tid:19 
+e:020949 t:0001.565.504us CPU:01 THREAD          :THRUNNING          pid:712730 tid:1 
+e:020962 t:0001.565.556us CPU:01 KER_CALL        :MSG_SENDV/11       coid:0x00000001 msg[0]:"" (0x00000102)
+e:020963 t:0001.565.559us CPU:01 COMM            :SND_MESSAGE        rcvid:0x00000002 pid:290837
+e:020964 t:0001.566.205us CPU:00 KER_EXIT        :MSG_RECEIVEV/14    rcvid:0x00000007 rmsg[0]:"" (0x00000102)
+e:020965 t:0001.565.564us CPU:01 THREAD          :THREPLY            pid:712730 tid:1 
+e:020966 t:0001.565.566us CPU:01 THREAD          :THRUNNING          pid:290837 tid:19 
+e:020967 t:0001.565.576us CPU:01 COMM            :REC_MESSAGE        rcvid:0x00000002 pid:290837
+e:020968 t:0001.565.578us CPU:01 KER_EXIT        :MSG_RECEIVEV/14    rcvid:0x00000002 rmsg[0]:"" (0x00000102)
+e:020976 t:0001.565.935us CPU:01 THREAD          :THREADY            pid:290837 tid:19 
+e:020983 t:0001.565.986us CPU:01 THREAD          :THREADY            pid:290837 tid:4 
+e:020988 t:0001.566.011us CPU:01 THREAD          :THRUNNING          pid:290837 tid:19 
+e:020991 t:0001.566.107us CPU:01 THREAD          :THREPLY            pid:290837 tid:19 
+e:021012 t:0001.567.192us CPU:00 THREAD          :THRUNNING          pid:290837 tid:4 
+e:021013 t:0001.566.550us CPU:01 KER_CALL        :MSG_REPLYV/15      rcvid:0x0012000b status:0x00000036
+e:021014 t:0001.566.557us CPU:01 COMM            :REPLY_MESSAGE      tid:19 pid:290837
+e:021015 t:0001.566.561us CPU:01 THREAD          :THREADY            pid:290837 tid:19 
+e:021034 t:0001.566.681us CPU:01 THREAD          :THRUNNING          pid:290837 tid:19 
+e:021059 t:0001.566.930us CPU:01 THREAD          :THREADY            pid:290837 tid:19 
+e:021068 t:0001.566.967us CPU:01 THREAD          :THRUNNING          pid:290837 tid:19 
+e:021069 t:0001.566.976us CPU:01 THREAD          :THREADY            pid:290837 tid:19 
+e:021070 t:0001.566.978us CPU:01 THREAD          :THRUNNING          pid:290837 tid:19 
+e:021095 t:0001.567.766us CPU:00 THREAD          :THRUNNING          pid:290837 tid:2 
+e:021101 t:0001.567.208us CPU:01 THREAD          :THREADY            pid:290837 tid:2 
+e:021109 t:0001.567.906us CPU:00 THREAD          :THRUNNING          pid:290837 tid:2 
+e:021115 t:0001.567.557us CPU:01 THREAD          :THREADY            pid:290837 tid:2 
+e:021123 t:0001.568.238us CPU:00 THREAD          :THRUNNING          pid:290837 tid:2 
+e:021133 t:0001.567.954us CPU:01 THREAD          :THREADY            pid:290837 tid:4 
+e:021137 t:0001.568.608us CPU:00 THREAD          :THRUNNING          pid:290837 tid:4 
+e:021139 t:0001.567.989us CPU:01 KER_CALL        :MSG_REPLYV/15      rcvid:0x00000001 status:0x00000009
+e:021140 t:0001.568.636us CPU:00 KER_CALL        :MSG_SENDV/11       coid:0x00000004 msg[0]:"" (0x00000119)
+e:021142 t:0001.567.999us CPU:01 COMM            :REPLY_MESSAGE      tid:1 pid:700441
+e:021143 t:0001.568.000us CPU:01 THREAD          :THREADY            pid:700441 tid:1 
+e:021145 t:0001.568.647us CPU:00 THREAD          :THREPLY            pid:290837 tid:4 
+e:021148 t:0001.568.668us CPU:00 KER_EXIT        :MSG_RECEIVEV/14    rcvid:0x0003000b rmsg[0]:"" (0x00000119)
+e:021149 t:0001.568.045us CPU:01 KER_CALL        :MSG_REPLYV/15      rcvid:0x00000002 status:0x00000006
+e:021150 t:0001.568.047us CPU:01 COMM            :REPLY_MESSAGE      tid:1 pid:712730
+e:021151 t:0001.568.049us CPU:01 THREAD          :THREADY            pid:712730 tid:1 
+
+REPLY-blocked from t:545371 us to t:1567999 us = 1.023 s

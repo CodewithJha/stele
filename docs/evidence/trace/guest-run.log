@@ -1,0 +1,9 @@
+writer pid: 712730
+steled pid: 290837
+reader pid: 700441
+reader output:
+@w
+a:n:2
+reader result:
+rc=9 err=OK ms=1025
+-rw-r--r--  2 root root 1094229 2026-12-12 08:23 /dev/shmem/wait.kev

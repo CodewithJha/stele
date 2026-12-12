@@ -1,0 +1,36 @@
+make: Nothing to be done for 'qnx'.
+build-image: mkqnximage --type=qemu --arch=x86_64 --noprompt --users=root:qnxuser --ssh-ident=/home/box/.ssh/stele_vm_key.pub --secpol=no --build (in /tmp/stele-trace.12c8jC/image)
+Options changed
+Generating output/build/mount_fs.sh
+Generating output/build/expandfs.sh
+Generating output/build/post_startup.sh
+Generating output/build/start_net.sh
+Generating output/build/startup.sh
+Generating output/build/passwd
+Generating output/build/group
+Generating output/build/shadow
+Generating output/build/ifs.build
+Generating output/build/system.build
+Generating output/build/data.build
+Generating output/build/qemu_options
+Building disk
+Generating system partition . . .
+Generating data partition . . .
+Generating ifs . . .
+Building boot partition . . .
+Building disk . . .
+Target type: qemu
+Architecture: x86_64
+Security: no
+Repositories:
+    
+    /home/box/qnx800/target/qnx
+
+Options with non-default values:
+
+--users='root:qnxuser'
+
+For full list of options, run "mkqnximage --options"
+-rw-r--r-- 1 box box 160051712 Dec 12 08:22 /tmp/stele-trace.12c8jC/image/output/disk-qemu
+-rw-r--r-- 1 box box  10932052 Dec 12 08:22 /tmp/stele-trace.12c8jC/image/output/ifs.bin
+build-image: done. Boot: qnx/run-qemu.sh /tmp/stele-trace.12c8jC/image 2222 ; check: qnx/check-image.sh /tmp/stele-trace.12c8jC/image 2222

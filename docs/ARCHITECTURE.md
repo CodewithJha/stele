@@ -284,6 +284,8 @@ sequenceDiagram
   T2-->>P: MsgReply write count
 ```
 
+Kernel trace: `qnx/trace-wait.sh` captures this sequence on the guest with `tracelogger` and decodes it with `traceprinter`. In the trace, the reader's second `_IO_READ` shows `THREPLY` (REPLY-blocked) for its pid, the `steled` thread goes straight back to `THRECEIVE`, and the reader becomes `THREADY` only at the `MSG_REPLYV` with the same receive ID, after the write. Output and a reading guide: [evidence/trace/README.md](evidence/trace/README.md).
+
 ### 6.4 `ionotify()`, `poll()` and `select()`
 
 `poll()` and `select()` are implemented in the QNX C library on top of `ionotify()`, so Stele implements one handler, `stele_io_notify()` in `src/notify.c` (to be verified against SDP 8.0 for 8.0's libc).
