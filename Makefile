@@ -14,6 +14,7 @@
 #                    build/qnx-$(QNX_ARCH)/ (source the SDP environment first;
 #                    QNX_ARCH=x86_64 is the target of record, aarch64le is a build check)
 #   make clean
+#   make help        list the main targets
 #
 # Use CC=clang to build with clang. Objects are rebuilt when CC changes.
 
@@ -138,8 +139,23 @@ endef
 $(eval $(call rules,host,-g,-lm))
 $(eval $(call rules,asan,-g -fsanitize=address$(COMMA)undefined -fno-sanitize-recover=undefined -fno-omit-frame-pointer,-fsanitize=address$(COMMA)undefined -lm))
 
-.PHONY: all host sim test asan ui-test fuzz fuzz-run fuzz-check fuzz-seeds clean FORCE qnx qnx-clean
+.PHONY: all help host sim test asan ui-test fuzz fuzz-run fuzz-check fuzz-seeds clean FORCE qnx qnx-clean
 FORCE:
+
+help:
+	@echo "Main targets (make all is the default and builds host):"
+	@echo "  host        build libstelecore.a, libstelepps.a and the test programs"
+	@echo "  sim         build stele-sim and stele-replay"
+	@echo "  test        run every host test program (TAP)"
+	@echo "  asan        rebuild with ASan + UBSan and run the tests again"
+	@echo "  ui-test     headless-browser tests of stele-inspect (needs playwright and Chrome)"
+	@echo "  fuzz        build the libFuzzer targets (needs clang)"
+	@echo "  fuzz-run    run one fuzz target: make fuzz-run T=attr SECONDS=60"
+	@echo "  fuzz-check  replay the committed fuzz seeds and regress inputs once"
+	@echo "  qnx         cross-build for QNX with qcc (source the SDP environment first)"
+	@echo "  qnx-clean   remove the QNX build output"
+	@echo "  clean       remove build output"
+	@echo "  help        show this list"
 
 all: host
 
