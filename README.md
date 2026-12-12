@@ -8,9 +8,9 @@
 
 **A persistent publish/subscribe service for QNX 8.0 that speaks the `/pps` file interface, so PPS-style applications that use only `open`, `read` and `write` on `/pps` can be tried against it. So far only our own demo apps have been run.**
 
-<!-- VIDEO_URL -->[![Watch the video](docs/assets/devpost/01-thumbnail.png)](https://youtu.be/7eAHTL3Y5M4)
+<!-- VIDEO_URL -->[![Watch the video](docs/assets/devpost/01-thumbnail.png)](https://youtu.be/QfmCoS4Ltx4)
 
-<!-- VIDEO_URL -->[Watch the video](https://youtu.be/7eAHTL3Y5M4) | [Try it in your browser](https://codewithjha.github.io/stele/try/) | [Codelab](codelab/stele-pps-on-qnx8/stele-pps-on-qnx8.md)
+<!-- VIDEO_URL -->[Watch the video](https://youtu.be/QfmCoS4Ltx4) | [Try it in your browser](https://codewithjha.github.io/stele/try/) | [Codelab](codelab/stele-pps-on-qnx8/stele-pps-on-qnx8.md)
 
 [![CI](https://github.com/CodewithJha/stele/actions/workflows/ci.yml/badge.svg)](https://github.com/CodewithJha/stele/actions/workflows/ci.yml)
 [![CodeQL](https://github.com/CodewithJha/stele/actions/workflows/codeql.yml/badge.svg)](https://github.com/CodewithJha/stele/actions/workflows/codeql.yml)
@@ -26,7 +26,7 @@
 
 | What | Link |
 |---|---|
-| Demo video | <!-- VIDEO_URL -->[https://youtu.be/7eAHTL3Y5M4](https://youtu.be/7eAHTL3Y5M4) |
+| Demo video | <!-- VIDEO_URL -->[https://youtu.be/QfmCoS4Ltx4](https://youtu.be/QfmCoS4Ltx4) |
 | Site, in-browser demo, codelab | [Pages site](https://codewithjha.github.io/stele/) / [Try it](https://codewithjha.github.io/stele/try/) / [Codelab](https://codewithjha.github.io/stele/codelab/) |
 | Codelab pull request | [qnx/codelabs#129](https://github.com/qnx/codelabs/pull/129) |
 | Release | [v0.9.0](https://github.com/CodewithJha/stele/releases/tag/v0.9.0) |
@@ -148,7 +148,7 @@ So an application that moves from 7.x to 8.0 loses its state bus. The three alte
 
 ### Who needs this
 
-A team that ships a product on QNX 7.x and builds on PPS: an infotainment head unit, an HMI or cluster process that stores its settings, a car app that reads vehicle state from a neighbour. Its code calls `open()` and `read()` on `/pps` in many places, and some of it may belong to suppliers who will not touch it. When that team moves the product to 8.0, the first question is whether it must stop and rewrite everything. With Stele it can bring the product up on 8.0 first, keep the existing programs, and replace them with MQTT or QPP clients one at a time, while the bridge keeps old and new programs looking at the same state. The saved work is the rewrite that would otherwise come before the first boot on 8.0. This repository gives no market-size or cost figures, because none were measured.
+A team that ships a product on QNX 7.x and builds on PPS: an infotainment head unit, an HMI or cluster process that stores its settings, a car app that reads vehicle state from a neighbour. Its code calls `open()` and `read()` on `/pps` in many places, and some of it may belong to suppliers who will not touch it. When that team moves the product to 8.0, the first question is whether it must first rewrite or re-platform the programs that used PPS. With Stele it can bring the product up on 8.0 first, keep the existing programs, and replace them with MQTT or QPP clients one at a time, while the bridge keeps old and new programs looking at the same state. The saved work is the rewrite that would otherwise come before the first boot on 8.0. This repository gives no market-size or cost figures, because none were measured.
 
 ## Why not QPP?
 
