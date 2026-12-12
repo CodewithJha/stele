@@ -1,6 +1,6 @@
 # Stele host build. See docs/BUILDING.md section 4.
 #
-#   make host        build libstelecore.a and the test programs
+#   make host        build libstelecore.a, libstelepps.a and the test programs
 #   make test        run every test program (TAP)
 #   make asan        rebuild with ASan + UBSan and run the tests again
 #   make ui-test    headless-browser tests of stele-inspect (separate from make test;
@@ -10,7 +10,7 @@
 #   make fuzz-run T=attr SECONDS=60   (targets: attr opts tree journal replay mqtt
 #                    bridge_config bridge_json bridge_stream; details in docs/TESTING.md section 8)
 #   make fuzz-check  replay the committed seeds and regress/ inputs once
-#   make qnx         cross-build steled, tools, ppsprobe and demo apps with qcc into
+#   make qnx         cross-build steled, libstelepps.a, tools, ppsprobe and demo apps with qcc into
 #                    build/qnx-$(QNX_ARCH)/ (source the SDP environment first;
 #                    QNX_ARCH=x86_64 is the target of record, aarch64le is a build check)
 #   make clean
@@ -26,6 +26,7 @@ WARN      := -std=c11 -Wall -Wextra -Werror -O2
 INC       := -Iinclude -Itools/stele-bridge -Itools/stele-replay -Itools/stele-sim
 BUILD     := build
 CORE_SRC  := $(wildcard src/*.c)
+PPS_SRC   := $(wildcard src/libpps/*.c)
 SUPPORT   := $(wildcard tests/support/*.c)
 BRG_ALL   := $(wildcard tools/stele-bridge/*.c)
 SOAK_SRC  := $(wildcard tests/soak/*.c)
@@ -38,10 +39,11 @@ EV_TEST   := $(wildcard tests/events/test_*.c)
 RPL_TEST  := $(wildcard tests/replay/test_*.c)
 SIM_TEST  := $(wildcard tests/sim/test_*.c)
 SCAN_TEST := $(wildcard tests/scan/test_*.c)
+PPS_TEST  := $(wildcard tests/libpps/test_*.c)
 UNIT_SRC  := $(wildcard tests/unit/test_*.c)
 BRG_TEST  := $(wildcard tests/bridge/test_*.c)
 HOST_SRC  := $(wildcard tests/host/test_*.c)
-TEST_SRC  := $(UNIT_SRC) $(HOST_SRC) $(BRG_TEST) $(EV_TEST) $(RPL_TEST) $(SIM_TEST) $(SCAN_TEST)
+TEST_SRC  := $(UNIT_SRC) $(HOST_SRC) $(BRG_TEST) $(EV_TEST) $(RPL_TEST) $(SIM_TEST) $(SCAN_TEST) $(PPS_TEST)
 FUZZ_SRC  := $(wildcard tests/fuzz/fuzz_*.c)
 FUZZ_CC   ?= clang
 SECONDS   ?= 60
@@ -53,12 +55,13 @@ $(1)_DIR     := $(BUILD)/$(1)
 $(1)_CFLAGS  := $(WARN) $(2) $(INC) -MMD -MP
 $(1)_LDFLAGS := $(3)
 $(1)_CORE    := $$(patsubst src/%.c,$$($(1)_DIR)/obj/%.o,$(CORE_SRC))
+$(1)_PPS     := $$(patsubst src/libpps/%.c,$$($(1)_DIR)/obj/pps_%.o,$(PPS_SRC))
 $(1)_SUP     := $$(patsubst tests/support/%.c,$$($(1)_DIR)/obj/support_%.o,$(SUPPORT))
 $(1)_BRG     := $$(patsubst tools/stele-bridge/%.c,$$($(1)_DIR)/obj/brg_%.o,$(BRG_LIB))
 $(1)_TESTS   := $$(patsubst tests/%.c,$$($(1)_DIR)/bin/%,$(TEST_SRC))
 $(1)_RPL     := $$(patsubst tools/stele-replay/%.c,$$($(1)_DIR)/obj/rpl_%.o,$(RPL_LIB))
 $(1)_SIM     := $$(patsubst tools/stele-sim/%.c,$$($(1)_DIR)/obj/sim_%.o,$(SIM_LIB))
-$(1)_LIBS    := $$($(1)_DIR)/libstelesim.a $$($(1)_DIR)/libstelereplay.a $$($(1)_DIR)/libstelebridge.a $$($(1)_DIR)/libstelecore.a
+$(1)_LIBS    := $$($(1)_DIR)/libstelepps.a $$($(1)_DIR)/libstelesim.a $$($(1)_DIR)/libstelereplay.a $$($(1)_DIR)/libstelebridge.a $$($(1)_DIR)/libstelecore.a
 
 $$($(1)_DIR)/.cc: FORCE
 	@mkdir -p $$(dir $$@)
@@ -66,6 +69,10 @@ $$($(1)_DIR)/.cc: FORCE
 	if cmp -s $$@.new $$@; then rm $$@.new; else mv $$@.new $$@; fi
 
 $$($(1)_DIR)/obj/%.o: src/%.c $$($(1)_DIR)/.cc
+	@mkdir -p $$(dir $$@)
+	$(CC) $$($(1)_CFLAGS) -c $$< -o $$@
+
+$$($(1)_DIR)/obj/pps_%.o: src/libpps/%.c $$(wildcard src/libpps/*.h) include/sys/pps.h $$($(1)_DIR)/.cc
 	@mkdir -p $$(dir $$@)
 	$(CC) $$($(1)_CFLAGS) -c $$< -o $$@
 
@@ -84,6 +91,10 @@ $$($(1)_DIR)/obj/rpl_%.o: tools/stele-replay/%.c $$($(1)_DIR)/.cc
 $$($(1)_DIR)/obj/sim_%.o: tools/stele-sim/%.c $$($(1)_DIR)/.cc
 	@mkdir -p $$(dir $$@)
 	$(CC) $$($(1)_CFLAGS) -c $$< -o $$@
+
+$$($(1)_DIR)/libstelepps.a: $$($(1)_PPS)
+	@rm -f $$@
+	$(AR) rcs $$@ $$^
 
 $$($(1)_DIR)/libstelereplay.a: $$($(1)_RPL)
 	@rm -f $$@
@@ -121,7 +132,7 @@ $$($(1)_DIR)/bin/%: tests/%.c $$($(1)_LIBS) $$($(1)_SUP) $$($(1)_DIR)/.cc
 	@mkdir -p $$(dir $$@)
 	$(CC) $$($(1)_CFLAGS) $$< $$($(1)_SUP) $$($(1)_LIBS) $$($(1)_LDFLAGS) -o $$@
 
--include $$($(1)_RPL:.o=.d) $$($(1)_SIM:.o=.d) $$($(1)_CORE:.o=.d) $$($(1)_SUP:.o=.d) $$($(1)_BRG:.o=.d) $$($(1)_DIR)/obj/brg_main.d $$($(1)_DIR)/obj/rpl_main.d $$($(1)_DIR)/obj/sim_main.d
+-include $$($(1)_RPL:.o=.d) $$($(1)_SIM:.o=.d) $$($(1)_CORE:.o=.d) $$($(1)_PPS:.o=.d) $$($(1)_SUP:.o=.d) $$($(1)_BRG:.o=.d) $$($(1)_DIR)/obj/brg_main.d $$($(1)_DIR)/obj/rpl_main.d $$($(1)_DIR)/obj/sim_main.d
 endef
 
 $(eval $(call rules,host,-g,))
@@ -132,14 +143,14 @@ FORCE:
 
 all: host
 
-host: $(host_DIR)/libstelecore.a $(host_DIR)/bin/soak $(host_DIR)/bin/stele-bridge $(host_DIR)/bin/stele-replay $(host_TESTS)
+host: $(host_DIR)/libstelecore.a $(host_DIR)/libstelepps.a $(host_DIR)/bin/soak $(host_DIR)/bin/stele-bridge $(host_DIR)/bin/stele-replay $(host_TESTS)
 
 sim: $(host_DIR)/bin/stele-sim $(host_DIR)/bin/stele-replay
 
 test: host $(host_DIR)/bin/stele-sim
 	@STELE_BRIDGE_BIN=$(host_DIR)/bin/stele-bridge STELE_REPLAY_BIN=$(host_DIR)/bin/stele-replay STELE_SIM_BIN=$(host_DIR)/bin/stele-sim STELE_SOAK_BIN=$(host_DIR)/bin/soak STELE_EVENTS_BIN=$(host_DIR)/bin/events/test_events sh tests/run-tests.sh $(host_DIR)/tap $(host_TESTS)
 
-asan: $(asan_DIR)/libstelecore.a $(asan_DIR)/bin/soak $(asan_DIR)/bin/stele-bridge $(asan_DIR)/bin/stele-replay $(asan_DIR)/bin/stele-sim $(asan_TESTS)
+asan: $(asan_DIR)/libstelecore.a $(asan_DIR)/libstelepps.a $(asan_DIR)/bin/soak $(asan_DIR)/bin/stele-bridge $(asan_DIR)/bin/stele-replay $(asan_DIR)/bin/stele-sim $(asan_TESTS)
 	@STELE_BRIDGE_BIN=$(asan_DIR)/bin/stele-bridge STELE_REPLAY_BIN=$(asan_DIR)/bin/stele-replay STELE_SIM_BIN=$(asan_DIR)/bin/stele-sim STELE_SOAK_BIN=$(asan_DIR)/bin/soak STELE_EVENTS_BIN=$(asan_DIR)/bin/events/test_events sh tests/run-tests.sh $(asan_DIR)/tap $(asan_TESTS)
 
 ui-test:
@@ -231,9 +242,10 @@ QNX_CORE   := $(patsubst src/%.c,$(QNX_DIR)/obj/core_%.o,$(CORE_SRC))
 QNX_BRG    := $(patsubst tools/stele-bridge/%.c,$(QNX_DIR)/obj/brg_%.o,$(BRG_LIB))
 QNX_RPL    := $(patsubst tools/stele-replay/%.c,$(QNX_DIR)/obj/rpl_%.o,$(RPL_LIB))
 QNX_SIM    := $(patsubst tools/stele-sim/%.c,$(QNX_DIR)/obj/sim_%.o,$(SIM_LIB))
+QNX_PPS    := $(patsubst src/libpps/%.c,$(QNX_DIR)/obj/pps_%.o,$(PPS_SRC))
 QNX_RMO    := $(patsubst src/qnx/%.c,$(QNX_DIR)/obj/qnx_%.o,$(QNX_RM_SRC))
 QNX_LIBA   := $(QNX_DIR)/libstelesim.a $(QNX_DIR)/libstelereplay.a $(QNX_DIR)/libstelebridge.a $(QNX_DIR)/libstelecore.a
-QNX_BINS   := $(QNX_DIR)/bin/steled $(QNX_DIR)/bin/soak $(QNX_DIR)/bin/stele-bridge $(QNX_DIR)/bin/stele-replay $(QNX_DIR)/bin/stele-sim \
+QNX_BINS   := $(QNX_DIR)/libstelepps.a $(QNX_DIR)/bin/steled $(QNX_DIR)/bin/soak $(QNX_DIR)/bin/stele-bridge $(QNX_DIR)/bin/stele-replay $(QNX_DIR)/bin/stele-sim \
               $(patsubst tests/conformance/%.c,$(QNX_DIR)/bin/%,$(PROBE_SRC)) \
               $(foreach d,$(DEMO_SRC),$(QNX_DIR)/bin/demo-$(subst /,-,$(patsubst demo/%.c,%,$(d))))
 # demo/<name>/<prog>.c builds to bin/demo-<name>-<prog>
@@ -255,11 +267,17 @@ $(QNX_DIR)/obj/rpl_%.o: tools/stele-replay/%.c
 $(QNX_DIR)/obj/sim_%.o: tools/stele-sim/%.c
 	@mkdir -p $(dir $@)
 	$(QNX_CC) $(QNX_CFLAGS) -c $< -o $@
+$(QNX_DIR)/obj/pps_%.o: src/libpps/%.c $(wildcard src/libpps/*.h) include/sys/pps.h
+	@mkdir -p $(dir $@)
+	$(QNX_CC) $(QNX_CFLAGS) -c $< -o $@
 $(QNX_DIR)/obj/qnx_%.o: src/qnx/%.c src/qnx/steled.h
 	@mkdir -p $(dir $@)
 	$(QNX_CC) $(QNX_GFLAGS) -c $< -o $@
 
 $(QNX_DIR)/libstelecore.a: $(QNX_CORE)
+	@rm -f $@
+	$(QNX_AR) rcs $@ $^
+$(QNX_DIR)/libstelepps.a: $(QNX_PPS)
 	@rm -f $@
 	$(QNX_AR) rcs $@ $^
 $(QNX_DIR)/libstelebridge.a: $(QNX_BRG)
@@ -298,7 +316,7 @@ $(QNX_DIR)/bin/demo-$(subst /,-,$(patsubst demo/%.c,%,$(1))): $(1)
 endef
 $(foreach d,$(DEMO_SRC),$(eval $(call demo_rule,$(d))))
 
--include $(QNX_CORE:.o=.d) $(QNX_BRG:.o=.d) $(QNX_RPL:.o=.d) $(QNX_SIM:.o=.d) $(QNX_RMO:.o=.d)
+-include $(QNX_CORE:.o=.d) $(QNX_PPS:.o=.d) $(QNX_BRG:.o=.d) $(QNX_RPL:.o=.d) $(QNX_SIM:.o=.d) $(QNX_RMO:.o=.d)
 
 clean:
 	rm -rf $(BUILD)
