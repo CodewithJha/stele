@@ -6,17 +6,25 @@
   <img alt="Stele" src="docs/assets/logo-wordmark-light.svg" width="360">
 </picture>
 
-**A persistent publish/subscribe service for QNX 8.0 that speaks the `/pps` file interface.**
-**A migration path for in-vehicle apps built on QNX 7.x PPS.**
+**A persistent publish/subscribe service for QNX 8.0 that speaks the `/pps` file interface, so in-vehicle apps built on QNX 7.x PPS can keep running.**
+
+[![Watch the video](docs/assets/devpost/01-thumbnail.png)](https://youtu.be/7eAHTL3Y5M4)
+
+[Watch the video](https://youtu.be/7eAHTL3Y5M4) | [Try it in your browser](https://codewithjha.github.io/stele/try/) | [Codelab](codelab/stele-pps-on-qnx8/stele-pps-on-qnx8.md)
 
 [![CI](https://github.com/CodewithJha/stele/actions/workflows/ci.yml/badge.svg)](https://github.com/CodewithJha/stele/actions/workflows/ci.yml)
 [![CodeQL](https://github.com/CodewithJha/stele/actions/workflows/codeql.yml/badge.svg)](https://github.com/CodewithJha/stele/actions/workflows/codeql.yml)
+[![Pages](https://github.com/CodewithJha/stele/actions/workflows/pages.yml/badge.svg)](https://codewithjha.github.io/stele/)
+[![Release](https://img.shields.io/github/v/release/CodewithJha/stele?style=flat-square&labelColor=1d2125&color=c9b38a)](https://github.com/CodewithJha/stele/releases/latest)
 [![License](https://img.shields.io/badge/license-Apache--2.0-c9b38a?style=flat-square&labelColor=1d2125)](LICENSE)
 [![QNX](https://img.shields.io/badge/QNX-8.0%20(QEMU%20x86__64)-c9b38a?style=flat-square&labelColor=1d2125)](docs/BUILDING.md)
 [![Language](https://img.shields.io/badge/core-C11-c9b38a?style=flat-square&labelColor=1d2125)](src/)
-[![Guest conformance](https://img.shields.io/badge/QNX%20guest%20conformance-87%20of%2087-c9b38a?style=flat-square&labelColor=1d2125)](docs/evidence/target/conformance-enc-nb.tap)
 
 </div>
+
+| Track | Built with | Headline result |
+|---|---|---|
+| Automotive & Mobility (secondary: low-level systems) | C11, QNX 8.0 resource manager framework, `secpol`, `slog2`, `mkqnximage`, QEMU | 87 of 87 conformance tests pass on a QNX 8.0 guest; state survives `kill -9`; 3 hour soak with 0.00 % guest memory spread and drift |
 
 <p align="center">
   <img src="docs/assets/hero.svg" alt="A publisher writes /pps/hvac/zone1; steled appends the write to the journal and sends the changed attribute to waiting subscribers" width="860">
@@ -24,31 +32,54 @@
 
 Stele is a from-scratch, open-source Persistent Publish/Subscribe service. It runs as a resource manager called `steled`, mounted at `/pps`, so applications written against the QNX 7.x PPS file interface can keep using `open()`, `read()` and `write()` on QNX 8.0. Around that core it adds a journal with crash recovery, a web inspector for developers, an MQTT bridge and a record/replay tool.
 
-**Category:** Automotive & Mobility. PPS is where infotainment, HMI, car apps and cluster settings kept their shared state on 7.x, and that is the code Stele keeps running. Low-level systems is a secondary fit: the product is a QNX resource manager.
-
-**Try it:** [follow the codelab](codelab/stele-pps-on-qnx8/stele-pps-on-qnx8.md) (QNX claat format; the [plain-Markdown version](codelab/stele-codelab.md) is kept) to move a 7.1-style HVAC app onto QNX 8.0, kill the server and watch the state survive, then bridge it to MQTT. The host-only steps need no QNX.
-
-### Why not QPP?
-
-QNX open-sourced its [POSIX Publish Subscribe project (QPP)](https://github.com/qnx/qnx-posix-publish-subscribe) in June 2026 ([announcement](https://qnx.software/en/blog/2026/qnx-open-sources-the-posix-publish-subscribe-project)). QPP is also a file-based resource manager, but it solves a different problem.
-
-- **QPP is QNX's direction for new signal work.** It serves typed value, control and metadata files, can generate them from a COVESA VSS signal catalog, and comes with a signal framework (connectors for CAN or SOME/IP, adaptors for IVI or the cluster) and playback tooling. A team starting a new design should look at it first.
-- **Stele is for code that already exists.** It keeps the PPS model: objects with `name:encoding:value` attributes, merge on write, `?wait` and `?delta` reads, `.all` and `.notify`, and a persistent store that survives `kill -9`. A program that only calls `open`, `read` and `write` on `/pps` needs no code change. The 7.1-style demo apps in [demo/hvac](demo/hvac) run unchanged on 8.0; no real 7.1 product has been tried yet (see [Status and limits](#status-and-limits)). Moving that program to QPP means changing its data model, not just its paths.
-- **They can run side by side.** Stele and QPP are separate mount points. A one-way mirror from `/pps` into QPP value files is built in `stele-bridge` (off by default, `[qpp] enabled = yes`) and ran against a real QPP 1.1.0 built from source on the QNX 8.0 guest ([docs/design/qpp-mirror.md](docs/design/qpp-mirror.md), [docs/BRIDGES.md](docs/BRIDGES.md) section 4, [evidence](docs/evidence/qpp/)). It was run under QEMU only, not on hardware.
-
-The QNX 8.0 discontinuation notice (below) is why the gap exists. Nothing here says one project is better than the other.
-
-The name: a stele is a carved stone slab that publicly records an inscription meant to last. Stele keeps published state the same way, so it is still there after a crash.
-
 > [!NOTE]
-> Stele is an independent project. It is not affiliated with BlackBerry Limited or QNX Software Systems. It was written from the public QNX 7.1 PPS documentation only. [Status and limits](#status-and-limits) says what has and has not been verified.
+> Stele is an independent project. It is not affiliated with BlackBerry Limited or QNX Software Systems. It was written from the public QNX 7.1 PPS documentation only. [Honest limits](#honest-limits) says what has and has not been verified.
+
+## Results
+
+Every figure is read from a file in the repository. All QNX runs are under QEMU software emulation: they show correctness, not timing.
+
+| Result | Number | Evidence |
+|---|---|---|
+| Conformance on a QNX 8.0 guest | **87 of 87** tests pass | [conformance-enc-nb.tap](docs/evidence/target/conformance-enc-nb.tap) |
+| Fuzzing, 9 libFuzzer targets, ASan and UBSan | **351,705,058** executions, 0 findings in the timed runs | [fuzz/SUMMARY.md](docs/evidence/fuzz/SUMMARY.md) |
+| 3 hour soak, QNX guest | 3,034,492 acknowledged writes, 0 write errors, 0 events lost, settled memory spread **0.00 %** and drift **0.00 %** | [soak-3h-v2/SOAK-RESULT.md](docs/evidence/soak-3h-v2/SOAK-RESULT.md) |
+| Mirror into a real QPP 1.1.0 (built from source on the guest) | **8 of 8** guest tests | [qpp-mirror-guest.tap](docs/evidence/qpp/qpp-mirror-guest.tap) |
+| `libstelepps`, host tests | **40** library tests pass (decoder 16, encoder 15, Qt call shapes 7, round trip 2) | [host-make-test.log](docs/evidence/libpps/host-make-test.log) |
+| `libstelepps`, QNX guest tests | **37 of 40** pass; the 3 failures trace to the guest's `strtod` | [guest-tests.log](docs/evidence/libpps/guest-tests.log) |
+| `libstelepps`, fuzzing | **3,581,028** executions, 0 crashes | [fuzz-pps-summary.txt](docs/evidence/libpps/fuzz-pps-summary.txt) |
+| `stele-scan` on three pre-8.0 PPS codebases | **34 of 34** distinct `pps_*` functions called are implemented | [scan/summary.md](docs/evidence/scan/summary.md) |
+
+The full suite table, the soak write-up and the priority demo are under [Evidence and testing](#evidence-and-testing).
+
+## Try it in your browser
+
+- **Site:** <https://codewithjha.github.io/stele/>
+- **Interactive try page:** <https://codewithjha.github.io/stele/try/> (runs in the browser, no QNX or install needed)
+
+## Try it in 5 minutes
+
+Host only, no QNX needed.
+
+```sh
+# Docker: builds the tools and runs the test suite
+docker build -t stele-host . && docker run --rm stele-host
+
+# Or natively: builds, runs the simulator, replay and bridge dry runs, serves the Inspector
+git clone https://github.com/CodewithJha/stele.git && cd stele
+demo/run-demo.sh        # open http://127.0.0.1:8088 when it says so
+```
+
+For the QNX 8.0 build and the QEMU image see [Quick start](#quick-start). To move a 7.1-style HVAC app onto QNX 8.0, kill the server and watch the state survive, follow the [codelab](codelab/stele-pps-on-qnx8/stele-pps-on-qnx8.md) (the [plain-Markdown version](codelab/stele-codelab.md) is kept).
 
 ## Contents
 
+- [Results](#results)
+- [Try it in your browser](#try-it-in-your-browser)
+- [Try it in 5 minutes](#try-it-in-5-minutes)
+- [QNX technologies](#why-qnx-the-qnx-technologies-stele-uses)
 - [The problem](#the-problem)
 - [Why not QPP?](#why-not-qpp)
-- [Who needs this](#who-needs-this)
-- [Why QNX](#why-qnx)
 - [What Stele is](#what-stele-is)
 - [A minute at the shell](#a-minute-at-the-shell)
 - [Architecture](#architecture)
@@ -59,24 +90,14 @@ The name: a stele is a carved stone slab that publicly records an inscription me
 - [MQTT bridge](#mqtt-bridge)
 - [Record and replay](#record-and-replay)
 - [Compatibility with PPS 7.x](#compatibility-with-pps-7x)
-- [Status and limits](#status-and-limits)
+- [Honest limits](#honest-limits)
 - [Roadmap](#roadmap)
 - [Contributing](#contributing)
 - [License and notices](#license-and-notices)
 
-## The problem
+Category: Automotive & Mobility. PPS is where infotainment, HMI, car apps and cluster settings kept their shared state on 7.x, and that is the code Stele keeps running. The name: a stele is a carved stone slab that publicly records an inscription meant to last. Stele keeps published state the same way, so it is still there after a crash.
 
-QNX 7.x shipped PPS, mounted at `/pps`. Car software uses it to share state: an HVAC controller, a media player, an instrument cluster and a telematics app all read and write small text objects in one place, and the service remembers them across restarts. Code written for it needs only the POSIX file calls.
-
-The QNX SDP 8.0 discontinuation notice lists PPS as discontinued, with MQTT, RabbitMQ and FastDDS as the suggested alternatives.[^notice] A search of the SDP 8.0 install used for this project found no `pps` binary, no `libpps` and no `pps.h` ([log](docs/evidence/day1/sdp-check.log)). That covers one install only.
-
-So an application that moves from 7.x to 8.0 loses its state bus. The three alternatives in the notice are network middleware with their own APIs, so every publisher and subscriber has to be rewritten. QNX has since open-sourced QPP, which is file-based, but it has a different data model (see [Why not QPP?](#why-not-qpp)), so a PPS code base still has to be reworked to use it. Stele covers the gap in two steps: run the old applications unchanged against `steled`, then migrate piece by piece, with the bridge mirroring the same objects to MQTT.
-
-### Who needs this
-
-A team that ships a product on QNX 7.x and builds on PPS: an infotainment head unit, an HMI or cluster process that stores its settings, a car app that reads vehicle state from a neighbour. Its code calls `open()` and `read()` on `/pps` in many places, and some of it may belong to suppliers who will not touch it. When that team moves the product to 8.0, the first question is whether it must stop and rewrite everything. With Stele it can bring the product up on 8.0 first, keep the existing programs, and replace them with MQTT or QPP clients one at a time, while the bridge keeps old and new programs looking at the same state. The saved work is the rewrite that would otherwise come before the first boot on 8.0. This repository gives no market-size or cost figures, because none were measured.
-
-## Why QNX
+## Why QNX: the QNX technologies Stele uses
 
 Stele is built on QNX features, not just compiled for it. What it uses, and where:
 
@@ -96,6 +117,28 @@ Stele is built on QNX features, not just compiled for it. What it uses, and wher
 | `mkqnximage`, QEMU and boot customisation | Snippets put `steled` into the image and start it at boot as type `stele_t`, uid 450. A restart script brings it back after `kill -9`. Guests run under plain QEMU | [qnx/build-image.sh](qnx/build-image.sh), [qnx/stele-start.sh](qnx/stele-start.sh), [qnx/run-qemu.sh](qnx/run-qemu.sh) | [boot-check-secure.tap](docs/evidence/image/boot-check-secure.tap), [persist-2026-12-07.tap](docs/evidence/target/persist-2026-12-07.tap) |
 
 Why this suits QNX: a blocked reader costs a stored receive ID, not a thread, and clients reach the server through the same kernel message channel as any other file, with the server holding only the abilities it needs. The limits: all runs are under QEMU software emulation, so none of this says anything about timing, and the priority demo ([T-PRIO-001](https://github.com/CodewithJha/stele/issues?q=is%3Aissue+Priority+demo+T-PRIO-001)) did not pass its criteria on emulation; it needs a run with KVM or on hardware.
+
+## The problem
+
+QNX 7.x shipped PPS, mounted at `/pps`. Car software uses it to share state: an HVAC controller, a media player, an instrument cluster and a telematics app all read and write small text objects in one place, and the service remembers them across restarts. Code written for it needs only the POSIX file calls.
+
+The QNX SDP 8.0 discontinuation notice lists PPS as discontinued, with MQTT, RabbitMQ and FastDDS as the suggested alternatives.[^notice] A search of the SDP 8.0 install used for this project found no `pps` binary, no `libpps` and no `pps.h` ([log](docs/evidence/day1/sdp-check.log)). That covers one install only.
+
+So an application that moves from 7.x to 8.0 loses its state bus. The three alternatives in the notice are network middleware with their own APIs, so every publisher and subscriber has to be rewritten. QNX has since open-sourced QPP, which is file-based, but it has a different data model (see [Why not QPP?](#why-not-qpp)), so a PPS code base still has to be reworked to use it. Stele covers the gap in two steps: run the old applications unchanged against `steled`, then migrate piece by piece, with the bridge mirroring the same objects to MQTT.
+
+### Who needs this
+
+A team that ships a product on QNX 7.x and builds on PPS: an infotainment head unit, an HMI or cluster process that stores its settings, a car app that reads vehicle state from a neighbour. Its code calls `open()` and `read()` on `/pps` in many places, and some of it may belong to suppliers who will not touch it. When that team moves the product to 8.0, the first question is whether it must stop and rewrite everything. With Stele it can bring the product up on 8.0 first, keep the existing programs, and replace them with MQTT or QPP clients one at a time, while the bridge keeps old and new programs looking at the same state. The saved work is the rewrite that would otherwise come before the first boot on 8.0. This repository gives no market-size or cost figures, because none were measured.
+
+## Why not QPP?
+
+QNX open-sourced its [POSIX Publish Subscribe project (QPP)](https://github.com/qnx/qnx-posix-publish-subscribe) in June 2026 ([announcement](https://qnx.software/en/blog/2026/qnx-open-sources-the-posix-publish-subscribe-project)). QPP is also a file-based resource manager, but it solves a different problem.
+
+- **QPP is QNX's direction for new signal work.** It serves typed value, control and metadata files, can generate them from a COVESA VSS signal catalog, and comes with a signal framework (connectors for CAN or SOME/IP, adaptors for IVI or the cluster) and playback tooling. A team starting a new design should look at it first.
+- **Stele is for code that already exists.** It keeps the PPS model: objects with `name:encoding:value` attributes, merge on write, `?wait` and `?delta` reads, `.all` and `.notify`, and a persistent store that survives `kill -9`. A program that only calls `open`, `read` and `write` on `/pps` needs no code change. The 7.1-style demo apps in [demo/hvac](demo/hvac) run unchanged on 8.0; no real 7.1 product has been tried yet (see [Honest limits](#honest-limits)). Moving that program to QPP means changing its data model, not just its paths.
+- **They can run side by side.** Stele and QPP are separate mount points. A one-way mirror from `/pps` into QPP value files is built in `stele-bridge` (off by default, `[qpp] enabled = yes`) and ran against a real QPP 1.1.0 built from source on the QNX 8.0 guest ([docs/design/qpp-mirror.md](docs/design/qpp-mirror.md), [docs/BRIDGES.md](docs/BRIDGES.md) section 4, [evidence](docs/evidence/qpp/)). It was run under QEMU only, not on hardware.
+
+The QNX 8.0 discontinuation notice (below) is why the gap exists. Nothing here says one project is better than the other.
 
 ## What Stele is
 
@@ -408,24 +451,35 @@ Not planned: `?crypt=` encryption domains, `?server` and `?flow` objects, `?cred
 
 A [static usage scan of three historical pre-8.0 PPS codebases](docs/evidence/scan/summary.md) found the `libpps` dependency in all three Qt targets; with `libstelepps` (C-60 Partial, source-compatible only) the union is 4 supported and 5 partial features, none unsupported, and every `pps_*` function they call is implemented in `src/libpps`; the scan identifies migration work but does not show that any application runs unchanged.
 
-## Status and limits
+## Honest limits
 
 > [!IMPORTANT]
 > This is a hackathon-stage project. It runs on QNX 8.0 under QEMU. It has not run on real hardware.
 
-What is not done, or only partly done:
+All the limits in one place.
 
-- **No comparison with a real 7.1 PPS.** `?opens`, `_opens` and `%@name.r,w` follow the public documentation, with interpretation where it is silent ([opens-notes.md](docs/evidence/pps-docs/opens-notes.md)). No real 7.1 application has been run against Stele.
-- **No real power cut.** Power-loss behaviour is checked with a host model and by killing the QEMU process on the guest, not by cutting power. The counts were lower than planned (D-74).
-- **Soak is partial.** The latest run is 3 hours, not the planned 8, without the bridge and demo apps. With the fixed pool, guest settled memory spread and drift were both 0.00 %; host spread was 0.67 % and drift 0.50 % (see [above](#the-3-hour-soak)). It ran under QEMU, not on hardware, and guest memory is MAP_PRIVATE, not `pidin` RSS.
-- **QPP mirror:** built and run on the QEMU guest against a real QPP 1.1.0 (8 of 8 guest tests, 9 host tests with a fake QPP). Not done: a hardware run, QPP static (catalog) mode, QPP control files, a two-way mirror, QPP's own string size limit (4000 bytes were held; larger values never reached QPP).
-- **Not built:** the Inspector's serial transport.
-- **Priority demo:** run on the guest, pass criteria not met, no benefit shown under emulation; no KVM or hardware run ([above](#priority-demo-t-prio-001-not-shown)).
-- **Not run on QNX:** `critical` publishers (C-31, a stretch feature, rejected with `ENOTSUP`); some rows of the compatibility matrix have no passing target test, and the matrix marks which.
-- **Bridge:** no TLS, no MQTT 5, no QoS 2.
-- **Security:** the `secpol` policy cannot remove the SDP's default unprivileged abilities (D-78).
-- **Speed:** all QNX runs are under QEMU software emulation. They show correctness, not performance. Stele publishes counts, not timings or comparisons with QNX software.
+**Where it ran**
+
+- **QEMU, not hardware.** Every QNX result is from a QEMU x86_64 guest with software emulation (TCG, no KVM). The runs show correctness, not performance. Stele publishes counts, not timings, and makes no comparison with QNX software.
+- **No real power cut.** Power-loss behaviour is checked with a host model and by killing the QEMU process on the guest. The counts were lower than planned (D-74).
+- **Soak is partial.** The latest run is 3 hours, not the planned 8, without the bridge and demo apps. With the fixed pool, guest settled memory spread and drift were both 0.00 %; host spread was 0.67 % and drift 0.50 % (see [above](#the-3-hour-soak)). Guest memory is the MAP_PRIVATE count, not `pidin` RSS.
 - **Fuzzing:** 30 to 60 minutes per target; the areas not fuzzed are listed in [fuzz/SUMMARY.md](docs/evidence/fuzz/SUMMARY.md).
+
+**Compatibility**
+
+- **Clean-room subset.** Stele implements a documented subset of 7.1 PPS, written from public documentation only. Not planned: `?crypt=` encryption domains, `?server` and `?flow` objects, `?cred`, `?hiwater`. State lives in `/var/stele`, so 7.1 persistence directories cannot be imported. See [docs/PPS-COMPAT.md](docs/PPS-COMPAT.md).
+- **No ABI compatibility with `libpps`.** `libstelepps` is source-compatible only (C-60 Partial). Binaries linked against the QNX `libpps` do not run against it.
+- **No comparison with a real 7.1 PPS.** `?opens`, `_opens` and `%@name.r,w` follow the public documentation, with interpretation where it is silent ([opens-notes.md](docs/evidence/pps-docs/opens-notes.md)). No real 7.1 application has been run against Stele. The scan of three historical codebases identifies migration work; it does not show that any application runs unchanged.
+- **Guest `strtod` failures.** On the QNX 8.0 guest, 37 of 40 `libstelepps` tests pass. The 3 failures trace to the guest's `strtod` ([LIBPPS.md](docs/LIBPPS.md), [guest-tests.log](docs/evidence/libpps/guest-tests.log)).
+- **Not run on QNX:** `critical` publishers (C-31, a stretch feature, rejected with `ENOTSUP`); some rows of the compatibility matrix have no passing target test, and the matrix marks which.
+
+**Features and results that fell short**
+
+- **Priority demo (T-PRIO-001) is a mixed result.** The run on the guest did not meet its pass criteria and showed no benefit from priorities under emulation. It neither shows nor rules out priority inheritance; it needs KVM or hardware ([details](#priority-demo-t-prio-001-not-shown)).
+- **QPP mirror:** built and run on the QEMU guest against a real QPP 1.1.0 (8 of 8 guest tests, 9 host tests with a fake QPP). Not done: a hardware run, QPP static (catalog) mode, QPP control files, a two-way mirror, QPP's own string size limit (4000 bytes were held; larger values never reached QPP).
+- **Bridge:** no TLS, no MQTT 5, no QoS 2. A user name and password can be sent but were not tested against a broker.
+- **Inspector:** the serial transport is not built, and the rendering budget was not measured. The browser test target (`make ui-test`) needs Playwright, which was not installed; screenshots were taken with headless Chrome and checked by eye.
+- **Security:** the `secpol` policy cannot remove the SDP's default unprivileged abilities (D-78).
 
 Decisions and known gaps: [docs/DECISIONS.md](docs/DECISIONS.md). The earlier detailed status text is kept in [docs/STATUS-HISTORY.md](docs/notes/STATUS-HISTORY.md).
 

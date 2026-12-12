@@ -1,6 +1,6 @@
 # Contributing to Stele
 
-Thank you for your interest. Stele is a working hackathon-stage project: `steled` runs on QNX 8.0 under QEMU, and the host tools and tests are in the repository. The README's [Status and limits](README.md#status-and-limits) lists what is not done. The most useful contributions are: answers to the open questions in [docs/PPS-COMPAT.md](docs/PPS-COMPAT.md#known-deviations-and-open-questions) from people who have used QNX 7.1 PPS, conformance gaps (a behaviour of 7.1 PPS that Stele gets wrong), tests, and corrections to the docs.
+Thank you for your interest. Stele is a working hackathon-stage project: `steled` runs on QNX 8.0 under QEMU, and the host tools and tests are in the repository. The README's [Honest limits](README.md#honest-limits) lists what is not done. The most useful contributions are: answers to the open questions in [docs/PPS-COMPAT.md](docs/PPS-COMPAT.md#known-deviations-and-open-questions) from people who have used QNX 7.1 PPS, conformance gaps (a behaviour of 7.1 PPS that Stele gets wrong), tests, and corrections to the docs.
 
 Maintainer: Priyanshu Jha (<https://github.com/CodewithJha>)
 
