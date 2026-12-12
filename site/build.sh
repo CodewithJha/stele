@@ -14,6 +14,7 @@ set -eu
 HERE=$(cd "$(dirname "$0")" && pwd)
 ROOT=$(cd "$HERE/.." && pwd)
 OUT=${1:-$ROOT/_site}
+case $OUT in /*) ;; *) OUT=$PWD/$OUT ;; esac
 SRC=${CLAAT_SRC:-$ROOT/../tools-src}
 UI=$ROOT/tools/stele-inspect/static
 REC=$ROOT/docs/evidence/site-replay/guest-session.stelerec
