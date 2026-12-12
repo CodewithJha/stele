@@ -110,6 +110,12 @@ Test IDs refer to [TESTING.md](TESTING.md). "Public-doc behaviour" paraphrases t
 | C-61 | Access control list configuration (`pps -A`) | An access control list file given at start-up | Not planned | Stele uses POSIX mode bits and a security policy ([SECURITY.md](../SECURITY.md)) | T-SEC-004 | no |
 | C-62 | Writes to `.all` and `@` lines in writes | Not described | Unverified | writes to `.all` and `.notify` are rejected with `EINVAL`; an `@name` line in an object write is ignored if it names that object, otherwise the write fails with `EINVAL` (Q-10) | T-WR-010 | QNX 8.0 target test passes (2026-12-07) |
 
+## Public source usage scan
+
+A standard-library static scanner, [`stele-scan`](../tools/stele-scan/), inventories PPS paths, options, protocol syntax and library APIs in C/C++/Qt/shell source and maps each finding to a row above. It was run on three pre-8.0 public codebases at recorded commits: Qt Base 5.6.3, Qt Multimedia 5.6.3 and the QNX Bluetooth backend in a historical Qt fork. The reports contain 342 occurrences; across the targets there are 9 distinct detected scanner features (4 supported, 2 partial and 3 not supported). All three codebases use the C-60 `libpps` dependency that Stele does not provide. See [the scan summary, target reports, URLs, commits, dates and licenses](evidence/scan/summary.md).
+
+This is a static usage inventory, **not a real 7.1 comparison or proof that an application runs unchanged**. Heuristic matches require review. A minimal rewrite of the Qt Base 5.6.3 navigator control object's read/write and response-parsing pattern passed against the host core; the unchanged Qt component was not run. No matrix status is changed by these scans.
+
 ## Known deviations and open questions
 
 ### Deviations (deliberate Stele choices)

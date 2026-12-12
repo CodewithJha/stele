@@ -1,0 +1,131 @@
+{
+  "commit": "4dd780a81e886a8a5eb86d1a045716ac4194eba1",
+  "compatibility_matrix": "/workspace/qnx-hack/stele/docs/PPS-COMPAT.md",
+  "errors": [],
+  "features": [
+    {
+      "feature": "PPS object path under /pps",
+      "id": "pps-path",
+      "matrix_feature": "Objects as files under a mount point",
+      "matrix_status": "Supported",
+      "occurrences": [
+        {
+          "heuristic": false,
+          "line": 70,
+          "match": "/pps",
+          "path": "src/plugins/qnx/mediaplayer/mmrenderermetadata.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 64,
+          "match": "/pps",
+          "path": "src/plugins/qnx/mediaplayer/ppsmediaplayercontrol.cpp"
+        }
+      ],
+      "row": "C-01",
+      "status": "supported"
+    },
+    {
+      "feature": "pps_decoder_* API",
+      "id": "decoder-api",
+      "matrix_feature": "Encoding and decoding API (`pps_encoder_*`, `pps_decoder_*`)",
+      "matrix_status": "Not planned",
+      "occurrences": [
+        {
+          "heuristic": false,
+          "line": 154,
+          "match": "pps_decoder_t",
+          "path": "src/plugins/qnx/mediaplayer/ppsmediaplayercontrol.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 156,
+          "match": "pps_decoder_initialize",
+          "path": "src/plugins/qnx/mediaplayer/ppsmediaplayercontrol.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 159,
+          "match": "pps_decoder_cleanup",
+          "path": "src/plugins/qnx/mediaplayer/ppsmediaplayercontrol.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 163,
+          "match": "pps_decoder_push",
+          "path": "src/plugins/qnx/mediaplayer/ppsmediaplayercontrol.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 167,
+          "match": "pps_decoder_get_string",
+          "path": "src/plugins/qnx/mediaplayer/ppsmediaplayercontrol.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 170,
+          "match": "pps_decoder_get_string",
+          "path": "src/plugins/qnx/mediaplayer/ppsmediaplayercontrol.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 173,
+          "match": "pps_decoder_get_string",
+          "path": "src/plugins/qnx/mediaplayer/ppsmediaplayercontrol.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 180,
+          "match": "pps_decoder_get_string",
+          "path": "src/plugins/qnx/mediaplayer/ppsmediaplayercontrol.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 191,
+          "match": "pps_decoder_cleanup",
+          "path": "src/plugins/qnx/mediaplayer/ppsmediaplayercontrol.cpp"
+        }
+      ],
+      "row": "C-60",
+      "status": "not supported"
+    },
+    {
+      "feature": "pps.h, libpps or -lpps dependency",
+      "id": "libpps",
+      "matrix_feature": "Encoding and decoding API (`pps_encoder_*`, `pps_decoder_*`)",
+      "matrix_status": "Not planned",
+      "occurrences": [
+        {
+          "heuristic": false,
+          "line": 30,
+          "match": "-lpps",
+          "path": "src/plugins/qnx/mediaplayer/mediaplayer.pri"
+        },
+        {
+          "heuristic": false,
+          "line": 42,
+          "match": "pps.h",
+          "path": "src/plugins/qnx/mediaplayer/ppsmediaplayercontrol.cpp"
+        }
+      ],
+      "row": "C-60",
+      "status": "not supported"
+    }
+  ],
+  "files_scanned": 1491,
+  "license": "Qt Commercial OR LGPL-2.1 OR LGPL-3; LICENSE.LGPLv21, LICENSE.LGPLv3",
+  "name": "qtmultimedia",
+  "pps_related_files": 3,
+  "repo_url": "https://github.com/qt/qtmultimedia",
+  "root": "/workspace/qnx-hack/scan-targets/qtmultimedia-5.6",
+  "schema_version": 1,
+  "summary": {
+    "features_found": 3,
+    "heuristic_occurrences": 0,
+    "not_supported": 2,
+    "occurrences": 13,
+    "partial": 0,
+    "supported": 1,
+    "unknown": 0
+  }
+}

@@ -1,0 +1,1379 @@
+{
+  "commit": "e6f8b072d2bf15f8b82bede48ff29ce8ac8dbd9a",
+  "compatibility_matrix": "/workspace/qnx-hack/stele/docs/PPS-COMPAT.md",
+  "errors": [],
+  "features": [
+    {
+      "feature": "PPS object path under /pps",
+      "id": "pps-path",
+      "matrix_feature": "Objects as files under a mount point",
+      "matrix_status": "Supported",
+      "occurrences": [
+        {
+          "heuristic": false,
+          "line": 67,
+          "match": "/pps",
+          "path": "src/corelib/kernel/qppsobject.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 50,
+          "match": "/pps",
+          "path": "src/corelib/tools/qlocale_blackberry.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 51,
+          "match": "/pps",
+          "path": "src/corelib/tools/qlocale_blackberry.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 52,
+          "match": "/pps",
+          "path": "src/corelib/tools/qlocale_blackberry.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 53,
+          "match": "/pps",
+          "path": "src/corelib/tools/qlocale_blackberry.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 206,
+          "match": "/pps",
+          "path": "src/network/bearer/qnetworkconfiguration.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 52,
+          "match": "/pps",
+          "path": "src/plugins/platforms/qnx/qqnxbuttoneventnotifier.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 56,
+          "match": "/pps",
+          "path": "src/plugins/platforms/qnx/qqnxnavigatoreventnotifier.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 45,
+          "match": "/pps",
+          "path": "src/plugins/platforms/qnx/qqnxnavigatorpps.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 59,
+          "match": "/pps",
+          "path": "src/plugins/platforms/qnx/qqnxvirtualkeyboardpps.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 78,
+          "match": "/pps",
+          "path": "tests/auto/corelib/tools/qlocale/tst_qlocale.cpp"
+        }
+      ],
+      "row": "C-01",
+      "status": "supported"
+    },
+    {
+      "feature": "PPS @object read-format header",
+      "id": "read-format",
+      "matrix_feature": "Read format",
+      "matrix_status": "Supported",
+      "occurrences": [
+        {
+          "heuristic": true,
+          "line": 189,
+          "match": "@object",
+          "path": "src/plugins/platforms/qnx/qqnxbuttoneventnotifier.cpp"
+        },
+        {
+          "heuristic": true,
+          "line": 105,
+          "match": "@object",
+          "path": "src/plugins/platforms/qnx/qqnxnavigatoreventnotifier.cpp"
+        },
+        {
+          "heuristic": true,
+          "line": 145,
+          "match": "@object",
+          "path": "src/plugins/platforms/qnx/qqnxnavigatorpps.cpp"
+        },
+        {
+          "heuristic": true,
+          "line": 1729,
+          "match": "@object",
+          "path": "tests/auto/corelib/tools/qlocale/tst_qlocale.cpp"
+        },
+        {
+          "heuristic": true,
+          "line": 1745,
+          "match": "@object",
+          "path": "tests/auto/corelib/tools/qlocale/tst_qlocale.cpp"
+        }
+      ],
+      "row": "C-05",
+      "status": "supported"
+    },
+    {
+      "feature": "PPS attribute encoding (::, :c:, :b:, :n:, :b64:, :json:)",
+      "id": "encoding",
+      "matrix_feature": "Encodings",
+      "matrix_status": "Partial",
+      "occurrences": [
+        {
+          "heuristic": true,
+          "line": 111,
+          "match": "::",
+          "path": "src/corelib/kernel/qppsobject.cpp"
+        },
+        {
+          "heuristic": true,
+          "line": 159,
+          "match": "::",
+          "path": "src/corelib/kernel/qppsobject.cpp"
+        },
+        {
+          "heuristic": true,
+          "line": 186,
+          "match": "::",
+          "path": "src/corelib/kernel/qppsobject.cpp"
+        },
+        {
+          "heuristic": true,
+          "line": 192,
+          "match": "::",
+          "path": "src/corelib/kernel/qppsobject.cpp"
+        },
+        {
+          "heuristic": true,
+          "line": 198,
+          "match": "::",
+          "path": "src/corelib/kernel/qppsobject.cpp"
+        },
+        {
+          "heuristic": true,
+          "line": 212,
+          "match": "::",
+          "path": "src/corelib/kernel/qppsobject.cpp"
+        },
+        {
+          "heuristic": true,
+          "line": 275,
+          "match": "::",
+          "path": "src/corelib/kernel/qppsobject.cpp"
+        },
+        {
+          "heuristic": true,
+          "line": 289,
+          "match": "::",
+          "path": "src/corelib/kernel/qppsobject.cpp"
+        },
+        {
+          "heuristic": true,
+          "line": 316,
+          "match": "::",
+          "path": "src/corelib/kernel/qppsobject.cpp"
+        },
+        {
+          "heuristic": true,
+          "line": 364,
+          "match": "::",
+          "path": "src/corelib/kernel/qppsobject.cpp"
+        },
+        {
+          "heuristic": true,
+          "line": 381,
+          "match": "::",
+          "path": "src/corelib/kernel/qppsobject.cpp"
+        },
+        {
+          "heuristic": true,
+          "line": 444,
+          "match": "::",
+          "path": "src/corelib/kernel/qppsobject.cpp"
+        },
+        {
+          "heuristic": true,
+          "line": 450,
+          "match": "::",
+          "path": "src/corelib/kernel/qppsobject.cpp"
+        },
+        {
+          "heuristic": true,
+          "line": 681,
+          "match": "::",
+          "path": "src/corelib/kernel/qppsobject.cpp"
+        },
+        {
+          "heuristic": true,
+          "line": 692,
+          "match": "::",
+          "path": "src/corelib/kernel/qppsobject.cpp"
+        },
+        {
+          "heuristic": true,
+          "line": 102,
+          "match": "::",
+          "path": "src/corelib/kernel/qppsobjectprivate_p.h"
+        },
+        {
+          "heuristic": true,
+          "line": 112,
+          "match": "::",
+          "path": "src/corelib/kernel/qppsobjectprivate_p.h"
+        },
+        {
+          "heuristic": true,
+          "line": 148,
+          "match": "::",
+          "path": "src/plugins/platforms/qnx/qqnxnavigatoreventnotifier.cpp"
+        },
+        {
+          "heuristic": true,
+          "line": 150,
+          "match": "::",
+          "path": "src/plugins/platforms/qnx/qqnxnavigatoreventnotifier.cpp"
+        },
+        {
+          "heuristic": true,
+          "line": 153,
+          "match": "::",
+          "path": "src/plugins/platforms/qnx/qqnxnavigatoreventnotifier.cpp"
+        },
+        {
+          "heuristic": true,
+          "line": 91,
+          "match": "::",
+          "path": "src/plugins/platforms/qnx/qqnxnavigatorpps.cpp"
+        },
+        {
+          "heuristic": true,
+          "line": 94,
+          "match": "::",
+          "path": "src/plugins/platforms/qnx/qqnxnavigatorpps.cpp"
+        },
+        {
+          "heuristic": true,
+          "line": 656,
+          "match": "::",
+          "path": "src/plugins/platforms/qnx/qqnxwindow.cpp"
+        },
+        {
+          "heuristic": true,
+          "line": 205,
+          "match": "::",
+          "path": "tests/auto/corelib/tools/qlocale/tst_qlocale.cpp"
+        }
+      ],
+      "row": "C-06",
+      "status": "partial"
+    },
+    {
+      "feature": "Default non-blocking PPS access",
+      "id": "nonblocking",
+      "matrix_feature": "Non-blocking by default",
+      "matrix_status": "Partial",
+      "occurrences": [
+        {
+          "heuristic": true,
+          "line": 550,
+          "match": "O_NONBLOCK",
+          "path": "src/corelib/kernel/qppsobject.cpp"
+        },
+        {
+          "heuristic": true,
+          "line": 575,
+          "match": "O_NONBLOCK",
+          "path": "src/corelib/kernel/qppsobject.cpp"
+        },
+        {
+          "heuristic": true,
+          "line": 577,
+          "match": "O_NONBLOCK",
+          "path": "src/corelib/kernel/qppsobject.cpp"
+        }
+      ],
+      "row": "C-17",
+      "status": "partial"
+    },
+    {
+      "feature": "Switch blocking mode with fcntl or FIONBIO",
+      "id": "blocking-switch",
+      "matrix_feature": "Switch blocking mode later",
+      "matrix_status": "Supported",
+      "occurrences": [
+        {
+          "heuristic": true,
+          "line": 544,
+          "match": "fcntl(",
+          "path": "src/corelib/kernel/qppsobject.cpp"
+        },
+        {
+          "heuristic": true,
+          "line": 567,
+          "match": "fcntl(",
+          "path": "src/corelib/kernel/qppsobject.cpp"
+        },
+        {
+          "heuristic": true,
+          "line": 580,
+          "match": "fcntl(",
+          "path": "src/corelib/kernel/qppsobject.cpp"
+        }
+      ],
+      "row": "C-19",
+      "status": "supported"
+    },
+    {
+      "feature": "Special object .all in full mode",
+      "id": "all-full",
+      "matrix_feature": "`.all` in full mode",
+      "matrix_status": "Supported",
+      "occurrences": [
+        {
+          "heuristic": false,
+          "line": 67,
+          "match": ".all",
+          "path": "src/corelib/kernel/qppsobject.cpp"
+        }
+      ],
+      "row": "C-30",
+      "status": "supported"
+    },
+    {
+      "feature": "pps_decoder_* API",
+      "id": "decoder-api",
+      "matrix_feature": "Encoding and decoding API (`pps_encoder_*`, `pps_decoder_*`)",
+      "matrix_status": "Not planned",
+      "occurrences": [
+        {
+          "heuristic": false,
+          "line": 38,
+          "match": "pps_decoder_t",
+          "path": "config.tests/unix/pps/pps.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 40,
+          "match": "pps_decoder_initialize",
+          "path": "config.tests/unix/pps/pps.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 103,
+          "match": "pps_decoder_t",
+          "path": "src/corelib/kernel/qppsobject.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 106,
+          "match": "pps_decoder_error_t",
+          "path": "src/corelib/kernel/qppsobject.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 106,
+          "match": "pps_decoder_initialize",
+          "path": "src/corelib/kernel/qppsobject.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 111,
+          "match": "pps_decoder_initialize",
+          "path": "src/corelib/kernel/qppsobject.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 115,
+          "match": "pps_decoder_cleanup",
+          "path": "src/corelib/kernel/qppsobject.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 133,
+          "match": "pps_decoder_t",
+          "path": "src/corelib/kernel/qppsobject.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 135,
+          "match": "pps_decoder_flags",
+          "path": "src/corelib/kernel/qppsobject.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 153,
+          "match": "pps_decoder_t",
+          "path": "src/corelib/kernel/qppsobject.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 156,
+          "match": "pps_decoder_error_t",
+          "path": "src/corelib/kernel/qppsobject.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 156,
+          "match": "pps_decoder_get_string",
+          "path": "src/corelib/kernel/qppsobject.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 167,
+          "match": "pps_decoder_t",
+          "path": "src/corelib/kernel/qppsobject.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 177,
+          "match": "pps_decoder_is_integer",
+          "path": "src/corelib/kernel/qppsobject.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 178,
+          "match": "pps_decoder_error_t",
+          "path": "src/corelib/kernel/qppsobject.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 178,
+          "match": "pps_decoder_get_int",
+          "path": "src/corelib/kernel/qppsobject.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 184,
+          "match": "pps_decoder_get_int64",
+          "path": "src/corelib/kernel/qppsobject.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 192,
+          "match": "pps_decoder_get_int",
+          "path": "src/corelib/kernel/qppsobject.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 196,
+          "match": "pps_decoder_error_t",
+          "path": "src/corelib/kernel/qppsobject.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 196,
+          "match": "pps_decoder_get_double",
+          "path": "src/corelib/kernel/qppsobject.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 198,
+          "match": "pps_decoder_get_double",
+          "path": "src/corelib/kernel/qppsobject.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 206,
+          "match": "pps_decoder_t",
+          "path": "src/corelib/kernel/qppsobject.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 209,
+          "match": "pps_decoder_error_t",
+          "path": "src/corelib/kernel/qppsobject.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 209,
+          "match": "pps_decoder_get_bool",
+          "path": "src/corelib/kernel/qppsobject.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 212,
+          "match": "pps_decoder_get_bool",
+          "path": "src/corelib/kernel/qppsobject.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 221,
+          "match": "pps_decoder_t",
+          "path": "src/corelib/kernel/qppsobject.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 222,
+          "match": "pps_decoder_t",
+          "path": "src/corelib/kernel/qppsobject.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 246,
+          "match": "pps_decoder_t",
+          "path": "src/corelib/kernel/qppsobject.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 248,
+          "match": "pps_decoder_type",
+          "path": "src/corelib/kernel/qppsobject.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 280,
+          "match": "pps_decoder_t",
+          "path": "src/corelib/kernel/qppsobject.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 284,
+          "match": "pps_decoder_length",
+          "path": "src/corelib/kernel/qppsobject.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 287,
+          "match": "pps_decoder_error_t",
+          "path": "src/corelib/kernel/qppsobject.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 287,
+          "match": "pps_decoder_goto_index",
+          "path": "src/corelib/kernel/qppsobject.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 289,
+          "match": "pps_decoder_goto_index",
+          "path": "src/corelib/kernel/qppsobject.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 307,
+          "match": "pps_decoder_t",
+          "path": "src/corelib/kernel/qppsobject.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 311,
+          "match": "pps_decoder_length",
+          "path": "src/corelib/kernel/qppsobject.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 314,
+          "match": "pps_decoder_error_t",
+          "path": "src/corelib/kernel/qppsobject.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 314,
+          "match": "pps_decoder_goto_index",
+          "path": "src/corelib/kernel/qppsobject.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 316,
+          "match": "pps_decoder_goto_index",
+          "path": "src/corelib/kernel/qppsobject.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 320,
+          "match": "pps_decoder_name",
+          "path": "src/corelib/kernel/qppsobject.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 76,
+          "match": "pps_decoder_t",
+          "path": "src/corelib/kernel/qppsobjectprivate_p.h"
+        },
+        {
+          "heuristic": false,
+          "line": 77,
+          "match": "pps_decoder_t",
+          "path": "src/corelib/kernel/qppsobjectprivate_p.h"
+        },
+        {
+          "heuristic": false,
+          "line": 78,
+          "match": "pps_decoder_t",
+          "path": "src/corelib/kernel/qppsobjectprivate_p.h"
+        },
+        {
+          "heuristic": false,
+          "line": 79,
+          "match": "pps_decoder_t",
+          "path": "src/corelib/kernel/qppsobjectprivate_p.h"
+        },
+        {
+          "heuristic": false,
+          "line": 80,
+          "match": "pps_decoder_t",
+          "path": "src/corelib/kernel/qppsobjectprivate_p.h"
+        },
+        {
+          "heuristic": false,
+          "line": 81,
+          "match": "pps_decoder_t",
+          "path": "src/corelib/kernel/qppsobjectprivate_p.h"
+        },
+        {
+          "heuristic": false,
+          "line": 82,
+          "match": "pps_decoder_t",
+          "path": "src/corelib/kernel/qppsobjectprivate_p.h"
+        },
+        {
+          "heuristic": false,
+          "line": 83,
+          "match": "pps_decoder_t",
+          "path": "src/corelib/kernel/qppsobjectprivate_p.h"
+        },
+        {
+          "heuristic": false,
+          "line": 84,
+          "match": "pps_decoder_t",
+          "path": "src/corelib/kernel/qppsobjectprivate_p.h"
+        },
+        {
+          "heuristic": false,
+          "line": 87,
+          "match": "pps_decoder_t",
+          "path": "src/corelib/kernel/qppsobjectprivate_p.h"
+        },
+        {
+          "heuristic": false,
+          "line": 88,
+          "match": "pps_decoder_t",
+          "path": "src/corelib/kernel/qppsobjectprivate_p.h"
+        },
+        {
+          "heuristic": false,
+          "line": 98,
+          "match": "pps_decoder_t",
+          "path": "src/corelib/kernel/qppsobjectprivate_p.h"
+        },
+        {
+          "heuristic": false,
+          "line": 100,
+          "match": "pps_decoder_error_t",
+          "path": "src/corelib/kernel/qppsobjectprivate_p.h"
+        },
+        {
+          "heuristic": false,
+          "line": 100,
+          "match": "pps_decoder_push",
+          "path": "src/corelib/kernel/qppsobjectprivate_p.h"
+        },
+        {
+          "heuristic": false,
+          "line": 102,
+          "match": "pps_decoder_push",
+          "path": "src/corelib/kernel/qppsobjectprivate_p.h"
+        },
+        {
+          "heuristic": false,
+          "line": 108,
+          "match": "pps_decoder_t",
+          "path": "src/corelib/kernel/qppsobjectprivate_p.h"
+        },
+        {
+          "heuristic": false,
+          "line": 110,
+          "match": "pps_decoder_error_t",
+          "path": "src/corelib/kernel/qppsobjectprivate_p.h"
+        },
+        {
+          "heuristic": false,
+          "line": 110,
+          "match": "pps_decoder_pop",
+          "path": "src/corelib/kernel/qppsobjectprivate_p.h"
+        },
+        {
+          "heuristic": false,
+          "line": 112,
+          "match": "pps_decoder_pop",
+          "path": "src/corelib/kernel/qppsobjectprivate_p.h"
+        },
+        {
+          "heuristic": false,
+          "line": 210,
+          "match": "pps_decoder_t",
+          "path": "src/corelib/tools/qlocale_blackberry.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 211,
+          "match": "pps_decoder_initialize",
+          "path": "src/corelib/tools/qlocale_blackberry.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 212,
+          "match": "pps_decoder_parse_pps_str",
+          "path": "src/corelib/tools/qlocale_blackberry.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 213,
+          "match": "pps_decoder_push",
+          "path": "src/corelib/tools/qlocale_blackberry.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 215,
+          "match": "pps_decoder_get_string",
+          "path": "src/corelib/tools/qlocale_blackberry.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 219,
+          "match": "pps_decoder_get_int",
+          "path": "src/corelib/tools/qlocale_blackberry.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 224,
+          "match": "pps_decoder_cleanup",
+          "path": "src/corelib/tools/qlocale_blackberry.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 223,
+          "match": "pps_decoder_t",
+          "path": "src/network/bearer/qnetworkconfiguration.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 224,
+          "match": "pps_decoder_initialize",
+          "path": "src/network/bearer/qnetworkconfiguration.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 229,
+          "match": "pps_decoder_error_t",
+          "path": "src/network/bearer/qnetworkconfiguration.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 230,
+          "match": "pps_decoder_push",
+          "path": "src/network/bearer/qnetworkconfiguration.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 231,
+          "match": "pps_decoder_push",
+          "path": "src/network/bearer/qnetworkconfiguration.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 232,
+          "match": "pps_decoder_cleanup",
+          "path": "src/network/bearer/qnetworkconfiguration.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 236,
+          "match": "pps_decoder_is_integer",
+          "path": "src/network/bearer/qnetworkconfiguration.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 238,
+          "match": "pps_decoder_cleanup",
+          "path": "src/network/bearer/qnetworkconfiguration.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 243,
+          "match": "pps_decoder_get_int",
+          "path": "src/network/bearer/qnetworkconfiguration.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 246,
+          "match": "pps_decoder_cleanup",
+          "path": "src/network/bearer/qnetworkconfiguration.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 270,
+          "match": "pps_decoder_cleanup",
+          "path": "src/network/bearer/qnetworkconfiguration.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 94,
+          "match": "pps_decoder_cleanup",
+          "path": "src/plugins/platforms/qnx/qqnxvirtualkeyboardpps.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 114,
+          "match": "pps_decoder_t",
+          "path": "src/plugins/platforms/qnx/qqnxvirtualkeyboardpps.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 117,
+          "match": "pps_decoder_initialize",
+          "path": "src/plugins/platforms/qnx/qqnxvirtualkeyboardpps.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 180,
+          "match": "pps_decoder_parse_pps_str",
+          "path": "src/plugins/platforms/qnx/qqnxvirtualkeyboardpps.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 181,
+          "match": "pps_decoder_push",
+          "path": "src/plugins/platforms/qnx/qqnxvirtualkeyboardpps.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 183,
+          "match": "pps_decoder_dump_tree",
+          "path": "src/plugins/platforms/qnx/qqnxvirtualkeyboardpps.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 187,
+          "match": "pps_decoder_get_string",
+          "path": "src/plugins/platforms/qnx/qqnxvirtualkeyboardpps.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 192,
+          "match": "pps_decoder_get_string",
+          "path": "src/plugins/platforms/qnx/qqnxvirtualkeyboardpps.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 203,
+          "match": "pps_decoder_get_string",
+          "path": "src/plugins/platforms/qnx/qqnxvirtualkeyboardpps.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 217,
+          "match": "pps_decoder_push",
+          "path": "src/plugins/platforms/qnx/qqnxvirtualkeyboardpps.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 221,
+          "match": "pps_decoder_get_int",
+          "path": "src/plugins/platforms/qnx/qqnxvirtualkeyboardpps.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 79,
+          "match": "pps_decoder_t",
+          "path": "src/plugins/platforms/qnx/qqnxvirtualkeyboardpps.h"
+        },
+        {
+          "heuristic": false,
+          "line": 97,
+          "match": "pps_decoder_t",
+          "path": "tests/auto/corelib/tools/qlocale/tst_qlocale.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 98,
+          "match": "pps_decoder_initialize",
+          "path": "tests/auto/corelib/tools/qlocale/tst_qlocale.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 99,
+          "match": "pps_decoder_parse_pps_str",
+          "path": "tests/auto/corelib/tools/qlocale/tst_qlocale.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 100,
+          "match": "pps_decoder_push",
+          "path": "tests/auto/corelib/tools/qlocale/tst_qlocale.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 102,
+          "match": "pps_decoder_get_string",
+          "path": "tests/auto/corelib/tools/qlocale/tst_qlocale.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 106,
+          "match": "pps_decoder_get_int",
+          "path": "tests/auto/corelib/tools/qlocale/tst_qlocale.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 111,
+          "match": "pps_decoder_cleanup",
+          "path": "tests/auto/corelib/tools/qlocale/tst_qlocale.cpp"
+        }
+      ],
+      "row": "C-60",
+      "status": "not supported"
+    },
+    {
+      "feature": "pps_encoder_* API",
+      "id": "encoder-api",
+      "matrix_feature": "Encoding and decoding API (`pps_encoder_*`, `pps_decoder_*`)",
+      "matrix_status": "Not planned",
+      "occurrences": [
+        {
+          "heuristic": false,
+          "line": 371,
+          "match": "pps_encoder_t",
+          "path": "src/corelib/kernel/qppsobject.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 372,
+          "match": "pps_encoder_initialize",
+          "path": "src/corelib/kernel/qppsobject.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 379,
+          "match": "pps_encoder_buffer",
+          "path": "src/corelib/kernel/qppsobject.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 381,
+          "match": "pps_encoder_buffer",
+          "path": "src/corelib/kernel/qppsobject.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 386,
+          "match": "pps_encoder_cleanup",
+          "path": "src/corelib/kernel/qppsobject.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 390,
+          "match": "pps_encoder_t",
+          "path": "src/corelib/kernel/qppsobject.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 394,
+          "match": "pps_encoder_error_t",
+          "path": "src/corelib/kernel/qppsobject.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 397,
+          "match": "pps_encoder_add_bool",
+          "path": "src/corelib/kernel/qppsobject.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 398,
+          "match": "pps_encoder_add_bool",
+          "path": "src/corelib/kernel/qppsobject.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 406,
+          "match": "pps_encoder_add_double",
+          "path": "src/corelib/kernel/qppsobject.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 407,
+          "match": "pps_encoder_add_double",
+          "path": "src/corelib/kernel/qppsobject.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 410,
+          "match": "pps_encoder_add_int",
+          "path": "src/corelib/kernel/qppsobject.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 411,
+          "match": "pps_encoder_add_int",
+          "path": "src/corelib/kernel/qppsobject.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 414,
+          "match": "pps_encoder_add_int64",
+          "path": "src/corelib/kernel/qppsobject.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 415,
+          "match": "pps_encoder_add_int64",
+          "path": "src/corelib/kernel/qppsobject.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 418,
+          "match": "pps_encoder_add_string",
+          "path": "src/corelib/kernel/qppsobject.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 419,
+          "match": "pps_encoder_add_string",
+          "path": "src/corelib/kernel/qppsobject.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 422,
+          "match": "pps_encoder_start_array",
+          "path": "src/corelib/kernel/qppsobject.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 423,
+          "match": "pps_encoder_start_array",
+          "path": "src/corelib/kernel/qppsobject.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 426,
+          "match": "pps_encoder_end_array",
+          "path": "src/corelib/kernel/qppsobject.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 427,
+          "match": "pps_encoder_end_array",
+          "path": "src/corelib/kernel/qppsobject.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 431,
+          "match": "pps_encoder_start_object",
+          "path": "src/corelib/kernel/qppsobject.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 432,
+          "match": "pps_encoder_start_object",
+          "path": "src/corelib/kernel/qppsobject.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 435,
+          "match": "pps_encoder_end_object",
+          "path": "src/corelib/kernel/qppsobject.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 436,
+          "match": "pps_encoder_end_object",
+          "path": "src/corelib/kernel/qppsobject.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 440,
+          "match": "pps_encoder_add_null",
+          "path": "src/corelib/kernel/qppsobject.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 441,
+          "match": "pps_encoder_add_null",
+          "path": "src/corelib/kernel/qppsobject.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 457,
+          "match": "pps_encoder_t",
+          "path": "src/corelib/kernel/qppsobject.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 468,
+          "match": "pps_encoder_t",
+          "path": "src/corelib/kernel/qppsobject.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 90,
+          "match": "pps_encoder_t",
+          "path": "src/corelib/kernel/qppsobjectprivate_p.h"
+        },
+        {
+          "heuristic": false,
+          "line": 92,
+          "match": "pps_encoder_t",
+          "path": "src/corelib/kernel/qppsobjectprivate_p.h"
+        },
+        {
+          "heuristic": false,
+          "line": 93,
+          "match": "pps_encoder_t",
+          "path": "src/corelib/kernel/qppsobjectprivate_p.h"
+        },
+        {
+          "heuristic": false,
+          "line": 100,
+          "match": "pps_encoder_cleanup",
+          "path": "src/plugins/platforms/qnx/qqnxvirtualkeyboardpps.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 113,
+          "match": "pps_encoder_t",
+          "path": "src/plugins/platforms/qnx/qqnxvirtualkeyboardpps.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 116,
+          "match": "pps_encoder_initialize",
+          "path": "src/plugins/platforms/qnx/qqnxvirtualkeyboardpps.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 151,
+          "match": "pps_encoder_add_string",
+          "path": "src/plugins/platforms/qnx/qqnxvirtualkeyboardpps.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 152,
+          "match": "pps_encoder_add_string",
+          "path": "src/plugins/platforms/qnx/qqnxvirtualkeyboardpps.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 244,
+          "match": "pps_encoder_reset",
+          "path": "src/plugins/platforms/qnx/qqnxvirtualkeyboardpps.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 247,
+          "match": "pps_encoder_add_string",
+          "path": "src/plugins/platforms/qnx/qqnxvirtualkeyboardpps.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 259,
+          "match": "pps_encoder_add_string",
+          "path": "src/plugins/platforms/qnx/qqnxvirtualkeyboardpps.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 269,
+          "match": "pps_encoder_reset",
+          "path": "src/plugins/platforms/qnx/qqnxvirtualkeyboardpps.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 275,
+          "match": "pps_encoder_buffer",
+          "path": "src/plugins/platforms/qnx/qqnxvirtualkeyboardpps.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 275,
+          "match": "pps_encoder_length",
+          "path": "src/plugins/platforms/qnx/qqnxvirtualkeyboardpps.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 288,
+          "match": "pps_encoder_add_string",
+          "path": "src/plugins/platforms/qnx/qqnxvirtualkeyboardpps.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 289,
+          "match": "pps_encoder_start_object",
+          "path": "src/plugins/platforms/qnx/qqnxvirtualkeyboardpps.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 291,
+          "match": "pps_encoder_add_string",
+          "path": "src/plugins/platforms/qnx/qqnxvirtualkeyboardpps.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 292,
+          "match": "pps_encoder_add_string",
+          "path": "src/plugins/platforms/qnx/qqnxvirtualkeyboardpps.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 294,
+          "match": "pps_encoder_end_object",
+          "path": "src/plugins/platforms/qnx/qqnxvirtualkeyboardpps.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 78,
+          "match": "pps_encoder_t",
+          "path": "src/plugins/platforms/qnx/qqnxvirtualkeyboardpps.h"
+        },
+        {
+          "heuristic": false,
+          "line": 644,
+          "match": "pps_encoder_t",
+          "path": "src/plugins/platforms/qnx/qqnxwindow.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 646,
+          "match": "pps_encoder_initialize",
+          "path": "src/plugins/platforms/qnx/qqnxwindow.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 647,
+          "match": "pps_encoder_add_string",
+          "path": "src/plugins/platforms/qnx/qqnxwindow.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 649,
+          "match": "pps_encoder_buffer",
+          "path": "src/plugins/platforms/qnx/qqnxwindow.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 650,
+          "match": "pps_encoder_length",
+          "path": "src/plugins/platforms/qnx/qqnxwindow.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 654,
+          "match": "pps_encoder_cleanup",
+          "path": "src/plugins/platforms/qnx/qqnxwindow.cpp"
+        }
+      ],
+      "row": "C-60",
+      "status": "not supported"
+    },
+    {
+      "feature": "pps.h, libpps or -lpps dependency",
+      "id": "libpps",
+      "matrix_feature": "Encoding and decoding API (`pps_encoder_*`, `pps_decoder_*`)",
+      "matrix_status": "Not planned",
+      "occurrences": [
+        {
+          "heuristic": false,
+          "line": 34,
+          "match": "pps.h",
+          "path": "config.tests/unix/pps/pps.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 3,
+          "match": "-lpps",
+          "path": "config.tests/unix/pps/pps.pro"
+        },
+        {
+          "heuristic": false,
+          "line": 187,
+          "match": "-lpps",
+          "path": "src/corelib/kernel/kernel.pri"
+        },
+        {
+          "heuristic": false,
+          "line": 51,
+          "match": "pps.h",
+          "path": "src/corelib/kernel/qppsobject.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 53,
+          "match": "pps.h",
+          "path": "src/corelib/kernel/qppsobjectprivate_p.h"
+        },
+        {
+          "heuristic": false,
+          "line": 43,
+          "match": "pps.h",
+          "path": "src/corelib/tools/qlocale_blackberry.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 40,
+          "match": "pps.h",
+          "path": "src/network/bearer/qnetworkconfiguration.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 136,
+          "match": "-lpps",
+          "path": "src/plugins/platforms/qnx/qnx.pro"
+        },
+        {
+          "heuristic": false,
+          "line": 46,
+          "match": "pps.h",
+          "path": "src/plugins/platforms/qnx/qqnxvirtualkeyboardpps.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 39,
+          "match": "pps.h",
+          "path": "src/plugins/platforms/qnx/qqnxvirtualkeyboardpps.h"
+        },
+        {
+          "heuristic": false,
+          "line": 52,
+          "match": "pps.h",
+          "path": "src/plugins/platforms/qnx/qqnxwindow.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 20,
+          "match": "-lpps",
+          "path": "tests/auto/corelib/tools/qlocale/test/test.pro"
+        },
+        {
+          "heuristic": false,
+          "line": 76,
+          "match": "pps.h",
+          "path": "tests/auto/corelib/tools/qlocale/tst_qlocale.cpp"
+        }
+      ],
+      "row": "C-60",
+      "status": "not supported"
+    }
+  ],
+  "files_scanned": 9862,
+  "license": "Qt Commercial OR LGPL-2.1 OR LGPL-3; LICENSE.LGPLv21, LICENSE.LGPLv3",
+  "name": "qtbase",
+  "pps_related_files": 20,
+  "repo_url": "https://github.com/qt/qtbase",
+  "root": "/workspace/qnx-hack/scan-targets/qtbase-5.6",
+  "schema_version": 1,
+  "summary": {
+    "features_found": 9,
+    "heuristic_occurrences": 35,
+    "not_supported": 3,
+    "occurrences": 211,
+    "partial": 2,
+    "supported": 4,
+    "unknown": 0
+  }
+}

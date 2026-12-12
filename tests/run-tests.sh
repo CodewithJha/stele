@@ -25,7 +25,7 @@ for t in "$@"; do
     total=$((total + n)); pass=$((pass + p)); fail=$((fail + f)); skip=$((skip + s))
 done
 if command -v python3 >/dev/null 2>&1; then
-    for p in tests/py/test_*.py; do
+    for p in tests/py/test_*.py tests/scan/test_*.py; do
         [ -e "$p" ] || continue
         name=$(basename "$p" .py)
         out="$dir/$name.tap"

@@ -12,7 +12,7 @@
 [![License](https://img.shields.io/badge/license-Apache--2.0-c9b38a?style=flat-square&labelColor=1d2125)](LICENSE)
 [![QNX](https://img.shields.io/badge/QNX-8.0%20(QEMU%20x86__64)-c9b38a?style=flat-square&labelColor=1d2125)](docs/BUILDING.md)
 [![Language](https://img.shields.io/badge/core-C11-c9b38a?style=flat-square&labelColor=1d2125)](src/)
-[![Host tests](https://img.shields.io/badge/host%20tests-231%20pass%2C%203%20skipped-c9b38a?style=flat-square&labelColor=1d2125)](docs/evidence/qpp/host-make-test.log)
+[![Host tests](https://img.shields.io/badge/host%20tests-244%20pass%2C%203%20skipped-c9b38a?style=flat-square&labelColor=1d2125)](docs/evidence/scan/host-make-test.log)
 [![Guest conformance](https://img.shields.io/badge/QNX%20guest%20conformance-85%20of%2085-c9b38a?style=flat-square&labelColor=1d2125)](docs/evidence/target/conformance-opens.tap)
 
 </div>
@@ -224,7 +224,7 @@ Every result below is read from a file in the repository. Nothing here compares 
 
 | Suite | Where it runs | Result | Evidence |
 |---|---|---|---|
-| Host unit, persistence, power-cut model, bridge, replay, simulator, inspector tests (`make test`) | Linux | 234 run, 231 pass, 0 fail, 3 skipped (2 need a QNX target, 1 needs Mosquitto) | [host-make-test.log](docs/evidence/qpp/host-make-test.log) (re-run after the QPP mirror was added); earlier counts in [docs/evidence/phaseh/](docs/evidence/phaseh/) |
+| Host unit, persistence, power-cut model, bridge, replay, simulator, inspector and scanner tests (`make test`) | Linux | 247 run, 244 pass, 0 fail, 3 skipped (2 need a QNX target, 1 needs Mosquitto) | [host-make-test.log](docs/evidence/scan/host-make-test.log); earlier counts in [docs/evidence/phaseh/](docs/evidence/phaseh/) |
 | Conformance runner (`tests/conformance/run.sh`) | QNX 8.0 guest, QEMU | 85 of 85 TAP lines pass, 0 skipped | [conformance-opens.tap](docs/evidence/target/conformance-opens.tap) |
 | Limits (T-LIM) | guest | 10 of 10 | [lim-final.tap](docs/evidence/target/lim-final.tap) |
 | Replay against a real `/pps` (T-RPL) | guest | 6 of 6 | [rpl-final.tap](docs/evidence/target/rpl-final.tap) |
@@ -385,6 +385,8 @@ On the QNX guest the replay tests T-RPL-001 to 005 and 007 pass against a real `
 Stele implements a documented subset of the 7.1 behaviour and does not claim byte-for-byte compatibility. The feature-by-feature matrix, with a test ID per row, is [docs/PPS-COMPAT.md](docs/PPS-COMPAT.md); its [known deviations and open questions](docs/PPS-COMPAT.md#known-deviations-and-open-questions) section lists every place where Stele chose a behaviour the public documentation does not fix. Two examples: `steled` journals every persistent write before replying, so state also survives `kill -9`, which 7.1 PPS does not promise; and it stores state in `/var/stele`, so 7.1 persistence directories cannot be imported.
 
 Not planned: `?crypt=` encryption domains, `?server` and `?flow` objects, `?cred`, `?hiwater`, and binary compatibility with the QNX `libpps` encoder/decoder library.
+
+A [static usage scan of three historical pre-8.0 PPS codebases](docs/evidence/scan/summary.md) found the `libpps` dependency in all three Qt targets; the scan identifies migration work but does not show that any application runs unchanged.
 
 ## Status and limits
 

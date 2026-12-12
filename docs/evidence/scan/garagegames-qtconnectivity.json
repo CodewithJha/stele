@@ -1,0 +1,781 @@
+{
+  "commit": "b19c6600decc808aaf0760d53c936aadebc2f64f",
+  "compatibility_matrix": "/workspace/qnx-hack/stele/docs/PPS-COMPAT.md",
+  "errors": [],
+  "features": [
+    {
+      "feature": "PPS object path under /pps",
+      "id": "pps-path",
+      "matrix_feature": "Objects as files under a mount point",
+      "matrix_status": "Supported",
+      "occurrences": [
+        {
+          "heuristic": false,
+          "line": 93,
+          "match": "/pps",
+          "path": "src/bluetooth/qbluetoothdevicediscoveryagent_qnx.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 96,
+          "match": "/pps",
+          "path": "src/bluetooth/qbluetoothdevicediscoveryagent_qnx.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 94,
+          "match": "/pps",
+          "path": "src/bluetooth/qbluetoothlocaldevice_qnx.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 99,
+          "match": "/pps",
+          "path": "src/bluetooth/qbluetoothlocaldevice_qnx.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 170,
+          "match": "/pps",
+          "path": "src/bluetooth/qbluetoothlocaldevice_qnx.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 193,
+          "match": "/pps",
+          "path": "src/bluetooth/qbluetoothservicediscoveryagent_qnx.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 48,
+          "match": "/pps",
+          "path": "src/bluetooth/qnx/ppshelpers.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 49,
+          "match": "/pps",
+          "path": "src/bluetooth/qnx/ppshelpers.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 50,
+          "match": "/pps",
+          "path": "src/bluetooth/qnx/ppshelpers.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 51,
+          "match": "/pps",
+          "path": "src/bluetooth/qnx/ppshelpers.cpp"
+        }
+      ],
+      "row": "C-01",
+      "status": "supported"
+    },
+    {
+      "feature": "Special object .all in full mode",
+      "id": "all-full",
+      "matrix_feature": "`.all` in full mode",
+      "matrix_status": "Supported",
+      "occurrences": [
+        {
+          "heuristic": false,
+          "line": 93,
+          "match": ".all",
+          "path": "src/bluetooth/qbluetoothdevicediscoveryagent_qnx.cpp"
+        }
+      ],
+      "row": "C-30",
+      "status": "supported"
+    },
+    {
+      "feature": "pps_decoder_* API",
+      "id": "decoder-api",
+      "matrix_feature": "Encoding and decoding API (`pps_encoder_*`, `pps_decoder_*`)",
+      "matrix_status": "Not planned",
+      "occurrences": [
+        {
+          "heuristic": false,
+          "line": 157,
+          "match": "pps_decoder_t",
+          "path": "src/bluetooth/qbluetoothdevicediscoveryagent_qnx.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 158,
+          "match": "pps_decoder_initialize",
+          "path": "src/bluetooth/qbluetoothdevicediscoveryagent_qnx.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 171,
+          "match": "pps_decoder_get_bool",
+          "path": "src/bluetooth/qbluetoothdevicediscoveryagent_qnx.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 172,
+          "match": "pps_decoder_get_int",
+          "path": "src/bluetooth/qbluetoothdevicediscoveryagent_qnx.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 173,
+          "match": "pps_decoder_get_int",
+          "path": "src/bluetooth/qbluetoothdevicediscoveryagent_qnx.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 174,
+          "match": "pps_decoder_get_int",
+          "path": "src/bluetooth/qbluetoothdevicediscoveryagent_qnx.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 175,
+          "match": "pps_decoder_push",
+          "path": "src/bluetooth/qbluetoothdevicediscoveryagent_qnx.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 178,
+          "match": "pps_decoder_get_string",
+          "path": "src/bluetooth/qbluetoothdevicediscoveryagent_qnx.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 182,
+          "match": "pps_decoder_cleanup",
+          "path": "src/bluetooth/qbluetoothdevicediscoveryagent_qnx.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 105,
+          "match": "pps_decoder_t",
+          "path": "src/bluetooth/qbluetoothlocaldevice_qnx.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 106,
+          "match": "pps_decoder_initialize",
+          "path": "src/bluetooth/qbluetoothlocaldevice_qnx.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 112,
+          "match": "pps_decoder_cleanup",
+          "path": "src/bluetooth/qbluetoothlocaldevice_qnx.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 117,
+          "match": "pps_decoder_get_bool",
+          "path": "src/bluetooth/qbluetoothlocaldevice_qnx.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 126,
+          "match": "pps_decoder_cleanup",
+          "path": "src/bluetooth/qbluetoothlocaldevice_qnx.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 183,
+          "match": "pps_decoder_t",
+          "path": "src/bluetooth/qbluetoothlocaldevice_qnx.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 184,
+          "match": "pps_decoder_initialize",
+          "path": "src/bluetooth/qbluetoothlocaldevice_qnx.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 194,
+          "match": "pps_decoder_get_bool",
+          "path": "src/bluetooth/qbluetoothlocaldevice_qnx.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 195,
+          "match": "pps_decoder_get_bool",
+          "path": "src/bluetooth/qbluetoothlocaldevice_qnx.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 196,
+          "match": "pps_decoder_cleanup",
+          "path": "src/bluetooth/qbluetoothlocaldevice_qnx.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 258,
+          "match": "pps_decoder_t",
+          "path": "src/bluetooth/qbluetoothservicediscoveryagent_qnx.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 259,
+          "match": "pps_decoder_initialize",
+          "path": "src/bluetooth/qbluetoothservicediscoveryagent_qnx.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 265,
+          "match": "pps_decoder_cleanup",
+          "path": "src/bluetooth/qbluetoothservicediscoveryagent_qnx.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 269,
+          "match": "pps_decoder_push",
+          "path": "src/bluetooth/qbluetoothservicediscoveryagent_qnx.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 272,
+          "match": "pps_decoder_get_string",
+          "path": "src/bluetooth/qbluetoothservicediscoveryagent_qnx.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 327,
+          "match": "pps_decoder_pop",
+          "path": "src/bluetooth/qbluetoothservicediscoveryagent_qnx.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 329,
+          "match": "pps_decoder_push",
+          "path": "src/bluetooth/qbluetoothservicediscoveryagent_qnx.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 331,
+          "match": "pps_decoder_get_string",
+          "path": "src/bluetooth/qbluetoothservicediscoveryagent_qnx.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 383,
+          "match": "pps_decoder_cleanup",
+          "path": "src/bluetooth/qbluetoothservicediscoveryagent_qnx.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 203,
+          "match": "pps_decoder_t",
+          "path": "src/bluetooth/qnx/ppshelpers.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 204,
+          "match": "pps_decoder_initialize",
+          "path": "src/bluetooth/qnx/ppshelpers.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 205,
+          "match": "pps_decoder_parse_pps_str",
+          "path": "src/bluetooth/qnx/ppshelpers.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 206,
+          "match": "pps_decoder_push",
+          "path": "src/bluetooth/qnx/ppshelpers.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 210,
+          "match": "pps_decoder_get_string",
+          "path": "src/bluetooth/qnx/ppshelpers.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 213,
+          "match": "pps_decoder_get_string",
+          "path": "src/bluetooth/qnx/ppshelpers.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 216,
+          "match": "pps_decoder_get_string",
+          "path": "src/bluetooth/qnx/ppshelpers.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 221,
+          "match": "pps_decoder_get_string",
+          "path": "src/bluetooth/qnx/ppshelpers.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 225,
+          "match": "pps_decoder_get_string",
+          "path": "src/bluetooth/qnx/ppshelpers.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 229,
+          "match": "pps_decoder_get_int",
+          "path": "src/bluetooth/qnx/ppshelpers.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 234,
+          "match": "pps_decoder_type",
+          "path": "src/bluetooth/qnx/ppshelpers.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 236,
+          "match": "pps_decoder_get_string",
+          "path": "src/bluetooth/qnx/ppshelpers.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 239,
+          "match": "pps_decoder_push",
+          "path": "src/bluetooth/qnx/ppshelpers.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 240,
+          "match": "pps_decoder_goto_index",
+          "path": "src/bluetooth/qnx/ppshelpers.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 241,
+          "match": "pps_decoder_length",
+          "path": "src/bluetooth/qnx/ppshelpers.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 244,
+          "match": "pps_decoder_type",
+          "path": "src/bluetooth/qnx/ppshelpers.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 246,
+          "match": "pps_decoder_name",
+          "path": "src/bluetooth/qnx/ppshelpers.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 247,
+          "match": "pps_decoder_get_string",
+          "path": "src/bluetooth/qnx/ppshelpers.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 251,
+          "match": "pps_decoder_name",
+          "path": "src/bluetooth/qnx/ppshelpers.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 253,
+          "match": "pps_decoder_get_double",
+          "path": "src/bluetooth/qnx/ppshelpers.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 257,
+          "match": "pps_decoder_next",
+          "path": "src/bluetooth/qnx/ppshelpers.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 264,
+          "match": "pps_decoder_cleanup",
+          "path": "src/bluetooth/qnx/ppshelpers.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 314,
+          "match": "pps_decoder_t",
+          "path": "src/bluetooth/qnx/ppshelpers.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 315,
+          "match": "pps_decoder_initialize",
+          "path": "src/bluetooth/qnx/ppshelpers.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 317,
+          "match": "pps_decoder_parse_pps_str",
+          "path": "src/bluetooth/qnx/ppshelpers.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 318,
+          "match": "pps_decoder_push",
+          "path": "src/bluetooth/qnx/ppshelpers.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 319,
+          "match": "pps_decoder_type",
+          "path": "src/bluetooth/qnx/ppshelpers.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 322,
+          "match": "pps_decoder_get_string",
+          "path": "src/bluetooth/qnx/ppshelpers.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 331,
+          "match": "pps_decoder_get_bool",
+          "path": "src/bluetooth/qnx/ppshelpers.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 340,
+          "match": "pps_decoder_get_int",
+          "path": "src/bluetooth/qnx/ppshelpers.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 351,
+          "match": "pps_decoder_cleanup",
+          "path": "src/bluetooth/qnx/ppshelpers.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 371,
+          "match": "pps_decoder_t",
+          "path": "src/bluetooth/qnx/ppshelpers.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 372,
+          "match": "pps_decoder_initialize",
+          "path": "src/bluetooth/qnx/ppshelpers.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 373,
+          "match": "pps_decoder_parse_pps_str",
+          "path": "src/bluetooth/qnx/ppshelpers.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 374,
+          "match": "pps_decoder_push",
+          "path": "src/bluetooth/qnx/ppshelpers.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 377,
+          "match": "pps_decoder_type",
+          "path": "src/bluetooth/qnx/ppshelpers.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 380,
+          "match": "pps_decoder_get_string",
+          "path": "src/bluetooth/qnx/ppshelpers.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 384,
+          "match": "pps_decoder_get_bool",
+          "path": "src/bluetooth/qnx/ppshelpers.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 390,
+          "match": "pps_decoder_cleanup",
+          "path": "src/bluetooth/qnx/ppshelpers.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 395,
+          "match": "pps_decoder_t",
+          "path": "src/bluetooth/qnx/ppshelpers.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 419,
+          "match": "pps_decoder_parse_pps_str",
+          "path": "src/bluetooth/qnx/ppshelpers.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 421,
+          "match": "pps_decoder_push",
+          "path": "src/bluetooth/qnx/ppshelpers.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 423,
+          "match": "pps_decoder_get_string",
+          "path": "src/bluetooth/qnx/ppshelpers.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 113,
+          "match": "pps_decoder_t",
+          "path": "src/bluetooth/qnx/ppshelpers_p.h"
+        }
+      ],
+      "row": "C-60",
+      "status": "not supported"
+    },
+    {
+      "feature": "pps_encoder_* API",
+      "id": "encoder-api",
+      "matrix_feature": "Encoding and decoding API (`pps_encoder_*`, `pps_decoder_*`)",
+      "matrix_status": "Not planned",
+      "occurrences": [
+        {
+          "heuristic": false,
+          "line": 122,
+          "match": "pps_encoder_t",
+          "path": "src/bluetooth/qnx/ppshelpers.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 124,
+          "match": "pps_encoder_t",
+          "path": "src/bluetooth/qnx/ppshelpers.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 125,
+          "match": "pps_encoder_initialize",
+          "path": "src/bluetooth/qnx/ppshelpers.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 126,
+          "match": "pps_encoder_add_string",
+          "path": "src/bluetooth/qnx/ppshelpers.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 128,
+          "match": "pps_encoder_add_string",
+          "path": "src/bluetooth/qnx/ppshelpers.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 133,
+          "match": "pps_encoder_t",
+          "path": "src/bluetooth/qnx/ppshelpers.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 135,
+          "match": "pps_encoder_buffer",
+          "path": "src/bluetooth/qnx/ppshelpers.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 136,
+          "match": "pps_encoder_buffer",
+          "path": "src/bluetooth/qnx/ppshelpers.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 137,
+          "match": "pps_encoder_buffer",
+          "path": "src/bluetooth/qnx/ppshelpers.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 137,
+          "match": "pps_encoder_length",
+          "path": "src/bluetooth/qnx/ppshelpers.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 145,
+          "match": "pps_encoder_cleanup",
+          "path": "src/bluetooth/qnx/ppshelpers.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 151,
+          "match": "pps_encoder_t",
+          "path": "src/bluetooth/qnx/ppshelpers.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 152,
+          "match": "pps_encoder_start_object",
+          "path": "src/bluetooth/qnx/ppshelpers.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 153,
+          "match": "pps_encoder_add_int",
+          "path": "src/bluetooth/qnx/ppshelpers.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 155,
+          "match": "pps_encoder_add_int",
+          "path": "src/bluetooth/qnx/ppshelpers.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 157,
+          "match": "pps_encoder_add_string",
+          "path": "src/bluetooth/qnx/ppshelpers.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 160,
+          "match": "pps_encoder_add_string",
+          "path": "src/bluetooth/qnx/ppshelpers.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 163,
+          "match": "pps_encoder_add_string",
+          "path": "src/bluetooth/qnx/ppshelpers.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 166,
+          "match": "pps_encoder_end_object",
+          "path": "src/bluetooth/qnx/ppshelpers.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 166,
+          "match": "pps_encoder_error_t",
+          "path": "src/bluetooth/qnx/ppshelpers.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 178,
+          "match": "pps_encoder_t",
+          "path": "src/bluetooth/qnx/ppshelpers.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 179,
+          "match": "pps_encoder_add_json",
+          "path": "src/bluetooth/qnx/ppshelpers.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 185,
+          "match": "pps_encoder_t",
+          "path": "src/bluetooth/qnx/ppshelpers.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 290,
+          "match": "pps_encoder_t",
+          "path": "src/bluetooth/qnx/ppshelpers.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 292,
+          "match": "pps_encoder_start_object",
+          "path": "src/bluetooth/qnx/ppshelpers.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 293,
+          "match": "pps_encoder_add_string",
+          "path": "src/bluetooth/qnx/ppshelpers.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 294,
+          "match": "pps_encoder_start_array",
+          "path": "src/bluetooth/qnx/ppshelpers.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 295,
+          "match": "pps_encoder_add_string",
+          "path": "src/bluetooth/qnx/ppshelpers.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 296,
+          "match": "pps_encoder_end_array",
+          "path": "src/bluetooth/qnx/ppshelpers.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 297,
+          "match": "pps_encoder_end_object",
+          "path": "src/bluetooth/qnx/ppshelpers.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 93,
+          "match": "pps_encoder_t",
+          "path": "src/bluetooth/qnx/ppshelpers_p.h"
+        },
+        {
+          "heuristic": false,
+          "line": 95,
+          "match": "pps_encoder_t",
+          "path": "src/bluetooth/qnx/ppshelpers_p.h"
+        }
+      ],
+      "row": "C-60",
+      "status": "not supported"
+    },
+    {
+      "feature": "pps.h, libpps or -lpps dependency",
+      "id": "libpps",
+      "matrix_feature": "Encoding and decoding API (`pps_encoder_*`, `pps_decoder_*`)",
+      "matrix_status": "Not planned",
+      "occurrences": [
+        {
+          "heuristic": false,
+          "line": 37,
+          "match": "pps.h",
+          "path": "src/bluetooth/qbluetoothlocaldevice_qnx.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 44,
+          "match": "pps.h",
+          "path": "src/bluetooth/qbluetoothservicediscoveryagent_qnx.cpp"
+        },
+        {
+          "heuristic": false,
+          "line": 50,
+          "match": "pps.h",
+          "path": "src/bluetooth/qnx/ppshelpers_p.h"
+        }
+      ],
+      "row": "C-60",
+      "status": "not supported"
+    }
+  ],
+  "files_scanned": 196,
+  "license": "Qt Commercial OR LGPL-2.1 OR LGPL-3; LICENSE.LGPLv21, LICENSE.LGPLv3",
+  "name": "garagegames-qtconnectivity",
+  "pps_related_files": 5,
+  "repo_url": "https://github.com/GarageGames/Qt",
+  "root": "/workspace/qnx-hack/scan-targets/garagegames-qt/qt-5/qtconnectivity",
+  "schema_version": 1,
+  "summary": {
+    "features_found": 5,
+    "heuristic_occurrences": 0,
+    "not_supported": 3,
+    "occurrences": 118,
+    "partial": 0,
+    "supported": 2,
+    "unknown": 0
+  }
+}
