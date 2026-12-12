@@ -1,5 +1,7 @@
 # Move a 7.1 PPS HMI app to QNX 8.0 with Stele, then to QPP or MQTT
 
+> The maintained version is the QNX codelab (claat format): [stele-pps-on-qnx8/stele-pps-on-qnx8.md](stele-pps-on-qnx8/stele-pps-on-qnx8.md). This file is kept as the GitHub-readable draft.
+
 **Draft, run on a QNX 8.0 QEMU guest.** Steps marked **HOST** were run on a Linux host (raw log: [docs/evidence/codelab/host-steps.log](../docs/evidence/codelab/host-steps.log)). Steps marked **TARGET** were run on 2026-12-07 on a QNX SDP 8.0 guest under QEMU (TCG, no KVM); the raw logs are `docs/evidence/codelab/step1-boot.log` to `step8-inbound.log`, produced by [docs/evidence/codelab/target-steps.sh](../docs/evidence/codelab/target-steps.sh). Output shown below is copied from those logs. Step 9 (QPP) is not implemented and was not run. See [README.md](README.md) for the checklist.
 
 | | |

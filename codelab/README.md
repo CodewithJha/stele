@@ -1,8 +1,26 @@
 # Codelab
 
-**Status: draft. Host and target steps run on 2026-12-07; the QPP step is not implemented.**
+**Status: published in claat format; the QPP step is a design note only.**
 
-[stele-codelab.md](stele-codelab.md) follows the step structure of [docs/CODELAB-OUTLINE.md](../docs/notes/CODELAB-OUTLINE.md). It is plain Markdown so it can be converted to the format of `qnx/codelabs` later (that format has not been checked).
+**Status of the runs: draft. Host and target steps run on 2026-12-07; the QPP step is not implemented.**
+
+## Formats
+
+- [stele-pps-on-qnx8/stele-pps-on-qnx8.md](stele-pps-on-qnx8/stele-pps-on-qnx8.md) is the codelab in the official QNX format ([qnx/codelabs](https://github.com/qnx/codelabs), guide: <https://qnx.github.io/codelabs/codelab-to-create-codelab/>). It is Markdown for claat, Google's codelab tool, in the QNX fork ([qnx/tools](https://github.com/qnx/tools), directory `claat`). It has a metadata block, one `##` heading and a `Duration:` line per step, and `Positive` and `Negative` info boxes. Its images are in `stele-pps-on-qnx8/img/`.
+- [stele-codelab.md](stele-codelab.md) is the earlier plain-Markdown draft. It is kept so that the old link keeps working and so that GitHub shows it without a build. It follows the step structure of [docs/CODELAB-OUTLINE.md](../docs/notes/CODELAB-OUTLINE.md). The claat version is the maintained one.
+
+## Build and preview
+
+You need git and Go. `build.sh` builds the QNX fork of claat if `claat` is not on your `PATH` (it clones `qnx/tools` next to the repository, or into `$CLAAT_SRC`), then exports the HTML. It can be run again safely.
+
+```sh
+sh codelab/build.sh
+cd codelab/build-html/stele-pps-on-qnx8 && claat serve    # preview in a browser
+```
+
+The same export as one command: `claat export -f html -o codelab/build-html codelab/stele-pps-on-qnx8/stele-pps-on-qnx8.md`. The output in `codelab/build-html/` is generated and is ignored by git. CI runs `build.sh` on every push and pull request (job `codelab`).
+
+The claat `id` in the metadata block must equal the file name without `.md`.
 
 ## What is real
 
@@ -26,4 +44,5 @@
 - [x] Step 8: inbound write (`step8-inbound.log`)
 - [ ] Step 9: QPP mirror (not implemented)
 - [ ] Run steps 7 and 8 against a real Mosquitto
-- [ ] Check the format rules of `qnx/codelabs` before opening a pull request
+- [x] Check the format rules of `qnx/codelabs` (done: the claat export succeeds)
+- [ ] Open the pull request to `qnx/codelabs` (not done)

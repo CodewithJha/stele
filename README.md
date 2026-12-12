@@ -25,7 +25,7 @@ Stele is a from-scratch, open-source Persistent Publish/Subscribe service. It ru
 
 **Category:** Automotive & Mobility. PPS is where infotainment, HMI, car apps and cluster settings kept their shared state on 7.x, and that is the code Stele keeps running. Low-level systems is a secondary fit: the product is a QNX resource manager.
 
-**Try it:** [follow the codelab](codelab/stele-codelab.md) to move a 7.1-style HVAC app onto QNX 8.0, kill the server and watch the state survive, then bridge it to MQTT. The host-only steps need no QNX.
+**Try it:** [follow the codelab](codelab/stele-pps-on-qnx8/stele-pps-on-qnx8.md) (QNX claat format; the [plain-Markdown version](codelab/stele-codelab.md) is kept) to move a 7.1-style HVAC app onto QNX 8.0, kill the server and watch the state survive, then bridge it to MQTT. The host-only steps need no QNX.
 
 ### Why not QPP?
 
@@ -314,7 +314,7 @@ qnx/run-qemu.sh build/image 2222 &                        # keep the guest runni
 
 ## Codelab: move a 7.1 PPS app to QNX 8.0
 
-[codelab/stele-codelab.md](codelab/stele-codelab.md) walks through the migration step by step:
+[codelab/stele-pps-on-qnx8/stele-pps-on-qnx8.md](codelab/stele-pps-on-qnx8/stele-pps-on-qnx8.md) (QNX claat format, built with `sh codelab/build.sh`; the older [stele-codelab.md](codelab/stele-codelab.md) is kept) walks through the migration step by step:
 
 1. On a stock QNX 8.0 image, the 7.1-style HVAC apps fail at `open("/pps/...")`.
 2. Build Stele and run the host tests (no QNX needed for the host steps).
